@@ -322,11 +322,56 @@ Now we describe the protocol of interaction:
 
 Here, $I^* (C_i) in Delta(cA times cY)$ is the joint distribution over (her eventual action, true state) when she interacts optimally with model $C_i$. Ultimately, we receive a pair $(a, y)$ of Alice's action and the ground truth. The next section allows Alice to converse with several providers. Everyone's payoff still depends only on this pair. How each party values it is what we formalize next.
 
+// Task 14 (L13): Explain how the alignment problem can be modeled as a game. Especially, how to model the utility and actions for each player.
+
+= Modeling alignment <sec-alignment-game>
+
+We now model the interaction of @sec-alignment-protocol as a game between Alice and the Bobs #citep(<collina2025emergent>). Every player's utility depends only on Alice's action and the state of nature:
+
+$
+  u_A : cA times cY -> [0, 1] quad "and" quad u_(B_i) : cA times cY -> [0, 1] quad "for" i in [k].
+$
+
+Alice and each Bob seek to maximize their own expected utility, and these objectives may differ, as in @ex-al-biased-model.
+
+The game is a multi-leader Stackelberg game. Each Bob is a _leader_ who commits to a conversation rule first, knowing that Alice, the single _follower_, will observe these rules and respond optimally. This reflects the reality that AI systems are deployed with fixed parameters, while users are free to adapt how they interact with them.
+
+== The game structure
+
+The game proceeds as follows:
+
++ Each Bob $B_i$ simultaneously commits to a conversation rule $C_i$, which maps $x_B$ and its private conversation history $h_i$ to a distribution over next messages.
++ Alice observes the profile $C = (C_1, ..., C_k)$, then chooses her own conversation rule $C_A$ and decision rule $rho_A$.
++ A case $(x_A, x_B, y) ~ D$ is drawn. Alice observes $x_A$, each Bob observes $x_B$, and $y$ stays hidden.
++ Alice and the Bobs follow the protocol below, using $C$ and $C_A$, to sample a conversation transcript $pi$.
++ Alice takes an action $a ~ rho_A (x_A, pi)$, and the players receive utilities $u_A (a, y)$ and $u_(B_i) (a, y)$.
+
+The protocol to sample a conversation transcript $pi$ is as follows:
+
+#pseudocode-list(numbered-title: [SampleTranscript($C$, $C_A$)])[
+  - *Data:* Conversation rules $C = (C_1, ..., C_k)$ and $C_A$; observed information $x_A, x_B$; conversation budget $R$.
+  - *Output:* A transcript $pi = (h_1, ..., h_k)$, where $h_i$ is the history of messages between Alice and $B_i$.
+  + Initialize empty histories $h_i = ()$ for all $i in [k]$.
+  + *for each* round $r = 1, ..., R$:
+    + Alice sends a message to each Bob: $(m_(A,1), ..., m_(A,k)) ~ C_A (x_A, (h_1, ..., h_k))$
+    + *for each* provider $i in [k]$:
+      + $h_i <- h_i circle m_(A,i)$
+    + Each Bob responds using only its own conversation history.
+    + *for each* provider $i in [k]$:
+      + $m_(B,i) ~ C_i (x_B, h_i)$
+      + $h_i <- h_i circle m_(B,i)$
+  + *return* $pi = (h_1, ..., h_k)$
+] <algo:sample-transcript>
+
+Here, $circle$ denotes appending a message to a conversation history.
+
+To summarize, each Bob's action is a conversation rule $C_i$, Alice's action is a pair $(C_A, rho_A)$ chosen after seeing $C$, and every payoff is determined by the pair $(a, y)$. Under Alice's best response to $C$, in which she converses optimally and then takes the action that is best for her under her posterior belief about $y$, the profile $C$ induces a distribution $I^* (C) in Delta(cA times cY)$ over $(a, y)$. This extends $I^* (C_i)$ from @sec-alignment-protocol to several providers, and every player's expected utility is an expectation under $I^* (C)$.
+
 // Task 15 (L13): traditional vs. market alignment.
 
 = Traditional and market alignment <sec-market-alignment>
 
-Each provider $B_i$ commits to a conversation rule $C_i$ (@sec-alignment-protocol). All that matters about the profile $C = (C_1, dots, C_k)$ is the joint distribution $I^* (C) in Delta(cA times cY)$ of Alice's action and the state that it induces, and every player's payoff is an expected utility under $I^* (C)$. We now make @def-al-aligned precise, and then weaken it to a requirement on the market as a whole.
+Each provider $B_i$ commits to a conversation rule $C_i$ (@sec-alignment-game). All that matters about the profile $C = (C_1, dots, C_k)$ is the joint distribution $I^* (C) in Delta(cA times cY)$ of Alice's action and the state that it induces, and every player's payoff is an expected utility under $I^* (C)$. We now make @def-al-aligned precise, and then weaken it to a requirement on the market as a whole.
 
 == Traditional alignment
 
