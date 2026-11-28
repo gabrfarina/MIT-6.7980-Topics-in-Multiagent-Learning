@@ -323,7 +323,7 @@
   lecture(
     "nonconvex",
     [Nonconvex games],
-    description: [Nonconvexity, learning dynamics, local equilibrium concepts, and proximal regret.],
+    description: [Nonconvexity, learning dynamics, and local equilibrium concepts],
     instructor: [Weiqiang Zheng],
   ),
   module[Part IV: Computational complexity],
