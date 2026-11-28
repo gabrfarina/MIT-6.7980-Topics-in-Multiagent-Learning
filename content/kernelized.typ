@@ -280,7 +280,8 @@ Prefix and suffix sums compute these entries in $O(B(R+1))$ time. Store $log q$ 
 Run the symmetric self-play example from the course repository.
 
 ```bash
-python3 scripts/blotto/kernelized_mwu.py --troops 10 --values 1 2 3 4 --steps 400
+python3 scripts/blotto/kernelized_mwu.py \
+  --troops 10 --values 1 2 3 4 --steps 400
 ```
 
 The script reports the average marginals and the value of a best response against both the last and the average strategy. A best response uses the same budget recurrence with a maximum over splits and additive payoffs. This gives the best payoff of any feasible allocation against the chosen strategy.
