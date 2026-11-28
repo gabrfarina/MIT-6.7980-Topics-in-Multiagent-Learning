@@ -141,6 +141,13 @@
       "supplementary_id": "stochastic-games",
       "supplementary": true,
       "syllabus_ids": []
+    },
+    {
+      "source": "content/proximal_regret.typ",
+      "supplementary": false,
+      "syllabus_ids": [
+        "nonconvex"
+      ]
     }
   ]
 }
