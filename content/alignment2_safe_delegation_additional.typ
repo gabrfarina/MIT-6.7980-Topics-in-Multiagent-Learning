@@ -7,6 +7,77 @@
   instructor: [Natalie Collina],
 )
 
+
+
+
+
+#let vd = $bold(d)$
+#let cD = $cal(D)$
+#let cW = $cal(W)$
+
+#note-status[Draft of Section 3a and 3b, work in progress.]
+
+= What is safe delegation conceptually? <sec-sd-concept>
+
+Users of AI agents increasingly want them to act on their behalf to do long tasks like writing code and sending messages, but if they do this without asking user about the important actions, there's a risk that some of those actions will be misaligned with the user's interests. However, having a human manually approve actions before they run them is slow, and the human may not be able to judge what the agent is proposing. Having another AI model approve them is fast, but that approver model may also be misaligned as well. #citet(<collina2026delegating>) proposes a method that avoids requiring any one model to be aligned. They delegate the decision makring to a whole _panel_ of reviewers instead, and this can be safe even if each reviewer is misaligned.
+
+The human _principal_ first chooses a safe (possibly simple) _baseline policy_, for example, refusing every tool call. Then, an agent called the _proposer_ will suggest an alternative to the baseline action. This agent might be arbitrarily misaligned. Then, in our panel, each _reviewer_ agent  judges the proposal against the baseline according to its own utility function, and casts one vote to approve/disapprove the action. A fixed rule about the votes, like a threshold rule or unanimity, combines the agents' votes into a final decision on whether to execute the alternative action.
+
+
+= The single-round setting <sec-sd-single-round>
+
+Before the full problem, let's see how it works on a single-round decision. The proposer gives an action distribution, the reviewers vote according to their utility functions.
+
+== The decision problem
+
+#definition[One-decision authorization problem][
+  Let $Omega$ be a finite set of outcomes, and let the principal $P$ and reviewers $i in N := {1, ..., n}$ have utility functions $u_j : Omega -> RR$.
+
+Each agent evaluates a lottery $mu in Delta(Omega)$ with its expected utility, $U_j (mu) = sum_(omega in Omega) mu(omega) u_j(omega)$.
+
+There is a finite set of actions $A$ containing a baseline $a_0$, and each action $a in A$ induces an outcome lottery $mu_a in Delta (Omega)$. We write $mu_0 := mu_(a_0)$ for the baseline lottery. Finally, a _proposal_ $q in Delta (A)$ induces the lottery $mu (q) := sum_a q(a) mu_a$, and participant $j$'s _gain_ over the baseline is
+  $
+    g_j (q) := U_j (mu(q)) - U_j (mu_0).
+  $
+] <def-sd-one-decision>
+
+To walk through all the dense notation in the definition, an outcome $omega in Omega$ is a possible state of the world after the decision, and $u_j$ is a mapping of outcomes to values of how much the agent would like it. 
+
+Actions are uncertain in their effects, so each action $a$ comes with a lottery $mu_a in Delta (Omega)$, which represents how likely each outcome is if action $a$ is taken. The sum $U_j (mu_a) = sum_omega mu_a (omega) u_j (omega)$ weights each outcome's score by its probability, so it is participant $j$'s expected score from action $a$. A proposal $q$ is a randomized action, in which the proposer takes action $a$ with probability $q(a)$, so the resulting outcome distribution $mu (q)$ is the mixture of the $mu_a$. 
+ 
+Finally, the gain $g_j (q)$ measures how much better (or, if negative, worse) participant $j$ expects under the alternative proposal compared to the baseline. 
+
+We want to compare proposals against the baseline, so we also define the _deviation_ $d (q) := mu (q) - mu_0$. If we view $u_j$ and the lotteries as vectors in $RR^Omega$, then $U_j (mu) = ip(u_j, mu)$, so the gain is $g_j (q) = ip(u_j, d (q))$. We can also write $cC$ to represent the set of all nonnegative multiples of feasible deviations, $cC := {t dot d (q) : t >= 0, q in Delta (A)}$.
+
+== Authorization rules
+
+We assume reviewers vote sincerely. This means reviewer $i$ approves deviation $vd$ exactly when $ip(vu_i, vd) >= 0$, which is when it likes the proposal at least as much as the baseline. Let $S (vd) := {i in N : ip(vu_i, vd) >= 0}$ for the set of approving reviewers.
+
+#definition[Authorization rule and soundness][
+ An _authorization rule_ is a family $cW subset.eq 2^N$ of winning sets with $N in cW$. A proposal with deviation $vd$ is executed if $S (vd) in cW$, and otherwise the baseline is executed. The rule is _sound_ if every executed $vd in cC$ satisfies $ip(vu_P, vd) >= 0$.
+] <def-sd-rule>
+We also want to exclude the rule that rejects everything, since it's not useful.
+
+The _$k$-tolerant threshold rules_ execute a proposal when at most $k$ reviewers disapprove. For example, the $k=0$ case is unanimity. Another example is $(n,k) = (3,1)$ means the "two out of three must agree" rule. Intuitively, a larger $k$ lets more proposals through, which makes soundness harder to guarantee.
+
+== Coalitional coverage
+
+Coalitional alignment only needs to hold on feasible deviations, so we let the principal's utility differ from a combination of reviewer utilities by a vector in the dual cone $cC^* := {z : ip(z, d) >= 0 "for all" d in cC}$. A vector in $cC^*$ weakly prefers every feasible proposal to the baseline.
+
+#definition[Coverage and coalitional alignment][
+  A coalition $S subset.eq N$ _covers_ the principal if
+  $
+    u_P = sum_(i in S) lambda_i u_i + z quad "for some" lambda_i >= 0 "and" z in cC^*.
+  $
+  The panel is _coalitionally aligned_ if $N$ covers the principal, and _$k$-robustly coalitionally aligned_ if every $S subset.eq N$ with $abs(S) = n - k$ covers the principal.
+] <def-sd-coverage>
+
+#example[Two complementary reviewers][
+  Suppose the feasible deviations fill a plane, so that $cC^* = {0}$ in plane coordinates, and let $u_1 = e_1$, $u_2 = e_2$ and $u_P = e_1 + e_2$. Reviewer $1$ approves $d = (1, -2)$ even though it hurts the principal, so reviewer $1$ is not aligned. By symmetry, neither is reviewer $2$. The panel is still coalitionally aligned, with $u_P = u_1 + u_2$. It is not $1$-robustly aligned, since neither reviewer covers the principal alone.
+] <ex-sd-complementary>
+
+
+#note-status[Draft of Section 3d (L14, additional results on safe delegation) - work in progress.]
 // Section 3d (L14): additional results on safe delegated authorization.
 // This file compiles on its own. When it is merged into the Section 3 PR:
 //  - drop the first sentence of the first subsection, which restates the approval rule of Section 3b,
@@ -15,9 +86,8 @@
 //  - check that the sd- labels do not collide with labels chosen in Sections 3a-3c.
 // Notation follows the slides: user utility u_A, reviewer utilities u_1, ..., u_n,
 // baseline q^b (one round) or pi_0 (many rounds), proposal q^p.
-
-#note-status[Draft of Section 3d (L14, additional results on safe delegation) - work in progress.]
-
+// 
+// 
 = Safe delegation: additional results <sec-sd-more>
 
 == The single-round theorem in inequality form <sec-sd-converse>
