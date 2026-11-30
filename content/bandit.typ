@@ -94,6 +94,37 @@ $ tilde(vg)^((t)) := (w^((t)) / y^((t))_(a^((t)))) ve_(a^((t))) in RR^A. $
   #v(-6mm)
 ]
 
+
+#paragraph-marker() *Behavior of the importance sampling estimator.*~~
+
+Although the importance sampling estimator is unbiased, its magnitude can be very large. In particular, when an action $a^((t))$ with positive gain is sampled with very small probability $y^((t))_(a^((t)))$, the estimate $w^((t)) / y^((t))_(a^((t)))$ can be arbitrarily large, even when the true gain lies in $[0,1]$.
+
+For example, if an action has sampling probability $0.001$ and gain $1$, the corresponding estimated gain is $1000$.
+
+
+An alternative is the following shifted importance sampling estimator, which we denote by $overline(vg)^((t))$ to distinguish it from the standard estimator:
+
+$
+  overline(vg)^((t)) :=
+    vone + frac(w^((t)) - 1, y^((t))_(a^((t)))) ve_(a^((t))).
+$
+
+This estimator is also unbiased. Indeed, conditioning on the history and the current gain vector,
+
+$
+  EE_t [overline(vg)^((t))]
+  = vone + sum_(a in A) y^((t))_a
+    frac(g^((t))_a - 1, y^((t))_a) ve_a
+  = vone + sum_(a in A) (g^((t))_a - 1) ve_a
+  = vg^((t)).
+$
+
+
+Since $w^((t)) in [0,1]$, the correction term is always nonpositive. Consequently, every coordinate of the shifted estimator is bounded above by $1$. However, unlike the original estimator, it can take arbitrarily large negative values when an action with gain strictly below $1$ is sampled with very small probability.
+
+Thus, while both estimators are unbiased, they have different one-sided boundedness properties. The shifted estimator is particularly useful for multiplicative-weights updates formulated in terms of gains.
+
+
 == The Exp3 algorithm
 
 Exp3 (short for "exponential weights for exploration and exploitation") adapts #lecture-link("learning1", <sec-mwu>)[multiplicative weights] to bandit feedback and was introduced by #citet(<auer2002nonstochastic>). We use a variant that needs no explicit exploration mixture. Convert rewards $g^((t))_a in [0,1]$ into losses $ell^((t))_a=1-g^((t))_a$. This changes neither realized regret nor pseudoregret.
@@ -119,7 +150,38 @@ Equivalently, the full-information utility learner receives $-hat(vell)^((t))$.
 
 == Tsallis entropy <sec-tsallis>
 
-It can be shown that, information theoretically, no bandit learning algorithm for a finite set of actions $|A|$ can achieve better than $Omega(sqrt(T |A|))$ expected regret in general. The regret guaranteed by the Exp3 algorithm is therefore optimal only up to a logarithmic factor. It remained open for a long time whether this logarithmic factor could be removed. A positive answer was given by #citet(<audibert2010regret>), who proposed the idea of replacing #lecture-link("learning1", <sec-mwu>)[MWU] with #lecture-link("learning1", <ftrl-omd-general-case>)[FTRL] instantiated with the negative $(1\/2)$-Tsallis entropy regularizer
+
+Theorem 5.1 of #citet(<auer2002nonstochastic>) establishes an $Omega(min{sqrt(T abs(A)), T})$ lower bound on expected weak regret. The same construction also gives a lower bound on pseudoregret for $2 <= |A| <= T$, as we sketch below.
+
+#paragraph-marker() *Lower bound construction (sketch).*~~
+For each fixed $j in A$, consider an environment $P_j$ in which action $j$ has independent Bernoulli gains with mean $1/2 + epsilon$, while all other actions have independent Bernoulli gains with mean $1/2$. Let $N_j$ be the number of times the learner selects action $j$. Since $j$ is the best fixed comparator in environment $P_j$, its pseudoregret is
+
+$
+  R_j = epsilon (T - EE_j [N_j]),
+$
+
+where $EE_j$ denotes expectation over the gains in $P_j$ and the learner's randomization.
+
+To show that some fixed environment is hard, consider averaging over $j$ uniformly only as a proof technique. A standard change-of-measure argument, comparing each $P_j$ with the environment where all actions have mean $1/2$, gives
+
+$
+  frac(1, |A|) sum_(j in A) EE_j [N_j]
+  <= frac(T, |A|)
+  + O(epsilon T sqrt(frac(T, |A|))).
+$
+
+Choosing $epsilon = c sqrt(frac(abs(A), T))$ for a sufficiently small constant $c > 0$ ensures that this average is at most $3T/4$. Consequently,
+
+$
+  frac(1, |A|) sum_(j in A) R_j
+  >= frac(epsilon T, 4)
+  = Omega(sqrt(T abs(A))).
+$
+
+Therefore, at least one $j in A$ satisfies $R_j = Omega(sqrt(T abs(A)))$, with the comparator $j$ fixed before taking expectations. Averaging over gain sequences in $P_j$ further implies the existence of a fixed oblivious gain sequence attaining the same lower bound. Thus, the construction establishes the claimed pseudoregret lower bound.
+
+The regret guaranteed by Exp3 is therefore optimal only up to a logarithmic factor. It remained open for a long time whether this logarithmic factor could be removed. A positive answer was given by #citet(<audibert2010regret>), who proposed replacing #lecture-link("learning1", <sec-mwu>)[MWU] with #lecture-link("learning1", <ftrl-omd-general-case>)[FTRL] instantiated with the negative $(1\/2)$-Tsallis entropy regularizer
+
 $
   psi(vx) = 2 - 2 sum_(a in A) sqrt(x_a).
 $
@@ -241,7 +303,7 @@ To summarize, exploration keeps each individual update small, while the confiden
 Today, we know that bandit optimization is possible well past probability simplexes. In fact, we can construct bandit algorithms for any convex and compact domain $cX subset.eq RR^d$.
 In particular, we mention the general general result by #citet(<abernethy2008competing>), who showed that the a bandit algorithm can be constructed starting from a full-information regret miminizer built using the FTRL algorithm with a self-concordant distance-generating function.
 
-= Problems
+= Problems <sec-bandit-problems>
 
 #exercise[Variance of the importance-sampling estimator][
   Let $A$ be finite, and suppose the gain vector $vg^((t)) in [0,1]^A$ is fixed before the learner samples $a^((t)) ~ vy^((t))$, where $y^((t))_a > 0$ for every $a in A$. The learner observes $w^((t)) = g^((t))_(a^((t)))$ and uses the importance-sampling estimator
@@ -279,6 +341,40 @@ In particular, we mention the general general result by #citet(<abernethy2008com
   for both $i=1,2$ and every $T$.
 
   Conditional on $B=b$, the strong law of large numbers gives a limiting realized empirical distribution with probability $1/2$ on $(b,0)$ and probability $1/2$ on $(b,1)$. Under this distribution, Player 2's expected utility is $1/2$, but the fixed deviation to action $b$ gives utility $1$. Its CCE inequality fails by $1/2$. Hence the realized empirical distribution converges almost surely, but its limit is *not* a CCE. Averaging over $B$ instead gives the uniform joint distribution, which is a CCE; this averaging conceals the incentive to deviate in each realized limit.
+]
+
+#exercise[An adversary that sees the current action][
+  Consider a learner with two actions, $A = {1, 2}$, and utilities $vg^((t)) in [0,1]^A$. Suppose that, unlike the adversary described in the setup at the beginning of this lecture, the adversary observes the action $a^((t))$ sampled by the learner at round $t$ before choosing $vg^((t))$. Construct such an adversary that forces
+  $ "Reg"^((T)) >= T/2 $
+  for every learner, with probability one.
+]
+
+#solution[
+  After observing $a^((t))$, the adversary sets $vg^((t)) := ve_(b^((t)))$, where $b^((t))$ is the action other than $a^((t))$. The learner then collects $ip(vg^((t)), vx^((t))) = 0$ at every round. Let $N_a$ be the number of rounds in which action $a$ has utility $1$, so that $N_1 + N_2 = T$. Then, for every realization of the learner's randomness,
+  $
+    "Reg"^((T)) = max_(xhat in Delta(A)) sum_(t=1)^T ip(vg^((t)), xhat) - 0 = max{N_1, N_2} >= T/2.
+  $
+  This does not contradict the guarantees for Exp3 and Exp3.P, where $vg^((t))$ is chosen before the learner's draw at round $t$.
+]
+
+#exercise[Exp3.P dynamics and coarse correlated equilibria][
+  Consider an $n$-player normal-form game with finite action sets $A_1, ..., A_n$, where $K_i := |A_i| >= 2$ and $K := max_i K_i$, and utilities $u_i : A_1 times dots.h.c times A_n -> [0,1]$. Players repeatedly play the game for $T$ rounds. Each player $i$ runs Exp3.P over $A_i$ and observes only its realized payoff $u_i (a^((t)))$, where $a^((t)) = (a_1^((t)), ..., a_n^((t)))$ is the realized action profile. Recall that $vmu in Delta(A_1 times dots.h.c times A_n)$ is an _$epsilon$-approximate_ #lecture-link("correlated", <def-cce>)[coarse correlated equilibrium] if
+  $ EE_(a ~ vmu) [u_i (a'_i, a_(-i)) - u_i (a)] <= epsilon quad forall i in [n], a'_i in A_i. $
+  Show that, with probability at least $1 - delta$, the empirical distribution of play
+  $ hat(vmu)^((T)) := 1/T sum_(t=1)^T ve_(a^((t))) $
+  is an $epsilon$-approximate coarse correlated equilibrium, and determine how $epsilon$ depends on $n$, $K$, $T$, and $delta$.
+]
+
+#solution[
+  Fix player $i$ and let $vg_i^((t)) := (u_i (a_i, a_(-i)^((t))))_(a_i in A_i) in [0,1]^(A_i)$, so that $w_i^((t)) = u_i (a^((t))) = g_(i, a_i^((t)))^((t))$. The opponents draw $a_(-i)^((t))$ from the history alone, independently of $a_i^((t))$, so this is the bandit model of this lecture with an adaptive adversary. Run Exp3.P with confidence $delta/n$. By @thm-exp3p and a union bound over players, with probability at least $1 - delta$, simultaneously for all $i in [n]$,
+  $ "Reg"_i^((T)) <= C(sqrt(K T log(n K T \/ delta)) + log(n K T \/ delta)) $
+  for an absolute constant $C$. Moreover, for every $i$ and $a'_i in A_i$,
+  $
+    EE_(a ~ hat(vmu)^((T))) [u_i (a'_i, a_(-i)) - u_i (a)] = 1/T sum_(t=1)^T (g_(i, a'_i)^((t)) - w_i^((t))) <= ("Reg"_i^((T))) / T.
+  $
+  Hence, with probability at least $1 - delta$, $hat(vmu)^((T))$ is an $epsilon$-approximate CCE with
+  $ epsilon = C(sqrt((K log(n K T \/ delta)) / T) + (log(n K T \/ delta)) / T) = tilde(O)(sqrt(K \/ T)), $
+  where the number of players enters only through $log n$.
 ]
 
 #lec_bibliography("meta/refs.bib")
