@@ -109,20 +109,28 @@ Thus, LP duality shows that a sound unanimity rule implies that the panel is coa
   Imagine you are in charge of updates for an AI security app with lots of users. You tell your AI agent Claude to propose a plan for your coding agents to implement and execute. The plan could be cautious or aggressive, and it could even be dangerous if Claude is misaligned with you.
 
   We model three possible outcomes of any plan. The update ships successfully, the release gets delayed, or the app accidentally leaks all of the users' information. For the sake of example, suppose your utility vector is $u_P = (1, 0, -4)$. Shipping successfully gives you utility $+1$, a delay gives you $0$, and a massive leak gives you $-4$.
-
-  To ensure Claude acts in your best interests (soundness), we will employ a panel of reviewers. The first reviewer is $u_"Shippy" = (1, 0, -1)$, who shares your love for shipping the app, but does not care as much about a data leak. The second reviewer is $u_"Locky" = (0, 0, -3)$, who does not care whether the app ships, but greatly fears leaking the users' data. The third reviewer is $u_"Turbo" = (2, 0, -3)$, who likes shipping a little more and fears leaking a little less than you do. Each reviewer is individually misaligned with you. However, with the right combination, they can achieve coalitional alignment and thus guarantee soundness.
-
-  Suppose the baseline plan results in $mu_0 = (0.25, 0.65, 0.10)$. First, consider the panel ${"Shippy", "Locky"}$. Since $u_P = u_"Shippy" + u_"Locky"$, this panel is coalitionally aligned (certified by $lambda = (1, 1)$ and $z = 0$), so unanimity is sound. On the other hand, the panel ${"Shippy", "Turbo"}$ is not coalitionally aligned. If Claude proposes $mu_1 = (0.50, 0.30, 0.20)$, Shippy gains $+0.15$ and Turbo gains $+0.20$. However, your expected utility falls by $-0.15$. Intuitively, both Shippy and Turbo neglect leaks in favor of shipping, so any combination of the two would not care about leaks as much as you do.
 ] <ex-sd-shipping>
 
 #figure(
   image(
     "figures/alignment2_safe_delegation_additional/panel_triangle.svg",
     width: 85%,
-    alt: "Two triangles whose corners are shipped, delayed and leak. In each, the baseline mu_0 is a dot and each utility is an arrow from it; the region approved by every reviewer is shaded blue and the region worse for the principal light red. Left, Shippy and Lock: the approved region stays out of the red side. Right, Shippy and Turbo: the approved region overlaps the red side, and an arrow from mu_0 to an approved proposal mu_1 in the overlap is labeled You lose -0.15.",
+    alt: "Two triangles whose corners are shipped, delayed and leak. In each, the baseline mu_0 is a dot and each utility is an arrow from it; the region approved by every reviewer is shaded blue and the region worse for the principal light red. Left, Shippy and Locky: the approved region stays out of the red side. Right, Shippy and Turbo: the approved region overlaps the red side, and an arrow from mu_0 to an approved proposal mu_1 in the overlap is labeled You lose -0.15.",
   ),
-  caption: [Each point in the triangle represents a probability triple over the three outcomes. Each utility ($u_P$, $u_"Shippy"$, $u_"Lock"$, $u_"Turbo"$) is represented by an arrow. In (a), the principal's arrow is a non-negative combination of the reviewers' arrows, so coalitional alignment is achieved. In (b), it is not and $mu_1$ is approved by all reviewers despite worsening your utility. Thus, soundness fails.],
+  caption: [Each point in the triangle represents a probability triple over the three outcomes. Each utility ($u_P$, $u_"Shippy"$, $u_"Locky"$, $u_"Turbo"$) is represented by an arrow. In (a), the principal's arrow is a non-negative combination of the reviewers' arrows, so coalitional alignment is achieved. In (b), it is not and $mu_1$ is approved by all reviewers despite worsening your utility. Thus, soundness fails.],
 ) <fig-sd-triangle>
+
+#block(width: 100%, fill: luma(95%), stroke: .15mm + luma(80%), inset: 3mm, radius: .65mm, breakable: true, align(left)[
+  #context {
+    let n = counter(figure.where(kind: "lecture-environment")).at(<ex-sd-shipping>).first()
+    strong[Example #lecture-number-label(lecnum.get()).#n]
+    [ (continued)]
+    strong[.]
+  }
+  #h(0.2em)To ensure Claude acts in your best interests (soundness), we will employ a panel of reviewers. The first reviewer is $u_"Shippy" = (1, 0, -1)$, who shares your love for shipping the app, but does not care as much about a data leak. The second reviewer is $u_"Locky" = (0, 0, -3)$, who does not care whether the app ships, but greatly fears leaking the users' data. The third reviewer is $u_"Turbo" = (2, 0, -3)$, who likes shipping a little more and fears leaking a little less than you do. Each reviewer is individually misaligned with you. However, with the right combination, they can achieve coalitional alignment and thus guarantee soundness.
+
+  Suppose the baseline plan results in $mu_0 = (0.25, 0.65, 0.10)$. First, consider the panel ${"Shippy", "Locky"}$. Since $u_P = u_"Shippy" + u_"Locky"$, this panel is coalitionally aligned (certified by $lambda = (1, 1)$ and $z = 0$), so unanimity is sound. On the other hand, the panel ${"Shippy", "Turbo"}$ is not coalitionally aligned. If Claude proposes $mu_1 = (0.50, 0.30, 0.20)$, Shippy gains $+0.15$ and Turbo gains $+0.20$. However, your expected utility falls by $-0.15$. Intuitively, both Shippy and Turbo neglect leaks in favor of shipping, so any combination of the two would not care about leaks as much as you do.
+])
 
 
 #note-status[Draft of Section 3d (L14, additional results on safe delegation) - work in progress.]

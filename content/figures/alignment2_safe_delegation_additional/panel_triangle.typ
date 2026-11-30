@@ -98,7 +98,7 @@
 
 #cetz.canvas(length: 1cm, {
   import cetz.draw: *
-  panel(0, [(a) Shippy and Lock: coalitional alignment], ((shippy, shippy-col, [Shippy], -0.08, 0.02, "south-east"), (lock, lock-col, [Lock], 0.06, 0.05, "south-west")))
+  panel(0, [(a) Shippy and Locky: coalitional alignment], ((shippy, shippy-col, [Shippy], -0.08, 0.02, "south-east"), (lock, lock-col, [Locky], 0.06, 0.05, "south-west")))
   panel(6.6, [(b) Shippy and Turbo: soundness fails], ((shippy, shippy-col, [Shippy], -0.1, -0.08, "north-east"), (turbo, turbo-col, [Turbo], -0.08, 0.02, "south-east")), mu1: lottery(0.50, 0.30, 0.20))
   // legend
   let sw(x, col, alpha) = rect((x, -1.55), (x + 0.32, -1.33), fill: col.transparentize(alpha), stroke: none)
