@@ -77,6 +77,8 @@ Coalitional alignment only needs to hold on feasible deviations, so we let the p
 ] <ex-sd-complementary>
 
 
+#note-status[Draft of Section 3c (L14, coalitional alignment implies safety) - work in progress.]
+
 = Coalitional alignment implies safety <sec-sd-coalitional>
 
 We work in the single-round setting, assuming sincere voting, soundness, and coverage. Corollary~1 of #citet(<collina2026delegating>), a special case of their Theorem~1 for monotone rules, shows that coalitional alignment is necessary and sufficient for the soundness of the unanimity rule.
