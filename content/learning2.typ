@@ -168,7 +168,7 @@ As noted by #citep(<syrgkanis2015fast>), the RVU bound implies accelerated conve
   is the operator norm of $mU$, then, at any time $T$, the sum of the regrets of the players satisfies the bound
   $ "Reg"_1^((T)) + "Reg"_2^((T)) <= (Omega_1 + Omega_2) / eta $
   which is _constant_ with respect to time. The #lecture-link("learning_intro", <thm-regret-gap>)[regret-to-saddle-point-gap identity] then implies convergence to the set of Nash equilibria in two-player zero-sum games at the rate of $O_T (1\/T)$.
-]
+] <thm:accelerated-convergence>
 #proof[
   The statement follows from summing up the RVU bounds, and observing that the middle terms cancel out with the right-most terms. More precisely, we have
   $
@@ -208,26 +208,26 @@ One might then wonder what is known about the _iterate_ convergence to equilibri
 Complexity-theoretic considerations regarding the hardness of approximating Nash equilibria preclude this phenomenon beyond two-player zero-sum games. As we now argue, in two-player zero-sum games the phenomenon is indeed possible.
 
 #paragraph-marker() *Best-iterate convergence.*~~
-#citet(<Anagnostides22:Last-Iterate>) showed that when both players use optimistic gradient ascent, the _best_ iterate converges to the Nash equilibrium in two-player zero-sum games at the rate of $O_T (1\/sqrt(T))$. The proof has two steps, and both are elementary calculations.
+#citet(<Anagnostides22:Last-Iterate>) showed that when both players use optimistic gradient ascent, the _best_ iterate converges to the Nash equilibrium in two-player zero-sum games at the rate of $O_T (1\/sqrt(T))$.
 
-*Setting.* Both players run optimistic gradient ascent with $eta <= 1\/(4 norm(mU)_"op")$, so that the RVU bounds of the accelerated-convergence theorem hold with constants $Omega_1, Omega_2$. Throughout, $norm(dot.c)$ is the Euclidean norm, so that $norm(dot.c)_* = norm(dot.c)$ and $norm(mU^top)_"op" = norm(mU)_"op"$. The players receive the gradients $vg_x^((t)) = mU vy^((t))$ and $vg_y^((t)) = -mU^top vx^((t))$, and $vz^((t)), vw^((t))$ denote their intermediate iterates, as in the update rule of the optimistic gradient ascent example. Shifting the index in the second update of @eq-ogda, we have the identities
+*Setting.* Both players run optimistic gradient ascent with $eta <= 1\/(4 norm(mU)_"op")$, so that the RVU bounds of @thm:accelerated-convergence hold with constants $Omega_1, Omega_2$. Throughout, $norm(dot.c)$ is the Euclidean norm, so that $norm(dot.c)_* = norm(dot.c)$ and $norm(mU^top)_"op" = norm(mU)_"op"$. The players receive the gradients $vg_x^((t)) = mU vy^((t))$ and $vg_y^((t)) = -mU^top vx^((t))$, and $vz^((t)), vw^((t))$ denote their intermediate iterates, as in the update rule of the optimistic gradient ascent example. Shifting the index in the second update of equation (@eq-ogda), we have the identities
 $
   vz^((t+1)) = Pi_cX (vz^((t)) + eta vg_x^((t))), qquad vx^((t)) = Pi_cX (vz^((t)) + eta vg_x^((t-1))),
 $
-and, analogously for Player 2, $vw^((t+1)) = Pi_cY (vw^((t)) + eta vg_y^((t)))$ and $vy^((t)) = Pi_cY (vw^((t)) + eta vg_y^((t-1)))$. Let $D$ be the largest diameter of $cX$ and $cY$, and $G$ a bound on the gradient norms. We use the RVU bounds with the sums of squared movements starting at $t = 2$. The prediction-error term at $t = 1$ is at most $eta G^2$ (taking $vm^((1)) = 0$), and we absorb it into the constants $Omega_1, Omega_2$.
+and, analogously for Player 2, $vw^((t+1)) = Pi_cY (vw^((t)) + eta vg_y^((t)))$ and $vy^((t)) = Pi_cY (vw^((t)) + eta vg_y^((t-1)))$. Let $D = max{max_(vx, vx' in cX) norm(vx - vx'), max_(vy, vy' in cY) norm(vy - vy')}$ be the largest diameter of $cX$ and $cY$ (finite, since both sets are compact), and let $G = max{max_(vy in cY) norm(mU vy), max_(vx in cX) norm(mU^top vx)}$, so that $norm(vg_x^((t))) <= G$ and $norm(vg_y^((t))) <= G$ for all $t$. We use the RVU bounds with the sums of squared movements starting at $t = 2$. The prediction-error term at $t = 1$ is at most $eta G^2 = eta^2 G^2 \/ eta$ (taking $vm^((1)) = 0$), and we absorb it into the constants by replacing $Omega_i$ with $Omega_i + eta^2 G^2$.
 
 #theorem[Best-iterate convergence, #citep(<Anagnostides22:Last-Iterate>)][
   For any $epsilon > 0$ and $T >= 2 + 32 (Omega_1 + Omega_2) \/ epsilon^2$, there is a $t in {3, dots, T}$ such that neither player can gain more than $epsilon (2 D \/ eta + G)$ by deviating from $(vx^((t)), vy^((t)))$. In particular, the best iterate among the first $T$ is an $O_T (1\/sqrt(T))$-approximate Nash equilibrium.
 ]
 
 #proof[
-  First, the RVU bound implies that the sum of the squared distances between consecutive iterates is bounded by a constant, so some iterate barely moves. Second, small movement implies proximity to a Nash equilibrium.
-  
+  The proof has two steps, and both are elementary calculations. First, the RVU bound implies that the sum of the squared distances between consecutive iterates is bounded by a constant, so some iterate barely moves. Second, small movement implies proximity to a Nash equilibrium.
+
   *Step 1: The sum of squared distances between consecutive iterates is bounded.* We claim that
   $
     sum_(t=2)^T ( norm(vx^((t)) - vx^((t-1)))^2 + norm(vy^((t)) - vy^((t-1)))^2 ) <= 16 (Omega_1 + Omega_2).
   $
-  Adding up the two RVU bounds and using $norm(mU (vy^((t)) - vy^((t-1))))_* <= norm(mU)_"op" norm(vy^((t)) - vy^((t-1)))$ (and similarly for $mU^top$), as in the proof of the accelerated-convergence theorem, we get
+  Adding up the two RVU bounds and using $norm(mU (vy^((t)) - vy^((t-1))))_* <= norm(mU)_"op" norm(vy^((t)) - vy^((t-1)))$ (and similarly for $mU^top$), as in the proof of @thm:accelerated-convergence, we get
   $
     "Reg"_1^((T)) + "Reg"_2^((T)) <= (Omega_1 + Omega_2) / eta + (eta norm(mU)_"op"^2 - 1 / (8 eta)) sum_(t=2)^T ( norm(vx^((t)) - vx^((t-1)))^2 + norm(vy^((t)) - vy^((t-1)))^2 ).
   $
