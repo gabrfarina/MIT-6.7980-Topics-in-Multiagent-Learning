@@ -186,7 +186,7 @@ For input players with action-$1$ probabilities $x,y$, give an output player $z$
 
 This also illustrates why approximate comparisons need a gap. In an $epsilon.alt$-Nash equilibrium, if $x-y>delta$, then playing action $0$ with probability $1-z$ incurs deviation gain $(1-z)(x-y)$, so $1-z <= epsilon.alt/delta$. Taking $epsilon.alt <= delta^2$ enforces $z >= 1-delta$. The case $y-x>delta$ is symmetric.
 
-These local arguments explain the gate simulation. They do not by themselves prove the full hardness theorem: composing all gadgets while preserving their incentives, controlling approximation errors, and converting the graphical construction to a fixed number of players require the remaining reductions in the cited papers.
+These local arguments explain the gate simulation. They do not by themselves prove the full hardness theorem: composing all gadgets while preserving their incentives, controlling approximation errors, and converting the graphical construction to a fixed number of players require the remaining reductions in the cited papers. In the full reduction, the #lecture-link("tfnp", <sec-search-reductions>)[search-reduction decoder] takes any sufficiently accurate approximate Nash equilibrium and reads each wire player’s probability of playing $1$ as the value of that circuit variable.
 
 #lec_bibliography("meta/refs.bib")
 
