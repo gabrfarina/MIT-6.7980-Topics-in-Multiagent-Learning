@@ -32,8 +32,8 @@ In this lecture, we shifted away from considering one model whose utility functi
       table.hline(stroke: 0.5pt),
       [Who acts], [The user, after picking one model and conversing with it], [A proposer agent, on the user's behalf],
       [What the misaligned parties choose], [A conversation rule, fixed before deployment], [Whether to approve each proposed action],
-      [Benchmark], [$"OPT"$, the user's utility with a perfectly aligned model], [$V^(pi_0)$, the user's utility under a safe baseline policy $pi_0$],
-      [Guarantee], [In every Nash equilibrium the user gets at least $"OPT"$], [Unanimous approval never does worse than the baseline],
+      [Benchmark], [The user's utility with a perfectly aligned provider, $U_A(C^*)$], [$V^(pi_0)$, the user's utility under a safe baseline policy $pi_0$],
+      [Guarantee], [Under exact coalitional alignment, every Nash equilibrium attains $U_A(C^*)$], [Under sincere review and coalitional coverage, unanimity is no worse than the baseline in expectation],
       [Condition], [Coalitional alignment of the providers], [Coalitional alignment of the review panel],
       table.hline(stroke: 0.8pt),
     )
@@ -41,19 +41,19 @@ In this lecture, we shifted away from considering one model whose utility functi
   caption: [The two settings of this lecture.],
 ) <tab-a2-summary>
 
-In the market, every provider fixes a conversation rule $C_i$ before deployment which the user gets to see. The user, using knowledge of these rules, can then update with Bayes' rule and picks the action with the highest expected utility. Let $I^*(C)$ be the joint distribution over (action, state) when she uses rule $C$. The user then goes with the provider whose rule gives her the largest $EE_(I^*(C_i)) [u_A (a, y)]$. 
+In the market, every provider fixes a conversation rule $C_i$ before deployment which the user gets to see. The user, using knowledge of these rules, can then update with Bayes' rule and picks the action with the highest expected utility. Let $I^*(C)$ be the joint distribution over (action, state) when she uses rule $C$. The user then goes with the provider whose rule gives her the largest $EE_(I^*(C_i)) [u_A (a, y)]$.
 
-The two proofs use the same trick. From each misaligned party we only get one inequality, and it is about that party's own utility. For a provider in the market, this comes from the Nash condition. Say the user is on $C_1$, and let $C^*$ be the rule a perfectly aligned model would use. Then
+The two proofs use the same trick. From each misaligned party we only get one inequality, and it is about that party's own utility. For a provider in the market, this comes from the Nash condition. Suppose, for contradiction, that the user gets less than the aligned benchmark from her selected rule $C_1$. Let $C^*$ be the rule a perfectly aligned provider would use. Switching to $C^*$ would then attract the user, so the Nash condition gives
 $
   EE_(I^*(C_1)) [u_i (a, y)] >= EE_(I^*(C^*)) [u_i (a, y)],
 $
-since otherwise provider $i$ could just switch to $C^*$. For a reviewer on the panel, the inequality is simply its vote: it approved, so it likes the proposal at least as much as the baseline. Now bring in coalitional alignment,
+since otherwise provider $i$ could just switch to $C^*$. For a sincere reviewer on the panel, the inequality comes from its vote. Approval means it likes the proposal at least as much as the baseline. In the simple case where utilities satisfy the exact relation below, both arguments combine these inequalities in the same way.
 $
   u_A (a, y) = sum_(i=1)^k alpha_i u_i (a, y) + beta(y), quad alpha_1, ..., alpha_k >= 0.
 $
 Multiply the $i$-th inequality by $alpha_i$ and sum everything (note that the weights are nonnegative so no inequality signs flip). $beta(y)$ doesn't depend on the action and $y$ is drawn from the prior in both cases, leaving us with exactly the inequality we wanted for $u_A$.
 
-The converse holds as well. When $u_A$ can't be written in this form, LP duality (or a separating hyperplane) weakly improves the utility for all parties while failing to improve the user's. On the panel, this change is a harmful proposal that all reviewers approve. In the market setting, one can build a decision problem with an equilibrium where the user fails to achieve than $"OPT"$. Thus, coalitional alignment is also necessary.
+For the panel, the general condition only needs to hold on feasible changes from the baseline. The user's utility can include an additional term that is nonnegative on all these changes, as in Section 3. LP duality makes this coverage condition necessary and sufficient for sound unanimity. In the market, the converse concerns the guarantee across decision problems. Without the alignment condition, competition alone does not ensure the aligned benchmark. These statements have different scopes #citep(<collina2026delegating>, [Corollary 1]).
 
 #example[Opposite biases and shared biases][
   Let each provider's utility be the doctor's plus a bonus $b > 0$ when its own drug is prescribed:
@@ -71,14 +71,20 @@ The market result also assumes that providers reach a Nash equilibrium of a comp
 
 We also assume a single user with one utility function, while real users want different things. #citet(<collina2026personalization>) show that when providers can personalize their policies, competition still gives each user near-aligned outcomes, under a weaker market alignment condition.
 
-Both settings need several models that are misaligned in different directions. However, in the setting of frontier AI systems, there is often only one extremely capable model whose copies share the same utility. The _AI control_ line of work from Redwood Research studies this case @greenblatt2024control. It assumes the capable model may be trying to subtly cause harm, and keeps it in check with a weaker trusted model as a monitor. Even if the weaker model is assumed to be fully benign, we may still wish to defer to the untrusted model on the basis of its superior ability to select actions that yield high utility (in a sense, alignment increases with capability). 
+The _AI control_ line of work studies how to use a capable but untrusted model while limiting the harm it could cause @greenblatt2024control. One approach uses a weaker trusted model to monitor or edit its outputs. This makes a different assumption from the review panels here, whose members need not individually share the user's interests. Greater capability alone does not imply better alignment.
 
 Other work also explores running the proposer agent more than once before committing to an action. #citet(<bhatt2025ctrlz>) add _resampling_: when an action looks suspicious, the protocol draws new samples from the same model and runs the least suspicious one, and repeated suspicious samples count as evidence for an audit for misalignment.
 
-Even with several models, coalitional alignment needs their misalignments to point in different directions, and models trained in similar ways tend to agree. #citet(<eaton2026anchoring>) show that agreement in prediction space can emerge even between independently trained models. We do not yet know how to train or select models whose interests jointly cover the user's, or what incentives would lead providers to do so.
+Having more models does not by itself give the right mix of interests. In the market paper's experiments, fitted nonnegative combinations approximate the user's preferences better than simple averaging #citep(<collina2026emergent>, [Section 6]). This supports the possibility of coalitional alignment, but does not establish it for an arbitrary set of deployed models. A practical question is whether weights fitted on familiar tasks still represent the user's preferences on new tasks. #citet(<eaton2026anchoring>) study agreement between independently trained models' predictions. Agreement in predictions alone does not establish whether their interests are complementary.
+
+A safe review rule can still reject useful proposals. Suppose the user's gain is the sum of two reviewers' gains. If one reviewer gains $2$ and the other loses $1$, the user gains $1$, but unanimity rejects the proposal. If their gains are instead $1$ and $-2$, the same votes accompany a loss for the user. Approval votes alone cannot distinguish these cases #citep(<collina2026delegating>, [Section 6]).
+
+Numerical reports can help because they retain the size of each gain. If the user's gain is a known nonnegative weighted sum of the reviewers' gains, accurate reports let the rule accept exactly the proposals that do not hurt the user #citep(<collina2026delegating>, [Section 6.3]). In practice, the scores and weights must be reliable. How should they be estimated and checked when reviewers make mistakes or have reasons to misreport?
 
 == Takeaway
 
-In Part I, the agents in the agreement protocols are cooperative and report honest predictions. In this lecture, they are strategic and want different things from the user. Even so, if their interests jointly cover the user's, competition among them (in the market) or review by them (on the panel) gives the user what a perfectly aligned model would, even though each model on its own may be far from aligned. Coalitional alignment does not hold automatically and may be hard to verify, but it may be an easier target than aligning a single model. From this perspective, we may view alignment as a property of systems rather than of individual models.
+In Part I, the agents in the agreement protocols are cooperative and report honest predictions. Here, they have different objectives. With the appropriate coalitional alignment condition, the system can still serve the user even when its members are individually misaligned.
+
+The two settings offer different guarantees. Under exact coalitional alignment, market competition attains the expected utility of a perfectly aligned provider. That benchmark need not equal the utility of knowing all available information. With sincere reviewers and coalitional coverage, delegated authorization guarantees no loss relative to the baseline in expectation. The baseline may itself be far from optimal, and useful proposals may still be rejected. The common lesson is that alignment can depend on how agents' interests fit together and how the system uses them.
 
 #lec_bibliography("meta/refs.bib")
