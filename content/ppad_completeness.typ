@@ -1,8 +1,8 @@
 #import "meta/gabri_notes.typ": *
 #import "meta/note-status.typ": note-status
 #show: gabri_notes.with(
-  lec_num: 20,
-  date: [Tue, Nov 24, 2026],
+  lec_num: 19,
+  date: [Thu, Nov 19, 2026],
   title: "PPAD-hardness of Nash equilibrium",
   instructor: [Prof. Constantinos Daskalakis (`costis@mit.edu`)],
 )
@@ -22,7 +22,7 @@ The proof can be broken down into two main steps:
 - Reduction from #lecture-link("tfnp", <sec-end-of-line>)[End-of-Line] to (approximate) Brouwer.
 - Reduction from (approximate) Brouwer to (approximate) Nash equilibria.
 
-The first step requires a carefully encoded path and interpolation construction; we will not cover it here. The second step is more involved and requires a careful construction of a reduction from Brouwer to Nash equilibria. This is the part we will focus on in this lecture.
+For the path embedding in the first step, see #ref(<sec-cube-paths>, supplement: [Appendix]). Extending the paths to a continuous map requires a further interpolation construction. The second step is more involved and requires a careful construction of a reduction from Brouwer to Nash equilibria. This is the part we will focus on in this lecture.
 
 The key idea is the following: in the reduction from #smallcaps[End-of-the-line] to Brouwer, we define a continuous function $f$ for which we need to find an approximate fixed point. We now need to construct a game such that every sufficiently accurate approximate Nash equilibrium can be decoded into an approximate fixed point of $f$. The issue is that it is not clear how we can have games "compute" functions. Can we construct games in such a way that their behavior at Nash equilibria can be seen as "computing something"? The answer is positive, as we see next.
 
@@ -96,7 +96,7 @@ The table gives ideal gate relations. To state a finite search problem appropria
 ]
 
 #proofsketch[
-  Replace each comparison by a continuous ramp: output $0$ when $x_1-x_2 <= -delta/2$, output $1$ when $x_1-x_2 >= delta/2$, and interpolate linearly between. All other gates already give continuous maps into $[0,1]$. Updating every output coordinate defines a continuous self-map of $[0,1]^n$, which has a fixed point by #lecture-link("brouwer", <sec-brouwer-general>)[Brouwer's theorem]. Rounding this fixed point to a sufficiently fine rational grid preserves the displayed $delta$ constraints: the arithmetic gates are Lipschitz, and comparisons have a margin between the ramp's transition and the required thresholds. Polynomially many bits suffice. The PPAD reduction and hardness construction are the substantive additional parts of the cited result.
+  Replace each comparison by a continuous ramp: output $0$ when $x_1-x_2 <= -delta/2$, output $1$ when $x_1-x_2 >= delta/2$, and interpolate linearly between. All other gates already give continuous maps into $[0,1]$. Updating every output coordinate defines a continuous self-map of $[0,1]^n$, which has a fixed point by #lecture-link("brouwer", <sec-brouwer-general>)[Brouwer's theorem]. Rounding this fixed point to a sufficiently fine rational grid preserves the displayed $delta$ constraints: the arithmetic gates are Lipschitz, and comparisons have a margin between the ramp's transition and the required thresholds. Polynomially many bits suffice. For the hardness direction, see #ref(<sec-discrete-circuit>, supplement: [Appendix]).
 ]
 
 The restriction to rational-constant scaling matters. Allowing arbitrary variable multiplication changes the exact fixed-point problem to an algebraic one; exact multiplayer Nash is associated with FIXP #citep(<etessami2010fixedpoints>). The statement above explicitly concerns approximate solutions.
@@ -189,3 +189,32 @@ This also illustrates why approximate comparisons need a gap. In an $epsilon.alt
 These local arguments explain the gate simulation. They do not by themselves prove the full hardness theorem: composing all gadgets while preserving their incentives, controlling approximation errors, and converting the graphical construction to a fixed number of players require the remaining reductions in the cited papers.
 
 #lec_bibliography("meta/refs.bib")
+
+#context if target() != "html" { pagebreak(weak: true) }
+#appendix[
+  = Embedding End-of-Line in the hypercube <sec-cube-paths>
+
+  Encode an $n$-bit End-of-Line vertex $u$ by $(u,u,0)$ in a cube of dimension $2n+1$. Replace each edge $u -> v$ by a route that first writes $v$ into the second register, then copies it into the first #citep(<rubinstein2017hardness>, [§4.1.2]):
+  $ (u,u,0) -> ... -> (u,v,0) -> (u,v,1) -> ... -> (v,v,1) -> (v,v,0). $
+  In each dotted segment, flip the differing bits in increasing order. The control bit separates the two phases, and each step changes one coordinate.
+
+  In phase $0$, the first register identifies the tail and hence its only possible outgoing edge. In phase $1$, the second register identifies the head and hence its only possible incoming edge. This both prevents unintended intersections and gives a local test for route membership. Use $S$ or $P$ to recover the candidate edge, check that the two circuits agree and the edge is not a self-loop, then replay at most $2n+2$ steps. At $(v,v,0)$ check both incident edge candidates. Unused vertices are isolated.
+
+  Every route interior has one incoming and one outgoing edge. The degrees at $(v,v,0)$ are those at $v$, so an embedded endpoint decodes by reading either register. Extending these routes to a continuous displacement field is a separate step #citep(<rubinstein2017hardness>, [§4.1.3]).
+
+  = From discrete Brouwer to a generalized circuit <sec-discrete-circuit>
+
+  In the PPAD-hard grid problem of Chen, Deng, and Teng, a Boolean circuit $C$ colors ${0,...,7}^n$ with displacements $ve_1,...,ve_n,-vone$ #citep(<chen2009settling>, [preprint, §§4, 7–8]). On the boundary, use $ve_i$ for the largest index with coordinate zero, or $-vone$ if there is no zero coordinate. The goal is to find one vertex of each color in a single unit grid cube. The idea is to force nearby displacements to nearly cancel. Each positive coordinate direction must balance the negative color in that coordinate, so near cancellation among reliable samples forces all colors to appear.
+
+  *Why sample?* To read a grid coordinate $min(7,floor(8x))$, compare $x$ to the thresholds $j/8$ for $j=1,...,7$. Boolean logic converts the resulting bits to a binary address and evaluates $C$. A NAND gate compares $3/4$ to the average of its inputs, restoring a bit within $delta$ of its Boolean value at each layer for sufficiently small $delta$. Near a grid threshold, however, the initial comparison can return an arbitrary value.
+
+  Sample along a short diagonal at $y_i^((k)) = min(1,x_i+k/(32m))$ for $k=0,...,m-1$. The total shift is less than the gap between grid thresholds, so the ideal addresses lie in one unit grid cube. The sample wire and threshold constant have a combined error of at most $3delta$. A coordinate therefore gives a reliable comparison outside a $4delta$ neighborhood of the threshold. The unclipped samples are spaced more than $8delta$ apart, and clipped samples are safely beyond the last threshold. Thus each coordinate spoils at most one sample.
+
+  *Why feed back the average?* Average the positive and negative output bits separately by scaling before summing. Let $d_i$ be the difference of these averages. If $w_i$ and $w_0$ are the fractions of all samples that are reliable and have colors $ve_i$ and $-vone$, then
+  $ d_i = w_i-w_0 plus.minus O(n/m+m delta). $
+  The error comes from at most $n$ unreliable samples and $O(m delta)$ accumulated gate error. Feed the projection of $x_i+d_i$ onto $[0,1]$ back into $x_i$. Halving the terms before adding and subtracting, then doubling with clipped addition, implements the projection to within $O(delta)$.
+
+  A satisfying assignment therefore has $|d_i|=O(delta)$ wherever the update is unclipped. If it clips at $0$, then $x_i=O(delta)$ and every good address has coordinate $0$. The boundary rule gives $w_0=0$, so a large negative displacement is impossible. At the upper end, $x_i$ is within $O(delta)$ of $1$, so every good address has coordinate $7$, and $w_i=0$ rules out a large positive displacement. Hence $|w_i-w_0|=O(n/m+m delta)$ in all cases.
+
+  Take $m$ a sufficiently large multiple of $(n+1)^2$ and $delta$ a sufficiently small multiple of $1/m^2$. The weights then differ from $w_0$ by less than $1/(4(n+1))$. A missing color would make every weight smaller than $1/(2(n+1))$, although the good samples account for more than half the weight. Thus evaluating $C$ on the ideal addresses gives a vertex of each color. The construction uses $m$ copies of $C$ and polynomially many extra gates at inverse-polynomial tolerance.
+]

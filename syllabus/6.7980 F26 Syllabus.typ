@@ -336,7 +336,7 @@
   lecture(
     "ppad",
     [PPAD-hardness of Nash equilibrium],
-    description: [Reductions and the computational hardness of finding Nash equilibria.],
+    description: [Embedding End-of-Line paths in the hypercube. Discrete Brouwer, generalized circuits, and the hardness of Nash equilibrium.],
     instructor: [Constantinos Daskalakis],
   ),
   module[Project work and presentations],
