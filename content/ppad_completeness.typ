@@ -21,6 +21,36 @@ We continue the discussion from #lecture-link("tfnp", none)[] by giving a glimps
 The proof is a chain of polynomial-time reductions, shown in @fig-chain. Each arrow
 $A -> B$ means that an instance of $A$ can be turned in polynomial time into an instance of $B$, and that any (approximate) solution of the $B$ instance can be mapped back to a solution of the $A$ instance. End-of-Line is PPAD-complete by definition (Section L18.3), so every problem along the chain is PPAD-hard. In particular, computing approximate Nash equilibria is PPAD-complete.
 
+#let node(title, sub) = box(width: 6cm, inset: 6pt, radius: 3pt, stroke: 0.5pt)[
+  #align(center)[*#title* \ #text(size: 8pt)[#sub]]
+]
+#let step(label) = (
+  align(center)[$arrow.b$],
+  align(left + horizon)[#text(size: 8pt)[#label]],
+)
+
+#figure(
+  grid(
+    columns: (5cm, 5cm),
+    column-gutter: 25pt,
+    row-gutter: 1pt,
+    node[End-of-Line][PPAD-complete by definition], [],
+    ..step[#citet(<dgp09>)],
+    node[3D-Sperner][find a panchromatic cubelet], [],
+    ..step[#citet(<dgp09>)],
+    node[3D-Brouwer][find an approximate fixed point], [],
+    ..step[#citet(<dgp09>); generalized circuit in #citet(<chen2009settling>); Section L19.1],
+    node[ArithmCircuitSat][find an approximately satisfying assignment], [],
+    ..step[#citet(<dgp09>); gadgets in Section L19.2],
+    node[Nash in a graphical game][many players, two actions each], [],
+    ..step[#citet(<dgp09>) (4 players); (3 players); #citet(<chen2009settling>) (2 players)],
+    node[Nash in a normal-form game][4, then 3, then 2 players], [],
+  ),
+  caption: [The chain of reductions from End-of-Line to Nash. Each arrow is a
+    polynomial-time reduction; the labels give the papers that prove it and the section of
+    this lecture that covers it.],
+) <fig-chain>
+
 The End-of-Line graph is first embedded as disjoint "tubes" in a finely subdivided cube whose grid points are colored with four colors, so that a panchromatic cubelet appears only at the end of a tube. Giving each color a small displacement and interpolating turns this coloring into a continuous function $f$ whose approximate fixed points lie near panchromatic cubelets. The function $f$ is then computed by an arithmetic circuit whose outputs feed back into its inputs (Section L19.1), so that a satisfying assignment is an approximate fixed point; because comparison gates fail near cubelet boundaries, the circuit averages its output over many nearby points. Next, each variable becomes a two-action player and each
 gate becomes a game gadget (Section L19.2), which gives a graphical game whose approximate equilibria satisfy the circuit. Finally, the players of each color class of the graph are represented by a single "lawyer" player, which gives hard normal-form games with four and then three players; the two-player case needs a direct reduction with new gadgets.
 
