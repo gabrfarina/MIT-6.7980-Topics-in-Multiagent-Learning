@@ -103,7 +103,7 @@ $ <eq-l11-bilinear>
 The objective and the left sides are now linear. Each right side is a
 maximum of linear functions of $vmu$, so the feasible set is convex, but
 writing one inequality for each vertex of $cX_i$ (each pure strategy of
-player i) would take exponentially many constraints. Duality avoids this.
+player $i$) would take exponentially many constraints. Duality avoids this.
 
 == From the program to a linear program <sec-l11-lp>
 
