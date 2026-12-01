@@ -188,4 +188,94 @@ This also illustrates why approximate comparisons need a gap. In an $epsilon.alt
 
 These local arguments explain the gate simulation. They do not by themselves prove the full hardness theorem: composing all gadgets while preserving their incentives, controlling approximation errors, and converting the graphical construction to a fixed number of players require the remaining reductions in the cited papers.
 
+= Exercises <sec-ppad-exercises>
+
+#let practice-payoff-table(player, ..cells) = block(breakable: false)[
+  #align(center)[
+    _Payoffs of player #player._
+
+    #context table(
+      columns: payoff-table-columns(),
+      align: center,
+      inset: (x: 2pt, y: 4pt),
+      fill: none,
+      stroke: .2mm,
+      ..cells,
+    )
+  ]
+]
+
+#let practice-layout(..items) = context {
+  let items = items.pos()
+  if target() == "html" {
+    for item in items { item }
+  } else {
+    align(center, grid(columns: (auto,) * items.len(), column-gutter: 4mm, ..items))
+  }
+}
+
+#let output-payoffs = practice-payoff-table(
+  $z$,
+  [], [$z=0$], [$z=1$],
+  [$w=0$], [$1\/2$], [$1$],
+  [$w=1$], [$1\/2$], [$0$],
+)
+
+#exercise[Constant gadget][
+  Given a rational $a in [0,1]$, construct a gadget with no input player and prove that its output satisfies $z=a$ in every Nash equilibrium.
+]
+#solution[
+  Use an auxiliary player $w$ and an output player $z$ with the following payoffs.
+
+  #practice-layout(
+    block(width: 4.5cm)[
+      #figure(caption: [Constant gadget.])[
+        #image(
+          "figures/ppad_completeness/constant_gadget.svg",
+          height: 1.25cm,
+          alt: "The auxiliary player w and the output player z influence each other's payoffs.",
+        )
+      ]
+    ],
+    practice-payoff-table(
+      $w$,
+      [], [$z=0$], [$z=1$],
+      [$w=0$], [$a$], [$a$],
+      [$w=1$], [$0$], [$1$],
+    ),
+    output-payoffs,
+  )
+
+  Player $w$ expects $a$ from action $0$ and $z$ from action $1$. In a Nash equilibrium, if $z<a$, then $w$ will choose action $0$, and $z$ will in turn choose action $1$. In that case, $1=z<a<=1$, a contradiction. If $z>a$, then $w$ will choose action $1$, and $z$ will choose action $0$. Similarly, we would have $0=z>a>=0$, a contradiction. Thus, $z=a$.
+]
+
+#exercise[Scaling gadget][
+  Given a rational $a in [0,1]$ and an input player $x$, construct a gadget and prove that its output satisfies $z=a x$ in every Nash equilibrium. Which choice of $a$ gives the assignment gadget?
+]
+#solution[
+  Use an input player $x$, an auxiliary player $w$, and an output player $z$ with the following payoffs.
+
+  #figure(caption: [Scaling gadget game. The dashed blue arrow denotes a possible influence on $x$ from the surrounding game.])[
+    #image(
+      "figures/ppad_completeness/scaling_gadget.svg",
+      height: 1.25cm,
+      alt: "A dashed arrow from outside the gadget points to x. The input player x influences w, and w and z influence each other's payoffs.",
+    )
+  ]
+
+  #practice-layout(
+    practice-payoff-table(
+      $w$,
+      [], [$x=0$], [$x=1$],
+      [$w=0$], [$0$], [$a$],
+      table.hline(y: 2, stroke: .4mm),
+      [], [$z=0$], [$z=1$],
+      [$w=1$], [$0$], [$1$],
+    ),
+    output-payoffs,
+  )
+
+  Player $w$ expects $a x$ from action $0$ and $z$ from action $1$. In a Nash equilibrium, if $z<a x$, then $w$ chooses action $0$ and $z$ chooses action $1$. This gives $1=z<a x<=1$, a contradiction. If $z>a x$, then $w$ chooses action $1$ and $z$ chooses action $0$. This gives $0=z>a x>=0$, a contradiction. Thus, $z=a x$. With $a=1$ we obtain the assignment gadget $z=x$.
+]
+
 #lec_bibliography("meta/refs.bib")
