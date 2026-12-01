@@ -122,22 +122,22 @@ Before we move on, though, it is worth knowing that---while flawed---the follow-
 ]
 
   #set enum(numbering: "(a)")
-  
+
   + Prove that if $g_T <= eps$, then $(overline(x)_T, overline(y)_T)$ is an $eps$-Nash equilibrium, meaning that players cannot gain more than $eps$ utility by unilaterally deviating from their average strategies.
 
   + Prove that Karlin's conjecture is equivalent to the _sum_ of regrets of the two players growing as $O(sqrt(T))$.
     Does this imply that each player's regret must grow as $O(sqrt(T))$?
-  
+
 ] <ex:karlin>
 
 #solution[
   #set enum(numbering: "(a)")
 
-  + Note that $max_(xhat in Delta(A)) (xhat^top M overline(y)_T)>= overline(x)_T^top M overline(y)_T >= min_(yhat in Delta(B)) (overline(x)_T^top M yhat)$, so the most player $1$ can gain from deviating is $max_(xhat in Delta(A)) (xhat^top M overline(y)_T)- overline(x)_T^top M overline(y)_T<= g_T<=eps$. 
+  + Note that $max_(xhat in Delta(A)) (xhat^top M overline(y)_T)>= overline(x)_T^top M overline(y)_T >= min_(yhat in Delta(B)) (overline(x)_T^top M yhat)$, so the most player $1$ can gain from deviating is $max_(xhat in Delta(A)) (xhat^top M overline(y)_T)- overline(x)_T^top M overline(y)_T<= g_T<=eps$.
     Similarly, the most player $2$ can gain from deviating is $overline(x)_T^top M overline(y)_T - min_(yhat in Delta(B)) (overline(x)_T^top M yhat) <= g_T <= eps$.
 
 
-  
+
   + Let $x^((t))$ and $y^((t))$ be the strategies played by the two players at time $t$. Then, the average strategies are defined as
     $
       overline(x)_T := 1/T sum_(t=1)^T x^((t)), quad overline(y)_T := 1/T sum_(t=1)^T y^((t)).
@@ -152,7 +152,7 @@ Before we move on, though, it is worth knowing that---while flawed---the follow-
     $
       "Reg"_2^((T)) =  S - T min_(yhat in Delta(B)) (overline(x)_T^top M yhat).
     $
-    The sum of the two regrets is equal to 
+    The sum of the two regrets is equal to
     $T[max_(xhat in Delta(A)) (xhat^top M overline(y)_T) - min_(yhat in Delta(B)) (overline(x)_T^top M yhat)]=T g_T$, $T$ times the duality gap of the strategies $overline(x)_T$ and $overline(y)_T$.
     This implies that the duality gap growing as $O(1\/sqrt(T))$ is equivalent to the sum of regrets growing as $O(sqrt(T))$, as desired.
 
