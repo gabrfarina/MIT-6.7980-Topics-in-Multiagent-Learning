@@ -26,14 +26,14 @@ $A -> B$ means that an instance of $A$ can be turned in polynomial time into an 
 ]
 #let step(label) = (
   align(center)[$arrow.b$],
-  align(left + horizon)[#text(size: 8pt)[#label]],
+  align(left + horizon)[#text(size: 7pt)[#label]],
 )
 
 #figure(
   grid(
-    columns: (5cm, 5cm),
+    columns: (5cm, 10cm),
     column-gutter: 25pt,
-    row-gutter: 1pt,
+    row-gutter: 2pt,
     node[End-of-Line][PPAD-complete by definition], [],
     ..step[#citet(<dgp09>)],
     node[3D-Sperner][find a panchromatic cubelet], [],
@@ -47,8 +47,7 @@ $A -> B$ means that an instance of $A$ can be turned in polynomial time into an 
     node[Nash in a normal-form game][4, then 3, then 2 players], [],
   ),
   caption: [The chain of reductions from End-of-Line to Nash. Each arrow is a
-    polynomial-time reduction; the labels give the papers that prove it and the section of
-    this lecture that covers it.],
+    polynomial-time reduction.],
 ) <fig-chain>
 
 The End-of-Line graph is first embedded as disjoint "tubes" in a finely subdivided cube whose grid points are colored with four colors, so that a panchromatic cubelet appears only at the end of a tube. Giving each color a small displacement and interpolating turns this coloring into a continuous function $f$ whose approximate fixed points lie near panchromatic cubelets. The function $f$ is then computed by an arithmetic circuit whose outputs feed back into its inputs (Section L19.1), so that a satisfying assignment is an approximate fixed point; because comparison gates fail near cubelet boundaries, the circuit averages its output over many nearby points. Next, each variable becomes a two-action player and each
