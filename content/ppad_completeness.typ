@@ -188,4 +188,8 @@ This also illustrates why approximate comparisons need a gap. In an $epsilon.alt
 
 These local arguments explain the gate simulation. They do not by themselves prove the full hardness theorem: composing all gadgets while preserving their incentives, controlling approximation errors, and converting the graphical construction to a fixed number of players require the remaining reductions in the cited papers.
 
+== Hands-on 1
+
+The accompanying #link("https://colab.research.google.com/github/gabrfarina/MIT-6.7980-Topics-in-Multiagent-Learning/blob/main/content/notebooks/ppad_completeness/circuit_mwu.ipynb")[notebook] builds a game for a constant gate followed by an assignment gate. Compare the last iterates and running averages of #lecture-link("learning1", <sec-mwu>)[multiplicative weights] and #lecture-link("learning2", <sec-optimism>)[optimistic multiplicative weights].
+
 #lec_bibliography("meta/refs.bib")
