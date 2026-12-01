@@ -180,6 +180,54 @@ Consider any game that contains the following interaction between four players $
   The only remaining possibility is therefore $z = min{x+y,1},$ as we wanted to show.
 ]
 
+== Subtraction gate
+
+The subtraction gate uses the same four players and interaction structure as the addition gadget; only the payoff of $w$ for action $0$ changes, so that it now measures $x-y$ instead of $x+y$.
+
+#example[Subtraction gadget game][
+  Consider any game that contains as a substructure the gadget shown in the diagram below, and payoffs set as follows.
+
+  #figure(
+    caption: [Subtraction gadget game. The interaction structure is the same as in the addition gadget. The dashed edges still do not affect the result.],
+  )[
+    #image(
+      "figures/ppad_completeness/addition_gadget.svg",
+      width: 4cm,
+      alt: "Subtraction gadget: input players x and y influence w, and w and the output player z influence each other.",
+    )
+  ]
+
+  #block(width: 100%, breakable: false)[
+    #paragraph-marker(shape: "triangle-right") _Payoffs of player $w$._~ If $w$ plays $0$, her payoff depends only on $x$ and $y$, according to the payoff table
+    #align(center)[#context table(
+      columns: payoff-table-columns(),
+      align: center,
+      fill: none,
+      stroke: .2mm,
+      [     ], [$y=0$], [$y=1$],
+      [$x=0$], [$0$], [$-1$],
+      [$x=1$], [$1$], [$0$],
+    )]
+     If $w$ plays $1$, her payoff is what $z$ plays, exactly as in the addition gadget.
+  ]
+
+  #paragraph-marker(shape: "triangle-right") _Payoffs of player $z$ and other considerations._~~
+  Player $z$ has the same payoffs as in the addition gadget: $1\/2$ for action $0$, and for action $1$ a payoff of $1$ if $w$ plays $0$ and $0$ if $w$ plays $1$. The utilities of players $x$ and $y$ are independent of the strategies of $w$ and $z$, and $w$ does not affect other players in the game.
+]
+
+#theorem[
+  In all Nash equilibria of the game, $z = max{0, x - y}$.
+] <thm-gadget-subtraction>
+#proof[
+  Follows same structure as @thm-gadget-addition.
+
+  Suppose that $z < max{0, x - y}$. Then, $z < x - y$, as $z lt.not 0$. Player $w$ plays action $0$, which will force $z = 1$. This is a contradiction, since $z = 1 lt.not x - y$.
+
+  Suppose now that $z > max{0, x - y}$. Then $z > x - y$ implying $w = 1$ and $z = 0$. This is again a contradiction, since $z = 0 gt.not max{0,x-y}$.
+
+  The only remaining possibility is therefore $z = max{0, x - y}$, as we wanted to show.
+]
+
 == Comparison gate
 
 For input players with action-$1$ probabilities $x,y$, give an output player $z$ payoff equal to the input action of $x$ when she plays $1$, and equal to the input action of $y$ when she plays $0$. Her expected payoff difference between the two actions is $x-y$. Therefore, in an exact equilibrium, $z=1$ if $x>y$, $z=0$ if $x<y$, and any mixture is allowed at a tie.
