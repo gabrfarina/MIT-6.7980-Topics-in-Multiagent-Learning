@@ -143,7 +143,7 @@
       "syllabus_ids": []
     },
     {
-      "source": "content/proximal_regret.typ",
+      "source": "content/nonconvex_games.typ",
       "supplementary": false,
       "syllabus_ids": [
         "nonconvex"
