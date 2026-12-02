@@ -1,7 +1,7 @@
 #import "meta/gabri_notes.typ": *
 #import "meta/note-status.typ": note-status
 #show: gabri_notes.with(
-  lec_num: 20,
+  lec_num: 19,
   date: [Tue, Nov 24, 2026],
   title: "PPAD-hardness of Nash equilibrium",
   instructor: [Prof. Constantinos Daskalakis (`costis@mit.edu`)],
@@ -52,7 +52,7 @@ $A -> B$ means that an instance of $A$ can be turned in polynomial time into an 
 
 The End-of-Line graph is first embedded as disjoint "tubes" in a finely subdivided cube whose grid points are colored with four colors, so that a panchromatic cubelet appears only at the end of a tube. Giving each color a small displacement and interpolating turns this coloring into a continuous function $f$ whose approximate fixed points lie near panchromatic cubelets. The function $f$ is then computed by an arithmetic circuit whose outputs feed back into its inputs; because comparison gates fail near cubelet boundaries, the circuit averages the displacement over many nearby points, so that any satisfying assignment lies near a panchromatic cubelet. Next, each variable becomes a two-action player and each gate becomes a game gadget, which gives a graphical game whose approximate equilibria approximately satisfy the circuit. Finally, the players of each color class of the graph are represented by a single "lawyer" player, which gives hard normal-form games with four players, and with three once the graphical game is built to be 3-colorable. The two-player case needs a more specialized construction.
 
-This lecture focuses on the middle of the chain: the circuit problem (Section L20.1) and how games can simulate its gates (Section L20.2). The latter is the less obvious step, because it is not clear how we can have games "compute" functions. Can we construct games in such a way that their behavior at Nash equilibria can be seen as "computing something"? The answer is positive, as we see next.
+This lecture focuses on the middle of the chain: the circuit problem (Section L19.1) and how games can simulate its gates (Section L19.2). The latter is the less obvious step, because it is not clear how we can have games "compute" functions. Can we construct games in such a way that their behavior at Nash equilibria can be seen as "computing something"? The answer is positive, as we see next.
 
 = Generalized circuits and approximation <sec-generalized-circuits>
 
