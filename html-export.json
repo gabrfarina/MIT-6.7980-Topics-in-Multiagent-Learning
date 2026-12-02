@@ -141,6 +141,13 @@
       "supplementary_id": "stochastic-games",
       "supplementary": true,
       "syllabus_ids": []
+    },
+    {
+      "source": "content/nonconvex_games.typ",
+      "supplementary": false,
+      "syllabus_ids": [
+        "nonconvex"
+      ]
     }
   ]
 }
