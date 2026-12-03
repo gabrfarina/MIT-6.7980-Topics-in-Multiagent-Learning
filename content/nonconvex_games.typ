@@ -37,7 +37,7 @@ In concave games, a Nash equilibrium always exists #citep(<debreu1952social>, <r
 #example[A smooth game without a Nash equilibrium][
   Let $n = 2$ and $cX_1 = cX_2 = [0, 1]$, with
   $
-    u_1 (x_1, x_2) = (x_1 - x_2)^2, quad u_2 (x_1, x_2) = -(x_1 - x_2)^2.
+    u_1 (x_1, x_2) = (x_1 - x_2)^2, quad u_2 (x_1, x_2) = 1 - (x_1 - x_2)^2.
   $
   Player 1 wants to be far from Player 2, and Player 2 wants to be close to Player 1. The utilities are smooth, and $u_2$ is concave in $x_2$, but $u_1$ is _convex_ in $x_1$.
 
@@ -67,8 +67,7 @@ Letting players randomize or correlate their strategies restores existence, whic
   caption: [Classical solution concepts in concave and non-concave games.],
 ) <tab-l17-summary>
 
-Every classical solution concept either fails to exist or is intractable in non-concave games. The rest of the lecture combines correlation with restricted, local deviations into _local $Phi$-equilibria_. As we will see, this concept becomes efficiently computable right where a gradient step can certify progress, and gradient descent achieves it by minimizing a strong notion of regret called _proximal regret_.
-
+This motivates a more general question: which deviations should an equilibrium rule out?
 
 = $Phi$-equilibrium <sec-l17-phi-equilibrium>
 
