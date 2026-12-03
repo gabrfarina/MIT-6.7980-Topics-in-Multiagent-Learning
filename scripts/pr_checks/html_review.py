@@ -100,7 +100,8 @@ def main():
             else:
                 browser=json.loads((screenshots/'browser.json').read_text())
                 findings.extend(browser['findings'])
-                external,count=audit_external(browser['external'])
+                external,count=audit_external(browser['external'],checkout=after,
+                                              repository=os.environ.get('GITHUB_REPOSITORY'))
                 findings.extend(external)
                 report['coverage']['external_links_checked']=count
                 report['coverage']['pages']=len(browser['pages'])
@@ -109,7 +110,7 @@ def main():
             report['findings'].extend(classify(findings))
             if not (after/'html/index.html').is_file() or not (before/'html/index.html').is_file():
                 report['findings'].append(dict(level='error',code='comparison-incomplete',page='',message='Both generated sites are required for a complete HTML comparison.'))
-            report['coverage']['html']='All configured pages; 1280px and 390px Chromium; open solutions; local assets and anchors; source image inventory; KaTeX parsing and accent metadata; overflow, SVG references and browser errors. Up to 80 new external URLs are checked: 404/410 fail; blocked or inconclusive requests warn.'
+            report['coverage']['html']='All configured pages; 1280px and 390px Chromium; open solutions; local assets and anchors; source image inventory; KaTeX parsing and accent metadata; overflow, SVG references and browser errors. Up to 80 new external URLs are checked: same-repository main-branch file links must exist in the proposed merge Git tree; other URLs use HTTP, where 404/410 fail and blocked or inconclusive requests warn.'
     except Exception as error:
         report['findings'].append(dict(level='error',code='check-incomplete',page='',message=str(error)[:1000]))
     return finish(args,report)
