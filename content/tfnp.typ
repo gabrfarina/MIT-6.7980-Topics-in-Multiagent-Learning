@@ -6,7 +6,11 @@
   instructor: [Prof. Constantinos Daskalakis (`costis@mit.edu`)],
 )
 
-#lecture-link("nfgs_nash", <cor-nash-existence>)[] guarantees a Nash equilibrium, but its existence proof does not give a polynomial-time algorithm. We have already met a similar distinction in #lecture-link("brouwer", <thm-sperner>)[Sperner's lemma]: a fully labeled simplex exists, yet the path certifying existence can be exponentially long. Today we formalize search problems whose solutions are guaranteed to exist, and isolate the directed parity argument underlying PPAD #citep(<papadimitriou1994parity>).
+For two-player zero-sum games, von Neumann's minimax theorem guarantees the existence of a Nash equilibrium and provides a computational route: finding a minimax equilibrium can be reduced to solving a linear program. Conversely, linear programming and minimax equilibrium computation are closely connected, and no-regret learning algorithms provide a way to solve either problem.
+
+For general games, however, the picture is less encouraging. Although Nash's theorem, formalized in #lecture-link("nfgs_nash", <cor-nash-existence>)[], guarantees that every finite game has a Nash equilibrium, its existence proof relies on Brouwer's fixed-point theorem and is non-constructive. No simpler proof has been discovered, and no polynomial-time algorithm is known for computing a Nash equilibrium in general games.
+
+This distinction between existence and efficient computation is not new: we encountered it in #lecture-link("brouwer", <thm-sperner>)[Sperner's lemma], which guarantees a trichromatic triangle, even though the path certifying its existence can be exponentially long. In this lecture, we investigate why existence does not immediately translate into efficient computation, formalize search problems whose solutions are guaranteed to exist, and isolate the directed parity argument underlying PPAD #citep(<papadimitriou1994parity>).
 
 = From decision to search
 
