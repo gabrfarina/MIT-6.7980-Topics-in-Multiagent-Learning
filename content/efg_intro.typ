@@ -294,13 +294,13 @@ Conversely, it is easy to see that any $vx$ that satisfies the above constraints
   For a numerical example, write $b_(j a)$ for the behavioral probability of choosing action $a$ at decision node $j$, and retain $x_(j a)$ for the sequence-form coordinate. Choose the following behavioral probabilities, with actions ordered as indicated:
 
   #table(
-    columns: (auto, auto, 1fr, 1fr),
+    columns: (auto, 1fr, 1fr),
     align: center,
-    table.header([Node], [Actions], [Behavioral probabilities], [Sequence-form coordinates]),
-    $upsans(A)$, $(1,2)$, $(0.6,0.4)$, $(0.6,0.4)$,
-    $upsans(B)$, $(3,4)$, $(0.25,0.75)$, $(0.15,0.45)$,
-    $upsans(C)$, $(5,6)$, $(0.5,0.5)$, $(0.3,0.3)$,
-    $upsans(D)$, $(7,8,9)$, $(0.2,0.3,0.5)$, $(0.08,0.12,0.20)$,
+    table.header([Node and actions], [$b_(j a)$], [$x_(j a)$]),
+    [$upsans(A)$ \ $(1,2)$], $(0.6,0.4)$, $(0.6,0.4)$,
+    [$upsans(B)$ \ $(3,4)$], $(0.25,0.75)$, $(0.15,0.45)$,
+    [$upsans(C)$ \ $(5,6)$], $(0.5,0.5)$, $(0.3,0.3)$,
+    [$upsans(D)$ \ $(7,8,9)$], $(0.2,0.3,0.5)$, $(0.08,0.12,0.20)$,
   )
 
   Set $x_∅ = 1$ and recursively compute $x_(j a) = x_(p_j) b_(j a)$. For example,
