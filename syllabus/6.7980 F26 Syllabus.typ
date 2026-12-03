@@ -323,7 +323,7 @@
   lecture(
     "nonconvex",
     [Nonconvex games],
-    description: [Nonconvexity, learning dynamics, and local equilibrium concepts.],
+    description: [Nonconvexity, learning dynamics, and local equilibrium concepts. $Phi$-equilibrium and $Phi$-regret.],
     instructor: [Weiqiang Zheng],
   ),
   module[Part IV: Computational complexity],

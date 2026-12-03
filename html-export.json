@@ -100,6 +100,13 @@
       ]
     },
     {
+      "source": "content/nonconvex_games.typ",
+      "supplementary": false,
+      "syllabus_ids": [
+        "nonconvex"
+      ]
+    },
+    {
       "source": "content/ppad_completeness.typ",
       "supplementary": false,
       "syllabus_ids": [
