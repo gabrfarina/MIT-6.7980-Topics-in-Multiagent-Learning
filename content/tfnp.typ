@@ -15,7 +15,7 @@ A decision problem asks for a yes/no answer. A search problem asks for a witness
 #definition[Polynomially verifiable search][
   A relation $R(x,y)$ specifies the valid solutions $y$ to instance $x$. It is polynomially balanced if there is a polynomial $p$ such that
   $ R(x,y) ==> |y| <= p(|x|). $
-  The class FNP consists of search problems with a polynomially balanced relation decidable in polynomial time. A search algorithm must return a valid witness whenever one exists, though a valid solution is not guaranteed to exist for any given input.
+  The class FNP consists of search problems with a polynomially balanced relation decidable in polynomial time. A search algorithm must return a valid witness whenever one exists, though a valid solution is not guaranteed to exist for every given input.
 ]
 
 The length bound is part of the definition: efficient verification alone would not ensure that a solution can even be written in polynomial time. Instances and witnesses here are finite binary strings. When a mathematical solution is a real vector, its required finite representation must be specified.
