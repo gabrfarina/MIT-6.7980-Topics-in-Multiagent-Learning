@@ -139,9 +139,20 @@ Other classes organize total search by different existence principles. PPA uses 
 #paragraph-marker() *Short cell encodings.*~~ Consider the #lecture-link("brouwer", <sec-sperner>)[two-dimensional Sperner grid] with $2^b$ subdivisions per coordinate. Its interior colors are given by a Boolean circuit $C$ on the binary coordinates; the standard boundary colors are imposed by a fixed rule. Thus validity of the boundary does not require checking exponentially many outputs of $C$. Splitting each grid square along a fixed diagonal produces $2^(2b+1)$ triangles, but a triangle is specified by only its two square indices and one bit selecting the half-square. The #lecture-link("brouwer", <sec-sperner-proof>)[boundary padding] adds only a constant number of bits to this $O(b)$-bit encoding.
 
 #example[How large can the succinct Sperner graph be?][
-  Let $b=30$. The grid has $2^30$ subdivisions along each coordinate, so splitting every square into two triangles produces
-  $ 2 dot (2^30)^2 = 2^61 approx 2.3 times 10^18 $
-  triangular cells. Even at an enumeration rate of one billion cells per second, listing them all would take about 73 years. Yet one cell is named by two 30-bit square indices and one bit selecting the half-square, for only 61 bits total. This exponential gap is why the reduction evaluates the coloring circuit $C$ and computes neighbors locally instead of writing down the Sperner graph.
+  Even before boundary padding, the grid already contains $2^(2b+1)$ triangular cells. An interior cell is named by two $b$-bit square indices and one bit selecting the half-square, so its address uses only $2b+1$ bits:
+  #align(center)[
+    #table(
+      columns: 3,
+      align: center,
+      [Grid parameter $b$],
+      [Number of triangles],
+      [Address bits],
+      [$10$], [$2^21 approx 2.1 times 10^6$], [$21$],
+      [$20$], [$2^41 approx 2.2 times 10^12$], [$41$],
+      [$30$], [$2^61 approx 2.3 times 10^18$], [$61$],
+    )
+  ]
+  Increasing $b$ by $10$ multiplies the number of cells by $2^20$, roughly one million, while adding only $20$ address bits. For $b=30$, even at an enumeration rate of one billion cells per second, listing all cells would take about $73$ years. This exponential gap is why the reduction evaluates the coloring circuit $C$ and computes neighbors locally instead of writing down the Sperner graph.
 ]
 
 #paragraph-marker() *Local predecessor and successor circuits.*~~ Given a cell encoding, compute its three corners, evaluate their colors, and apply the #lecture-link("brouwer", <sec-sperner-graph>)[orientation rule for the Sperner graph] to identify its incoming and outgoing neighbors. This uses a constant number of calls to $C$ and arithmetic on $O(b)$-bit coordinates. These local procedures therefore give polynomial-size circuits $P,S$; constructing them never requires listing the grid. A missing neighbor is represented by the cell itself. Relabel the known boundary source as the all-zero vertex, and make unused bit strings isolated vertices by setting $P(v)=S(v)=v$.
