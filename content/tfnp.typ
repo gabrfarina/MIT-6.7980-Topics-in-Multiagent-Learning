@@ -15,7 +15,7 @@ A decision problem asks for a yes/no answer. A search problem asks for a witness
 #definition[Polynomially verifiable search][
   A relation $R(x,y)$ specifies the valid solutions $y$ to instance $x$. It is polynomially balanced if there is a polynomial $p$ such that
   $ R(x,y) ==> |y| <= p(|x|). $
-  The class FNP consists of search problems with a polynomially balanced relation decidable in polynomial time. A search algorithm must return a valid witness whenever one exists.
+  The class FNP consists of search problems with a polynomially balanced relation decidable in polynomial time. A search algorithm must return a valid witness whenever one exists, though a valid solution is not guaranteed to exist for any given input.
 ]
 
 The length bound is part of the definition: efficient verification alone would not ensure that a solution can even be written in polynomial time. Instances and witnesses here are finite binary strings. When a mathematical solution is a real vector, its required finite representation must be specified.
@@ -71,6 +71,16 @@ This convention handles every circuit pair. On the usual valid instances, $0$ is
 #proof[
   If $0$ is balanced, output it. Otherwise the directed degree-sum identity implies another unbalanced vertex. A witness needs only $n$ bits. To check the outgoing edge at $v$, test $S(v)!=v$ and $P(S(v))=v$; to check the incoming edge, test $P(v)!=v$ and $S(P(v))=v$. These require only a constant number of circuit evaluations.
 ]
+
+#figure(
+  caption: [The predecessor and successor circuits, P and S, respectively, jointly define the directed graph. They agree on the directed edge $v_1 -> v_2$. At the end of the path, $t$ has a confirmed incoming edge from $u$, and $S(t) = t$ indicates that it has no outgoing edge, making it a sink.],
+)[
+  #image(
+    "figures/tfnp/section18_3_fig1.svg",
+    width: 60%,
+    alt: "The predecessor circuit P and successor circuit S each map a node ID to another node ID. A directed path starts at the all-zero vertex, passes through v1 and v2, and ends with u pointing to t. The diagram shows the circuit checks for an edge and for a sink. The directed edge and sink checks show that a constant number of circuit evaluations are needed to verify a witness.",
+  )
+] <fig-tfnp-end-of-line-circuits>
 
 #example[Which endpoint may a solver return?][
   On eight vertices, consider paths $0 -> 1 -> 3$ and $4 -> 6$, a cycle $2 -> 5 -> 2$, and isolated vertex $7$. Set the missing predecessor of a source and missing successor of a sink equal to the vertex itself. The valid outputs are $3,4,6$. The solver need not return the endpoint of the path starting at $0$. Neither a cycle vertex nor isolated vertex $7$ is valid.
