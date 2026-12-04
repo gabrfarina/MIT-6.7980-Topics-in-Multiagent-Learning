@@ -74,6 +74,15 @@ This convention handles every circuit pair. On the usual valid instances, $0$ is
 
 #example[Which endpoint may a solver return?][
   On eight vertices, consider paths $0 -> 1 -> 3$ and $4 -> 6$, a cycle $2 -> 5 -> 2$, and isolated vertex $7$. Set the missing predecessor of a source and missing successor of a sink equal to the vertex itself. The valid outputs are $3,4,6$. The solver need not return the endpoint of the path starting at $0$. Neither a cycle vertex nor isolated vertex $7$ is valid.
+  #figure(
+    caption: [In this graph construction, the designated source is $0$. The valid outputs are sinks $3$ and $6$, as well as the other source, $4$.],
+  )[
+    #image(
+      "figures/tfnp/L18_8_end_of_line.svg",
+      width: 85%,
+      alt: "Directed paths 0 to 1 to 3 and 4 to 6, a two-way cycle between 2 and 5, and isolated vertex 7.",
+    )
+  ] <fig-tfnp-l18-8-end-of-line>
 ]
 
 #exercise[Interpreting an End-of-Line Instance][Let $n=3$ and match every 3-bit string to its encoding in binary, so that the vertices are $0, 1, ..., 7$. Consider the directed graph described by edges $ 0 -> 6 -> 3, quad 5 -> 1, quad 2 -> 4 -> 7 -> 2. $
