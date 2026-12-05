@@ -143,6 +143,25 @@ To show that succinct Sperner is in PPAD, we reduce it to #link(<sec-end-of-line
   *Output.* A triangle with one corner of each color. Sperner's lemma guarantees that such a triangle exists.
 ]
 
+#example[How big can Sperner graphs get?][
+  #parbreak()
+  Take $b=10$. The grid has $2^10 = 1024$ squares per side, so the Sperner graph has $2 dot 1024^2 = 2,097,152$ vertices before padding, one for each triangle. Let's say we define a circuit that reads only the last bit of $x$, and colors every interior vertex red for even $x$ and yellow for odd $x$. Every square with four interior corners then contributes an arrow across its diagonal, so there are already at least $1022^2 = 1,044,484$ arrows for just $b=10$.
+
+  However, we need far fewer bits to encode a specific triangle. We number the squares from zero in each direction and identify each square by the $(x,y)$ coordinates of its lower-left corner. Use $0$ for the triangle below the diagonal and $1$ for the triangle above it.
+  For example, the highlighted triangle in @fig-sperner-grid-size is the upper half of the square at $(187,423)$. Its ID is `0010111011 0110100111 1`, just $21$ bits.
+
+  #figure(
+    image(
+      "figures/tfnp/sperner_grid_size.svg",
+      width: 10cm,
+      alt: "A small schematic of the full grid beside a larger view of a few interior squares. The triangle above the diagonal of the square at (187, 423) is highlighted.",
+    ),
+    caption: [The $1024$-by-$1024$ grid and a magnified view of the square at $(187,423)$ and its neighbors.],
+  ) <fig-sperner-grid-size>
+
+  In general, we can encode a specific triangle with $2b+1$ bits, in a similar way as above. The reduction below computes the neighbors of a given triangle directly from its ID and $C$, so it can work with this grid without listing millions of vertices and arrows.
+]
+
 #paragraph-marker() *Checking the colors.*~~ To check whether a triangle has three colors, call $C$ on each interior corner's coordinates and use the fixed coloring for any boundary corners. All three corners of the highlighted triangle in @fig-sperner-circuit are interior, and the three calls return yellow, blue, and red.
 
 #figure(
@@ -154,7 +173,7 @@ To show that succinct Sperner is in PPAD, we reduce it to #link(<sec-end-of-line
   caption: [Three interior color queries for the highlighted triangle in the #lecture-link("brouwer", <sec-sperner>)[example grid coloring].],
 ) <fig-sperner-circuit>
 
-To encode a triangle, give the coordinates of its square's lower-left corner and one bit for whether the triangle lies above or below the diagonal. That's $2b+1$ bits for any of the grid's $2^(2b+1)$ triangles. The #lecture-link("brouwer", <sec-sperner-proof>)[boundary padding] adds only a constant number of bits.
+In general, a triangle ID takes $2b+1$ bits, and the grid has $2^(2b+1)$ triangles. The #lecture-link("brouwer", <sec-sperner-proof>)[boundary padding] adds only a constant number of bits to the ID.
 
 #paragraph-marker() *Local predecessor and successor circuits.*~~ Turn the Sperner-colored grid into a directed graph by making each triangle a vertex. When two triangles share a side with one red and one yellow endpoint, draw an arrow across the side in the direction that keeps the red endpoint on your left. This is the #lecture-link("brouwer", <sec-sperner-graph>)[orientation rule].
 
