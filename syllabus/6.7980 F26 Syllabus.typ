@@ -131,7 +131,7 @@
 
 #item(
   "Lecture notes",
-)[Lecture notes are available as HTML and PDF on the course website. Announcements and administrative materials will be posted on Canvas.]
+)[Lecture notes are available as HTML and PDF on the course website. Supplementary Lecture 6 distinguishes Nash equilibrium for a specified initial distribution from Markov-perfect equilibrium. Announcements and administrative materials will be posted on Canvas.]
 
 #item(
   "Collaboration policy",
@@ -317,7 +317,7 @@
   lecture(
     "kernelized",
     [High-dimensional games],
-    description: [Learning with large strategy spaces. Kernelized methods and multiplicative weights.],
+    description: [Learning with large strategy spaces. Kernelized multiplicative weights, with Colonel Blotto as a worked example.],
     instructor: [Constantinos Daskalakis],
   ),
   lecture(
