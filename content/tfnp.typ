@@ -132,15 +132,57 @@ Other classes organize total search by different existence principles. PPA uses 
   )
 ]
 
-= Encoding a PPAD reduction <sec-ppad-encoding>
+= Reducing succinct Sperner to End-of-Line <sec-ppad-encoding>
 
-#lecture-link("brouwer", none)[] established the geometric ingredients: the directed Sperner graph and the conversion from a trichromatic cell to an approximate fixed point. We now use those results to explain what a polynomial-time reduction must actually construct #citep(<papadimitriou1994parity>).
+To show that succinct Sperner is in PPAD, we reduce it to #link(<sec-end-of-line>)[End-of-Line] in polynomial time #citep(<papadimitriou1994parity>).
 
-#paragraph-marker() *Short cell encodings.*~~ Consider the #lecture-link("brouwer", <sec-sperner>)[two-dimensional Sperner grid] with $2^b$ subdivisions per coordinate. Its interior colors are given by a Boolean circuit $C$ on the binary coordinates; the standard boundary colors are imposed by a fixed rule. Thus validity of the boundary does not require checking exponentially many outputs of $C$. Splitting each grid square along a fixed diagonal produces $2^(2b+1)$ triangles, but a triangle is specified by only its two square indices and one bit selecting the half-square. The #lecture-link("brouwer", <sec-sperner-proof>)[boundary padding] adds only a constant number of bits to this $O(b)$-bit encoding.
+#definition[Succinct Sperner][
+  #parbreak()
+  *Input.* A positive integer $b$ and a Boolean circuit $C$. The grid has $2^b$ squares on each side, each split along a fixed diagonal. For an interior vertex with coordinates $(x,y)$, its color is $C(x,y)$. The boundary uses the fixed #lecture-link("brouwer", <sec-sperner-proof>)[standard Sperner coloring]. The grid itself is given implicitly.
 
-#paragraph-marker() *Local predecessor and successor circuits.*~~ Given a cell encoding, compute its three corners, evaluate their colors, and apply the #lecture-link("brouwer", <sec-sperner-graph>)[orientation rule for the Sperner graph] to identify its incoming and outgoing neighbors. This uses a constant number of calls to $C$ and arithmetic on $O(b)$-bit coordinates. These local procedures therefore give polynomial-size circuits $P,S$; constructing them never requires listing the grid. A missing neighbor is represented by the cell itself. Relabel the known boundary source as the all-zero vertex, and make unused bit strings isolated vertices by setting $P(v)=S(v)=v$.
+  *Output.* A triangle with one corner of each color. Sperner's lemma guarantees that such a triangle exists.
+]
 
-#paragraph-marker() *A decoder for every endpoint.*~~ By these Sperner-graph properties, every unbalanced vertex other than the designated boundary source is a trichromatic cell. Decoding its coordinates takes polynomial time. Consequently, _any_ valid End-of-Line answer solves the succinct Sperner instance, including an endpoint on a different path from the one that starts at zero. This is the search-reduction requirement from @sec-search-reductions.
+#paragraph-marker() *Checking the colors.*~~ To check whether a triangle has three colors, call $C$ on each interior corner's coordinates and use the fixed coloring for any boundary corners. All three corners of the highlighted triangle in @fig-sperner-circuit are interior, and the three calls return yellow, blue, and red.
+
+#figure(
+  image(
+    "figures/tfnp/sperner_circuit.svg",
+    width: 12cm,
+    alt: "A circuit C takes the coordinates of an interior vertex and returns its color. The highlighted triangle has a circled yellow corner at (1, 4), a blue corner at (2, 4), and a red corner at (1, 5).",
+  ),
+  caption: [Three interior color queries for the highlighted triangle in the #lecture-link("brouwer", <sec-sperner>)[example grid coloring].],
+) <fig-sperner-circuit>
+
+To encode a triangle, give the coordinates of its square's lower-left corner and one bit for whether the triangle lies above or below the diagonal. That's $2b+1$ bits for any of the grid's $2^(2b+1)$ triangles. The #lecture-link("brouwer", <sec-sperner-proof>)[boundary padding] adds only a constant number of bits.
+
+#paragraph-marker() *Local predecessor and successor circuits.*~~ Turn the Sperner-colored grid into a directed graph by making each triangle a vertex. When two triangles share a side with one red and one yellow endpoint, draw an arrow across the side in the direction that keeps the red endpoint on your left. This is the #lecture-link("brouwer", <sec-sperner-graph>)[orientation rule].
+
+#figure(
+  image(
+    "figures/tfnp/sperner_arrows.svg",
+    width: 8cm,
+    alt: "Selected Sperner graph arrows on the earlier grid. Black dots mark triangle centers. Near the top left, two arrows lead into the green trichromatic triangle. A second group of arrows appears near the bottom left.",
+  ),
+  caption: [Selected arrows on the grid from @fig-sperner-circuit. The arrow into the green triangle crosses its left side from west to east, keeping the red corner on the left.],
+) <fig-sperner-arrows>
+
+For a triangle ID $t$, define the predecessor and successor circuits as follows.
+
+- $P(t)$ returns the ID of the triangle whose arrow enters $t$.
+- $S(t)$ returns the ID of the triangle whose arrow leaves $t$.
+
+Given $t$, compute its three corner coordinates, look up their colors, and use the rule to tell which sides have arrows and where they point. This takes a constant number of calls to $C$ and arithmetic on $O(b)$-bit coordinates. The circuits therefore have polynomial size and work directly from the implicit grid.
+
+When there is no incoming arrow, set $P(t)=t$. When there is no outgoing arrow, set $S(t)=t$. Relabel the known boundary source as the all-zero vertex, and make unused bit strings isolated by setting $P(v)=S(v)=v$.
+
+#paragraph-marker() *A decoder for every endpoint.*~~ In the padded Sperner graph, the degree of a triangle counts its incoming and outgoing arrows together.
+
+- *Degree 1.* Trichromatic triangles and the designated boundary source.
+- *Degree 2.* The remaining triangles with both red and yellow corners and no blue corner.
+- *Degree 0.* All other triangles.
+
+Each vertex has at most one incoming and one outgoing arrow, so only degree-one vertices are unbalanced. Every unbalanced vertex other than the designated boundary source is therefore a trichromatic cell, and decoding its coordinates takes polynomial time. Consequently, we can use _any_ valid End-of-Line answer to solve a succinct Sperner instance, including an endpoint on a different path from the one that starts at zero. This is the search-reduction requirement from @sec-search-reductions.
 
 The reduction has polynomial cost in the circuit description and $b$, even though the represented graph has exponentially many vertices. End-of-Line is asked to supply an endpoint; the reduction does not find one by tracing a potentially exponential path. This distinction is what makes the Sperner existence argument a PPAD membership argument.
 
@@ -148,7 +190,18 @@ For a fixed-point application, one must additionally derive a suitable polynomia
 
 = The connection to Nash computation
 
-Membership reduces approximate Nash to End-of-Line via a fixed-point construction. Hardness reduces End-of-Line to a game whose every sufficiently accurate equilibrium decodes to a valid endpoint.
+The chain in @fig-nash-reductions shows why approximate Nash is in PPAD. The fixed-point formulation reduces approximate Nash to approximate Brouwer. A Sperner coloring encodes the fixed-point search, and @sec-ppad-encoding reduces succinct Sperner to End-of-Line.
+
+#figure(
+  image(
+    "figures/tfnp/nash_reductions.svg",
+    width: 8cm,
+    alt: "Nash, Brouwer, and Sperner ascend toward a PPAD box labeled via End-of-Line. Dashed arrows show the composed reductions from Nash and Brouwer to End-of-Line. A separate upward arrow marks the inclusion of PPAD in FNP.",
+  ),
+  caption: [Polynomial-time search reductions lead from approximate Nash to PPAD's defining problem, End-of-Line. The dashed arrows compose the reductions. The top arrow shows that PPAD is contained in FNP.],
+) <fig-nash-reductions>
+
+Hardness reduces End-of-Line to a game whose every sufficiently accurate equilibrium decodes to a valid endpoint.
 
 #lecture-link("ppad_completeness", none)[] uses action probabilities as circuit variables and payoff incentives to enforce gate relations #citep(<dgp09>, <chen2009settling>). The gates, payoff normalization, and approximation tolerance must be specified. PPAD-completeness concerns worst-case instances; a long path-following algorithm alone proves no lower bound on all algorithms.
 
