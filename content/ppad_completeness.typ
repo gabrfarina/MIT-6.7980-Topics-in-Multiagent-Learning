@@ -1,7 +1,7 @@
 #import "meta/gabri_notes.typ": *
 #import "meta/note-status.typ": note-status
 #show: gabri_notes.with(
-  lec_num: 20,
+  lec_num: 19,
   date: [Tue, Nov 24, 2026],
   title: "PPAD-hardness of Nash equilibrium",
   instructor: [Prof. Constantinos Daskalakis (`costis@mit.edu`)],
@@ -18,13 +18,41 @@
 
 We continue the discussion from #lecture-link("tfnp", none)[] by giving a glimpse of how the PPAD-hardness of finding $eps$-approximate Nash equilibria was shown by #citet(<dgp09>).
 
-The proof can be broken down into two main steps:
-- Reduction from #lecture-link("tfnp", <sec-end-of-line>)[End-of-Line] to (approximate) Brouwer.
-- Reduction from (approximate) Brouwer to (approximate) Nash equilibria.
+The proof is a chain of polynomial-time reductions, shown in @fig-chain. Each arrow
+$A -> B$ means that an instance of $A$ can be turned in polynomial time into an instance of $B$, and that any (approximate) solution of the $B$ instance can be mapped back to a solution of the $A$ instance. Because End-of-Line is PPAD-complete by definition (Section L18.3), every problem along the chain is PPAD-hard. In particular, computing approximate Nash equilibria is PPAD-complete.
 
-The first step requires a carefully encoded path and interpolation construction; we will not cover it here. The second step is more involved and requires a careful construction of a reduction from Brouwer to Nash equilibria. This is the part we will focus on in this lecture.
+#let node(title, sub) = box(width: 6cm, inset: 6pt, radius: 3pt, stroke: 0.5pt)[
+  #align(center)[*#title* \ #text(size: 8pt)[#sub]]
+]
+#let step(label) = (
+  align(center)[$arrow.b$],
+  align(left + horizon)[#text(size: 7pt)[#label]],
+)
 
-The key idea is the following: in the reduction from #smallcaps[End-of-the-line] to Brouwer, we define a continuous function $f$ for which we need to find an approximate fixed point. We now need to construct a game such that every sufficiently accurate approximate Nash equilibrium can be decoded into an approximate fixed point of $f$. The issue is that it is not clear how we can have games "compute" functions. Can we construct games in such a way that their behavior at Nash equilibria can be seen as "computing something"? The answer is positive, as we see next.
+#figure(
+  grid(
+    columns: (5cm, 7.5cm),
+    column-gutter: 25pt,
+    row-gutter: 2pt,
+    node[End-of-Line][PPAD-complete by definition], [],
+    ..step[#citet(<papadimitriou1994parity>)],
+    node[3D-Sperner][find a panchromatic cubelet], [],
+    ..step[#citet(<dgp09>)],
+    node[3D-Brouwer][find an approximate fixed point], [],
+    ..step[#citet(<dgp09>), generalized circuit in #citet(<chen2009settling>)],
+    node[ArithmCircuitSat][find an approximately satisfying assignment], [],
+    ..step[#citet(<dgp09>)],
+    node[Nash in a graphical game][many players, two actions each], [],
+    ..step[#citet(<dgp09>), and #citet(<chen2009settling>)],
+    node[Nash in a normal-form game][4, then 3, then 2 players], [],
+  ),
+  caption: [The chain of reductions from End-of-Line to Nash. Each arrow is a
+    polynomial-time reduction.],
+) <fig-chain>
+
+The End-of-Line graph is first embedded as disjoint "tubes" in a finely subdivided cube whose grid points are colored with four colors, so that a panchromatic cubelet appears only at the end of a tube. Giving each color a small displacement and interpolating turns this coloring into a continuous function $f$ whose approximate fixed points lie near panchromatic cubelets. The function $f$ is then computed by an arithmetic circuit whose outputs feed back into its inputs; because comparison gates fail near cubelet boundaries, the circuit averages the displacement over many nearby points, so that any satisfying assignment lies near a panchromatic cubelet. Next, each variable becomes a two-action player and each gate becomes a game gadget, which gives a graphical game whose approximate equilibria approximately satisfy the circuit. Finally, the players of each color class of the graph are represented by a single "lawyer" player, which gives hard normal-form games with four players, and with three once the graphical game is built to be 3-colorable. The two-player case needs a more specialized construction.
+
+This lecture focuses on the middle of the chain: the circuit problem (Section L19.1) and how games can simulate its gates (Section L19.2). The latter is the less obvious step, because it is not clear how we can have games "compute" functions. Can we construct games in such a way that their behavior at Nash equilibria can be seen as "computing something"? The answer is positive, as we see next.
 
 = Generalized circuits and approximation <sec-generalized-circuits>
 
