@@ -47,7 +47,7 @@ Totality also explains why the usual SAT decision reduction is not an immediate 
 
 #remark[A useful NP versus coNP argument][
   Suppose a polynomial construction maps a formula $F$ to an instance of a total polynomially verifiable search problem, and a polynomial decoder labels every valid witness with the correct satisfiable/unsatisfiable answer for $F$. Then unsatisfiability has an NP certificate: provide a valid target witness that the decoder labels unsatisfiable. Totality supplies such a witness, and correctness prevents a false one. Hence such a reduction would imply $"NP"="coNP"$. This statement concerns reductions that recover the decision answer, not just a search reduction required to work on satisfiable formulas.
-]
+] <rem-np-conp>
 
 = The End-of-Line problem <sec-end-of-line>
 
@@ -130,7 +130,17 @@ Other classes organize total search by different existence principles. PPA uses 
     width: 5cm,
     alt: "A schematic with polynomial-time total search inside PPAD, inside TFNP, inside FNP; FNP-complete problems are shown separately as a conjectural placement.",
   )
-]
+] <fig-complexity-classes>
+
+#remark[Situating PPAD][
+  FP and FNP are the search analogs of P and NP. For FNP, search is no harder than decision: we can find a satisfying assignment to a SAT instance by fixing the variables one at a time and querying a SAT decision oracle. Since search SAT is FNP-complete, $"P"="NP"$ if and only if $"FP"="FNP"$. Studying search therefore adds something new only for problems whose difficulty is not captured by a decision problem.
+
+  This motivates the subclass TFNP of total problems, whose decision problem $exists y: R(x,y)$ is trivial. As mentioned in @rem-np-conp, TFNP is likely easier than FNP: if a total problem were FNP-complete, then $"NP"="coNP"$. This is the dashed line separating TFNP from the FNP-complete problems in @fig-complexity-classes. Note that FNP also contains non-total problems that are likely not FNP-complete, such as any non-total problem in FP.
+
+  To build a TFNP problem, we can start with an FNP problem that has an efficiently checkable condition on the instance $x$ guaranteeing a solution $y$. For example, in End-of-Line, the FNP problem asks for an unbalanced vertex $y != 0$, and the efficiently checkable condition is that $0$ is unbalanced. The TFNP variant accepts $y=0$ if $0$ is balanced, and any unbalanced $y != 0$. The FNP version can be shown to be FNP-complete, while the TFNP version is, by definition, complete for the subclass $"PPAD" subset.eq "TFNP"$.
+
+  Finding an approximate Nash equilibrium is in PPAD, since the path-following argument proving Sperner's lemma is exactly an End-of-Line search (@sec-ppad-encoding). It is also PPAD-hard, as #lecture-link("ppad_completeness", none)[] shows. If $"PPAD"="FP"$, approximate Nash equilibria and Brouwer fixed points could be computed in polynomial time. This is believed false: approximate Brouwer fixed points require exponentially many queries in the black-box model #citep(<hirsch1989exponential>), and End-of-Line is hard under cryptographic assumptions #citep(<bitansky2015cryptographic>). Still, proving $"PPAD" != "FP"$ would imply $"P" != "NP"$. If $"PPAD"="TFNP"$, finding a Nash equilibrium would be as hard as any total search problem, and every problem in PLS, PPA, and PPP would reduce to End-of-Line; no such reductions are known.
+] <rem-ppad-context>
 
 = Encoding a PPAD reduction <sec-ppad-encoding>
 
