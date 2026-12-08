@@ -179,4 +179,25 @@ Membership reduces approximate Nash to End-of-Line via a fixed-point constructio
 
 #lecture-link("ppad_completeness", none)[] uses action probabilities as circuit variables and payoff incentives to enforce gate relations #citep(<dgp09>, <chen2009settling>). The gates, payoff normalization, and approximation tolerance must be specified. PPAD-completeness concerns worst-case instances; a long path-following algorithm alone proves no lower bound on all algorithms.
 
+= Problems <sec-tfnp-problems>
+
+#exercise[Understanding reductions][
+  A student proposes the following search reductions that aim to show that succinct Sperner of @sec-ppad-encoding is in PPAD. Where a proposal builds $P, S$, it encodes cells and computes $P, S$ on valid cell encodings as in @sec-ppad-encoding. For each proposal, decide what is incorrect about it.
+  #enum(
+    numbering: "(a)",
+    [Construct the directed Sperner graph and designate its known boundary source as $0$. Given an End-of-Line solution, follow the path from $0$ and decode the endpoint reached by that path into a trichromatic triangle.],
+    [On bit strings that encode no cell, leave the outputs of $P$ and $S$ unspecified since the solver only ever returns endpoints of the Sperner graph. The decoder reads the coordinates of the returned vertex.],
+    [Give a valid polynomial-time map $f$ from any pair of circuits $(P, S)$ to a coloring circuit $C$, and a valid polynomial-time map $g$ that converts every trichromatic triangle of $C$ into an unbalanced vertex of $(P, S)$.],
+  )
+] <ex:understanding-reductions>
+
+#solution[
+  
+  *(a)* This is wrong because the decoder $g$ must run in polynomial time. The path from $0$ can be exponentially long in $b$, and tracing it redoes the search that the End-of-Line solver was supposed to perform. The decoder should instead decode the returned vertex directly.
+
+  *(b)* This is wrong because the implication $Q(f(x), y) ==> R(x, g(x, y))$ must hold for every solution $y$ of $f(x)$. Arbitrary values on non-encodings can create endpoints that encode no cell. For example, $S(v) = v + 1$ and $P(v) = v - 1$ make $u$ a source whenever $u$ and $u + 1$ are non-encodings and $u - 1$ is a cell. Setting $P(v) = S(v) = v$ on non-encoding fixes this.
+
+  *(c)* This is wrong because the reduction goes in the wrong direction. Mapping End-of-Line instances to Sperner instances shows that Sperner is PPAD-hard. To show membership in PPAD, we require a reduction from Sperner to End-of-Line.
+]
+
 #lec_bibliography("meta/refs.bib")
