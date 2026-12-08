@@ -330,7 +330,7 @@
   lecture(
     "tfnp",
     [Total search and TFNP],
-    description: [Total search and polynomially verifiable witnesses. Succinct Sperner, End-of-Line reductions, and the PPAD complexity class.],
+    description: [Total search and polynomially verifiable witnesses. Succinct End-of-Line reductions and the PPAD complexity class.],
     instructor: [Constantinos Daskalakis],
   ),
   lecture(
