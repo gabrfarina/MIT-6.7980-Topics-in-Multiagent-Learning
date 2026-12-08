@@ -1128,8 +1128,25 @@ fn render_chapter_citation_sidenote(
     out
 }
 
+// The HTML review supplies these two variables for its proposed-merge build.
+// Pin preview links to the public PR revision: new files are not on main yet.
+// Ordinary site builds retain main links, which follow future course updates.
+fn chapter_source_ref(pr_number: Option<&str>, head_sha: Option<&str>) -> String {
+    match (pr_number, head_sha) {
+        (Some(pr), Some(sha))
+            if pr.parse::<u64>().is_ok_and(|number| number > 0)
+                && sha.len() == 40
+                && sha.bytes().all(|byte| byte.is_ascii_hexdigit()) => sha.to_owned(),
+        _ => "main".to_owned(),
+    }
+}
+
 fn chapter_source_href(repository: &str, chapter: &ChapterNav) -> String {
-    let mut href = format!("{}/blob/main/", repository.trim_end_matches('/'));
+    let source_ref = chapter_source_ref(
+        std::env::var("PR_NUMBER").ok().as_deref(),
+        std::env::var("HEAD_SHA").ok().as_deref(),
+    );
+    let mut href = format!("{}/blob/{source_ref}/", repository.trim_end_matches('/'));
     for byte in chapter.source.bytes() {
         if byte.is_ascii_alphanumeric() || b"-._~/".contains(&byte) {
             href.push(char::from(byte));
@@ -2067,12 +2084,28 @@ mod tests {
             "Course",
             Some("pdf/eight.pdf"),
         );
-        assert!(html.contains(
-            r#"href="https://github.com/example/course/blob/main/content/nested/a%20note%20%231.typ""#
-        ));
+        let source_ref = chapter_source_ref(
+            std::env::var("PR_NUMBER").ok().as_deref(),
+            std::env::var("HEAD_SHA").ok().as_deref(),
+        );
+        assert!(html.contains(&format!(
+            r#"href="https://github.com/example/course/blob/{source_ref}/content/nested/a%20note%20%231.typ""#
+        )));
         assert!(html.contains("View source</a>"));
         assert!(html.contains(r#"href="pdf/eight.pdf""#));
         assert!(!html.contains(r#"href="source/"#));
+    }
+
+    #[test]
+    fn preview_source_links_require_a_pr_and_full_commit_sha() {
+        let sha = "92dc0fe0f879eee6e6cbd9535c6f79668eb49e18";
+        assert_eq!(chapter_source_ref(Some("190"), Some(sha)), sha);
+        assert_eq!(chapter_source_ref(None, Some(sha)), "main");
+        assert_eq!(chapter_source_ref(Some("190"), None), "main");
+        assert_eq!(chapter_source_ref(Some("0"), Some(sha)), "main");
+        assert_eq!(chapter_source_ref(Some("invalid"), Some(sha)), "main");
+        assert_eq!(chapter_source_ref(Some("190"), Some("../bad")), "main");
+        assert_eq!(chapter_source_ref(None, None), "main");
     }
 
     fn rail_fixture() -> (ExportConfig, Config) {

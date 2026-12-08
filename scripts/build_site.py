@@ -179,7 +179,8 @@ def build_chapter(chapter: dict, *, force: bool = False) -> str:
     dependencies = [native_html, RESOLVED_CONFIG, STAGE / 'assets/notes.css']
     signature = dict(builder=fingerprint(Path(__file__)),
                      exporter=fingerprint(ROOT / 'html-exporter/target/release/notes-html-exporter'),
-                     chapter=chapter)
+                     chapter=chapter,
+                     source_preview=(os.environ.get("PR_NUMBER"), os.environ.get("HEAD_SHA")))
     if not force and current(cache, signature):
         shutil.copytree(directory, STAGE, dirs_exist_ok=True)
         return f"Lecture {chapter['number']}: up to date."
