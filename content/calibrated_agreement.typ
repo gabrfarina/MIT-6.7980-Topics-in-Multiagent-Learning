@@ -134,6 +134,19 @@ $
 
 Informally, each round in which at least a $delta$ fraction of the days remain in conversation after that round removes at least $eps^2 delta T$ from a potential that starts at most at $T$ and never becomes negative. So there can be at most about $1 \/ (eps^2 delta)$ such rounds.
 
+// Task 11 (L13): remark on the collaborative prediction results of
+// Collina, Globus-Harris, Goel, Gupta, Roth and Shi (SODA 2026).
+
+#remark[From agreement to information aggregation][
+  Agreement does no harm, but, as the XOR example shows, it need not aggregate information: the agreed predictions can be worse than what one could achieve from both parties' features together. Collina et al. #cite(<collina2026collaborative>) identify what more is needed.
+
+  #lecture-link("learning_intro", <sec-regret-transformations>)[Swap regret] asks that, on the rounds where a predictor output a given value, no alternative would have done better. For prediction with squared loss, taking the alternatives to be constants recovers calibration, so swap regret with respect to a class of predictors strengthens calibration by also ruling out improvements by any predictor in that class.
+
+  Swap regret alone is not enough, and the missing ingredient is a condition that Collina et al. define in the paper, called _weak learnability_. At a high level, the parties' classes are weakly learnable with respect to a class of predictors on the joint features if, whenever some joint predictor beats the best constant, some predictor using only one party's features already beats it by a smaller but nontrivial margin. That is, any signal in the joint features is partly visible from one side alone, which is exactly what fails in the XOR example.
+
+  If both parties have no conversation swap regret with respect to their own classes in every round of the conversation, they reach agreement, and the agreed predictions cannot be improved by either party's class. If, in addition, the classes are weakly learnable, the agreed predictions are as accurate as the best joint predictor, as if the parties had pooled their features, even though they only exchange predictions #cite(<collina2026collaborative>, supplement: [Thm.~4.6]).
+] <rem-ca-aggregation>
+
 = Introduction to alignment <sec-alignment-intro>
 
 In the prior sections, we made significant progress in improving prediction accuracy by having the two parties repeatedly exchange their predictions and update them. In the repeated, perfectly conversation-calibrated setting, the two parties $epsilon$-agree on all but a $delta$ fraction of days within a number of rounds that depends only on $epsilon$ and $delta$. Moreover, the final predictions are at least as accurate as either party's initial predictions alone, in the sense that their total squared error summed over the days is no larger. (This need not hold on each individual day.)
