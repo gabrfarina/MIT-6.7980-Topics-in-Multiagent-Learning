@@ -70,6 +70,59 @@ class LectureMathChecks(unittest.TestCase):
                         q[u, v] * suffix[v] for u, v in edges if u == node))
                 self.assertEqual(suffix[0], explicit)
 
+    def test_path_marginals_against_enumeration(self):
+        # Node 5 has no route to the destination, edge (4, 5) leaves the
+        # destination, and edge (1, 5) is a dead end: none may carry weight.
+        edges = [(0,1),(0,2),(1,2),(1,3),(2,3),(2,4),(3,4),(4,5),(1,5)]
+        source, destination, nodes = 0, 4, range(6)
+
+        def paths(node):
+            if node == destination:
+                return [()]
+            return [((node, v), *rest) for u, v in edges if u == node
+                    for rest in paths(v)]
+
+        every = paths(source)
+        rng = random.Random(20261208)
+        for _ in range(50):
+            q = {e: F(rng.randrange(1, 20), rng.randrange(1, 10)) for e in edges}
+            weights = [math.prod(q[e] for e in path) for path in every]
+            total = sum(weights)
+
+            backward, forward = {}, {}
+            for node in reversed(list(nodes)):
+                backward[node] = (F(1) if node == destination else sum(
+                    q[u, v] * backward[v] for u, v in edges if u == node))
+            for node in nodes:
+                forward[node] = (F(1) if node == source else sum(
+                    q[u, v] * forward[u] for u, v in edges if v == node))
+            self.assertEqual(backward[source], total)
+            self.assertEqual(forward[destination], backward[source])
+
+            mean = {e: forward[e[0]] * q[e] * backward[e[1]] / backward[source]
+                    for e in edges}
+            explicit = {e: sum(w for path, w in zip(every, weights) if e in path)
+                        / total for e in edges}
+            self.assertEqual(mean, explicit)
+            self.assertEqual((mean[4, 5], mean[1, 5]), (0, 0))
+
+            # One conservation identity per node, as in the lecture's example.
+            self.assertEqual(sum(mean[e] for e in edges if e[0] == source), 1)
+            for node in nodes:
+                if node not in (source, destination):
+                    self.assertEqual(
+                        sum(mean[e] for e in edges if e[1] == node),
+                        sum(mean[e] for e in edges if e[0] == node))
+
+            # The forward table is the adjoint of the backward one.
+            adjoint = {node: F(0) for node in nodes}
+            adjoint[source] = F(1)
+            for node in nodes:
+                for u, v in edges:
+                    if u == node:
+                        adjoint[v] += adjoint[node] * q[u, v]
+            self.assertEqual(adjoint, forward)
+
     def test_kernel_forest_against_vertex_enumeration(self):
         # Two roots, branching observations after one action, and an action
         # with no children: using an action-independent child set fails here.
