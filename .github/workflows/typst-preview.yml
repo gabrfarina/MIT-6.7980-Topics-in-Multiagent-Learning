@@ -29,7 +29,7 @@ jobs:
         id: pr
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 tooling/scripts/visual_preview/resolve.py
+        run: python3 tooling/scripts/pr_checks/resolve.py
       - name: Check out proposed notes
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -49,15 +49,14 @@ jobs:
           echo /tmp/typst-x86_64-unknown-linux-musl >> "$GITHUB_PATH"
       - name: Check preview tooling
         run: python -m unittest discover -s tooling/scripts/visual_preview -p 'test_*.py'
-      - name: Compare PR against its merge base
+      - name: Compare the target branch with the proposed merge
         env:
           BASE_SHA: ${{ steps.pr.outputs.base_sha }}
           HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
           PR_NUMBER: ${{ steps.pr.outputs.pr_number }}
         run: |
-          MERGE_BASE=$(git -C after merge-base "$BASE_SHA" "$HEAD_SHA")
-          git -C after worktree add --detach ../before "$MERGE_BASE"
-          python tooling/scripts/visual_preview/build.py --before before --after after --base-sha "$MERGE_BASE" --head-sha "$HEAD_SHA" --pr "$PR_NUMBER" --output preview
+          git -C after worktree add --detach ../before "$BASE_SHA"
+          python tooling/scripts/visual_preview/build.py --before before --after after --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA" --pr "$PR_NUMBER" --output preview
       - name: Save preview, PDFs, and compiler logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

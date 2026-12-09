@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import re
 import urllib.error
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 import urllib.request
 
 from PIL import Image
@@ -62,12 +62,15 @@ def pull_request_candidates(github, run):
     return candidates
 
 
-def validate_report(folder, pr, base, head):
+def read_report(folder):
     path = folder / "report.json"
     if path.is_symlink() or path.stat().st_size > 1_000_000:
         raise ValueError("Invalid report size or path")
-    report = json.loads(path.read_text(encoding="utf-8"))
-    if (report.get("version"), report.get("pr"), report.get("base"), report.get("head")) != (1, pr, base, head):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def validate_report(folder, report, pr, base, head):
+    if (report.get("version"), report.get("pr"), report.get("base"), report.get("head")) != (2, pr, base, head):
         raise ValueError("Report does not match the current PR")
     if not isinstance(report.get("notes"), list) or len(report["notes"]) > 100:
         raise ValueError("Invalid note list")
@@ -140,6 +143,14 @@ def main():
         raise ValueError("Unexpected workflow run")
     if run["conclusion"] == "cancelled":
         return
+    folder = Path("preview")
+    if not (folder / "report.json").is_file():
+        print("No preview report was produced; see the build logs.")
+        return
+    report = read_report(folder)
+    if report.get("version") != 2:
+        print("This run predates integration previews; rerun the build.")
+        return
     # PR association comes from GitHub, not a number supplied by an artifact.
     if run["event"] == "workflow_dispatch":
         # Manual builds must originate from the trusted default branch. PR event
@@ -150,12 +161,8 @@ def main():
         lineage = api("GET", f"compare/{run['head_sha']}...{default}")
         if lineage["status"] not in ("ahead", "identical"):
             raise ValueError("Manual workflow commit is not on the default branch")
-        report_path = Path("preview/report.json")
-        if report_path.is_symlink() or report_path.stat().st_size > 1_000_000:
-            raise ValueError("Invalid manual-build metadata")
-        metadata = json.loads(report_path.read_text())
-        candidates = [{"number": int(metadata["pr"])}]
-        expected_head = metadata["head"]
+        candidates = [{"number": int(report["pr"])}]
+        expected_head = report["head"]
     else:
         candidates = pull_request_candidates(github, run)
         expected_head = run["head_sha"]
@@ -167,12 +174,16 @@ def main():
         return
     pr = prs[0]
     number, head = pr["number"], pr["head"]["sha"]
-    base = api("GET", f"compare/{pr['base']['sha']}...{head}")["merge_base_commit"]["sha"]
+    target_ref = "git/ref/heads/" + quote(pr["base"]["ref"], safe="")
+    base = api("GET", target_ref)["object"]["sha"]
+    if (report.get("pr"), report.get("base"), report.get("head")) != (number, base, head):
+        print("The report does not match the current PR and target. Rerun the preview.")
+        return
     run_url = f"https://github.com/{github.repo}/actions/runs/{run['id']}"
     body = [MARKER, "### Typst · changed regions", "",
-            f"Compared `{base[:7]}` → `{head[:7]}`. Red = before; green = after.", ""]
+            f"Red shows target `{base[:7]}`. Green shows the proposed merge of PR `{head[:7]}` into it.", ""]
     try:
-        report, images = validate_report(Path("preview"), number, base, head)
+        report, images = validate_report(folder, report, number, base, head)
         commit = upload_images(api, number, images) if images else None
         visible = {name for name, _ in images}
         total = 0
@@ -191,7 +202,10 @@ def main():
                 right_label = region['after_pages'] if region['after_pages'] != 'none' else '—'
                 body += [f"**{note['source']}** · pages {left_label} → {right_label}",
                          f"![Before and after]({url})", ""]
-        if not report["notes"]:
+        if report.get("merge_conflict"):
+            body += ["**Merge conflict.** Resolve conflicts with the target branch to build this preview. "
+                     "See `merge.log` in the artifact.", ""]
+        elif not report["notes"]:
             body += ["No lecture PDF sources were affected. Changes to HTML, EPUB or build scripts are outside this preview.", ""]
         elif not total and not any(n["errors"] for n in report["notes"]):
             body += ["No visible changes in the affected lecture PDFs.", ""]
@@ -202,9 +216,6 @@ def main():
         body += ["The preview could not be built or validated. See the build logs.", ""]
     body += [f"[Build logs, complete PDFs and all crops]({run_url}) · PDF preview only; HTML is not compared.",
              "", "<sub>Continuous changes show preceding context only in the first panel and following context only in the last. Pure additions/deletions in middle panels use one column. Running footers are omitted.</sub>"]
-    # Recheck immediately before writing: a newer student commit makes this run stale.
-    if api("GET", f"pulls/{number}")["head"]["sha"] != head:
-        return
     comment = None
     page = 1
     while True:
@@ -215,6 +226,11 @@ def main():
         if len(comments) < 100:
             break
         page += 1
+    current = api("GET", f"pulls/{number}")
+    if (current["state"] != "open" or current["head"]["sha"] != head
+            or current["base"]["ref"] != pr["base"]["ref"] or api("GET", target_ref)["object"]["sha"] != base):
+        print("PR or target changed during publication; skipping the stale preview.")
+        return
     api("PATCH" if comment else "POST", f"issues/comments/{comment}" if comment else f"issues/{number}/comments",
         {"body": "\n".join(body)})
     print(f"Published preview on PR {number}")
