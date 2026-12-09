@@ -48,7 +48,7 @@ _Remark (Why the support definition is ambiguous for behavioral strategy):_ A be
 *Definition (Undominated Nash equilibrium):* A strategy $sigma_i$ of Player $i$ is weakly dominated if there exists a $sigma'_i$ such that
 
 $
-u_i(sigma'_i, s_(-i)) >= u_i(sigma_i, s_(-i)) quad forall s_(-i) in S_(-i)
+u_(i)(sigma'_i, s_(-i)) >= u_i(sigma_i, s_(-i)) quad forall s_(-i) in S_(-i)
 $
 
 with the strict inequality holding for at least one $s_(-i)$. A strategy profile $sigma = (sigma_1, ..., sigma_n)$ is a _undominated Nash equilibrium_ if it is a Nash equilibrium and has no $sigma_i$ that is weakly dominated.
