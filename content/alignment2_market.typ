@@ -11,7 +11,7 @@
 
 = Alignment via the market <sec-al2-market>
 
-We continue the study of alignment in the model of #lecture-link("calibrated_agreement"), in which a user, Alice, takes an action after conversing with one of $k$ AI providers, the Bobs, each of whom maximizes his own utility. In this section we see that Alice can do essentially as well as with an aligned provider even when no Bob is aligned with her, as long as the Bobs' utilities jointly satisfy a condition called _coalitional alignment_ #citep(<collina2025emergent>).
+We continue the study of alignment in the model of #lecture-link("calibrated_agreement"), in which a user, Alice, takes an action after conversing with one of $k$ AI providers, the Bobs, each of whom maximizes his own utility. In this section we see that Alice can do essentially as well as with an aligned provider even when no Bob is aligned with her, as long as the Bobs' utilities jointly satisfy a condition called _coalitional alignment_ #citep(<collina2026emergent>).
 
 == The doctor and the prescription <sec-al2-doctor>
 
@@ -33,7 +33,7 @@ A doctor, Alice, has to prescribe one of two drugs to a patient, and can consult
 
 = Formal setting <sec-market-formal-setting>
 
-We model a user, Alice, making a decision with the help of $k$ AI providers, Bob 1 through Bob $k$. The following setup is based on #citet(<collina2025emergent>).
+We model a user, Alice, making a decision with the help of $k$ AI providers, Bob 1 through Bob $k$. The following setup is based on #citet(<collina2026emergent>).
 
 == Players and information
 
@@ -61,7 +61,7 @@ $
 
 == The Best-AI Selection Game <sec-market-selection-game>
 
-Consider the following single-provider selection mechanism #citep(<collina2025emergent>, [Section 5.1]):
+Consider the following single-provider selection mechanism #citep(<collina2026emergent>, [Section 5.1]):
 
 + The Bobs simultaneously commit to $arrow(C)_B = (C_(B,1), ..., C_(B,k))$.
 + Before the instance is drawn, Alice observes the committed conversation rules and selects a provider $j$ using
@@ -110,7 +110,7 @@ since the offset cancels. In particular, if Alice's expected utility is strictly
 
 = Coalitional alignment yields good outcomes in equilibrium <sec-market-results>
 
-In the market we have described (@sec-market-selection-game), none of the AI providers is trying to help Alice. The J&J model would like her to prescribe J&J, the Pfizer model would like her to prescribe Pfizer, and in general each Bob $i$ cares only about his own utility $U_i$. It is therefore not obvious that Alice should end up making good decisions. The goal of this section is to show that, as long as the Bobs are _coalitionally_ aligned with Alice, the competition between them does the work that alignment of a single model would otherwise have to do: in every Nash equilibrium of the game played by the providers, Alice is (approximately) as well off as if she were talking to a model built to serve her. These results are due to #citet(<collina2025emergent>).
+In the market we have described (@sec-market-selection-game), none of the AI providers is trying to help Alice. The J&J model would like her to prescribe J&J, the Pfizer model would like her to prescribe Pfizer, and in general each Bob $i$ cares only about his own utility $U_i$. It is therefore not obvious that Alice should end up making good decisions. The goal of this section is to show that, as long as the Bobs are _coalitionally_ aligned with Alice, the competition between them does the work that alignment of a single model would otherwise have to do: in every Nash equilibrium of the game played by the providers, Alice is (approximately) as well off as if she were talking to a model built to serve her. These results are due to #citet(<collina2026emergent>).
 
 Throughout, we use the notation of @sec-market-formal-setting and the coalitional alignment condition (@eq-market-coalitional) of @def-al2-coalitional.
 
@@ -137,7 +137,7 @@ We work in the game from the lecture, the _Best-AI Selection game_ of @sec-marke
   $
     U_A (C_B^*) - 2 eps.
   $
-  In particular, under exact coalitional alignment ($eps = 0$), Alice does exactly as well as with a perfectly aligned model. #citep(<collina2025emergent>, [Theorem 6])
+  In particular, under exact coalitional alignment ($eps = 0$), Alice does exactly as well as with a perfectly aligned model. #citep(<collina2026emergent>, [Theorem 6])
 ] <thm-market-main>
 
 #paragraph-marker() *Intuition.*~~
@@ -178,7 +178,7 @@ In the prescription example, suppose that whenever Pfizer's drug is better for t
   The offset $c$ cancels, leaving $bb(E)_(I_"NE") [u_A] >= U_A (C_B^*) - 2 eps$, which contradicts (@eq-market-contra).
 ]
 
-The two factors of $eps$ come from using the alignment condition twice, once under the equilibrium distribution and once under the deviation distribution. The proof also only uses alignment on the outcomes that actually arise under these two distributions, so the condition could be weakened accordingly #citep(<collina2025emergent>, [Remark 5]).
+The two factors of $eps$ come from using the alignment condition twice, once under the equilibrium distribution and once under the deviation distribution. The proof also only uses alignment on the outcomes that actually arise under these two distributions, so the condition could be weakened accordingly #citep(<collina2026emergent>, [Remark 5]).
 
 == A converse to coalitional alignment
 
