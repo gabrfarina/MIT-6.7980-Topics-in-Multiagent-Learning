@@ -458,17 +458,14 @@ We now analyze a special class of extensive-form games. A _perfect-information s
   Perfect information is what makes each $Gamma_h$ a game of its own and lets Player~$i$ pick $a^*$ separately at each history; in rock-paper-scissors (@ex-rps-efg), by contrast, Player~2 must pick one action for all of $upsans(B)$. Finally, $s^h$ restricts to $s^(h')$ on the subtree rooted at any history $h'$ below $h$, so the profile built at the root is an equilibrium of every $Gamma_h$, that is, a subgame perfect equilibrium, which rules out the non-credible threats discussed in #lecture-link("perfection").
 ]
 
-= Practice problems
-
-#exercise[
+#exercise[Kuhn's theorem without perfect recall][
   Kuhn's theorem assumes that the game has perfect recall (@def:perfect-recall). Prove that both directions of the theorem can fail without perfect recall. That is, give:
   - a game where some normal-form strategy induces a distribution over terminal nodes that no behavioral strategy can produce, and
   - a game where some behavioral strategy induces a distribution over terminal nodes that no normal-form strategy can produce.
 ] <ex:kuhn-imperfect-recall>
 
-#proof[
-
-  *A normal-form strategy that no behavioral strategy can copy.* A player first chooses $upsans(L)$ or $upsans(R)$ at information set $upsans(A)$. Then the player chooses $upsans(L)$ or $upsans(R)$ again at information set $upsans(B)$, without remembering the first choice. So $upsans(B)$ contains two histories: one after $upsans(L)$ and one after $upsans(R)$. The player's past actions differ between these two histories, so the player does not have perfect recall. We name the 4 terminal nodes as such: $upsans("LL")$, $upsans("LR")$, $upsans("RL")$, and $upsans("RR")$.
+#solution[
+  *A normal-form strategy that no behavioral strategy can copy.* A player first chooses $upsans(L)$ or $upsans(R)$ at information set $upsans(A)$. Then the player chooses $upsans(L)$ or $upsans(R)$ again at information set $upsans(B)$, without remembering the first choice. So $upsans(B)$ contains two histories: one after $upsans(L)$ and one after $upsans(R)$. The player's past actions differ between these two histories, so the player does not have perfect recall. The four terminal nodes are $upsans("LL")$, $upsans("LR")$, $upsans("RL")$, and $upsans("RR")$.
 
   Consider the normal-form strategy that plays $(upsans(L), upsans(L))$ with probability $1/2$ and $(upsans(R), upsans(R))$ with probability $1/2$. It reaches $upsans("LL")$ and $upsans("RR")$ with probability $1/2$ each, and never reaches $upsans("LR")$ or $upsans("RL")$.
 
@@ -477,7 +474,7 @@ We now analyze a special class of extensive-form games. A _perfect-information s
   - $upsans("LR")$ with probability $p (1 - q)$,
   - $upsans("RL")$ with probability $(1 - p) q$,
   - $upsans("RR")$ with probability $(1 - p)(1 - q)$.
-  To never reach $upsans("LR")$, we need $p = 0$ or $q = 1$. If $p = 0$, then $upsans("LL")$ is reached with probability $0$, not $1/2$. If $q = 1$, then $upsans("RR")$ is reached with probability $0$, not $1/2$. So no behavioral strategy produced the same distribution. The reason is that a behavioral strategy randomizes again at $upsans(B)$, so it cannot make the second choice match the first.
+  To never reach $upsans("LR")$, we need $p = 0$ or $q = 1$. If $p = 0$, then $upsans("LL")$ is reached with probability $0$, not $1/2$. If $q = 1$, then $upsans("RR")$ is reached with probability $0$, not $1/2$. So no behavioral strategy produces the same distribution. The reason is that a behavioral strategy randomizes again at $upsans(B)$, so it cannot make the second choice match the first.
 
   *A behavioral strategy that no normal-form strategy can copy.* This is the absent-minded driver game. A driver on a highway passes two exits that look the same, so the driver cannot tell which one they are at. At each exit, the driver either exits ($upsans(E)$) or continues ($upsans(C)$). The game has one information set $I$ with two histories: the first exit, and the second exit (reached after playing $upsans(C)$). Before the first exit the player has played no actions, while before the second exit they have played $upsans(C)$, so the player does not have perfect recall. There are three terminal nodes: $z_1$ (exit at the first exit), $z_2$ (exit at the second exit), and $z_3$ (continue past both).
 
