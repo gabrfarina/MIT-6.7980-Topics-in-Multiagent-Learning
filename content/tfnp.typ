@@ -61,7 +61,7 @@ Since existence of a solution for the Nash, Brouwer and Sperner problems has bee
 Further, you will notice that we attempt to solve the _approximate_ Nash problem defined as follows:
 
 #definition[$epsilon$-Nash equilibrium][
-Define an $epsilon$-Nash equilibrium as a strategy profile $arrow(x) = (x_1, ... , x_n)$ such that $ forall i, x'_i : u_i(x_i, x_(-i)) >= u_i(x'_i, x_(-i)) - epsilon . $
+Define an $epsilon$-Nash equilibrium as a strategy profile $arrow(x) = (x_1, ... , x_n)$ such that $ forall i, x'_i : u_i (x_i, x_(-i)) >= u_i (x'_i, x_(-i)) - epsilon . $
 ]
 
 Why do we solve this instead of the exact equilibrium?
