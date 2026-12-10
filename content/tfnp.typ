@@ -12,7 +12,7 @@ For general games, however, the picture is less encouraging. Although Nash's the
 
 This distinction between existence and efficient computation is not new: we encountered it in #lecture-link("brouwer", <thm-sperner>)[Sperner's lemma], which guarantees a trichromatic triangle, even though the path certifying its existence can be exponentially long. In this lecture, we investigate why existence does not immediately translate into efficient computation, formalize search problems whose solutions are guaranteed to exist, and isolate the directed parity argument underlying PPAD #citep(<papadimitriou1994parity>).
 
-= Initial definitons
+= Initial definitions
 
 Let us define classes of problem we shall call "search problems" as follows:
 
@@ -61,7 +61,7 @@ Since existence of a solution for the Nash, Brouwer and Sperner problems has bee
 Further, you will notice that we attempt to solve the _approximate_ Nash problem defined as follows:
 
 #definition[$epsilon$-Nash equilibrium][
-Define an $epsilon$-Nash equilibrium as a strategy profile $arrow(x)$ such that $ x_1, dots, x_n "such that" forall i, x_i ': u_i(x_i, x_-i) >= u_i(x_i ', x_-i) - epsilon $.
+Define an $epsilon$-Nash equilibrium as a strategy profile $arrow(x) = (x_1, ... , x_n)$ such that $ forall i, x'_i : u_i(x_i, x_(-i)) >= u_i(x'_i, x_(-i)) - epsilon . $
 ]
 
 Why do we solve this instead of the exact equilibrium?
