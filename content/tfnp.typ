@@ -62,12 +62,10 @@ Since existence of a solution for the Nash, Brouwer and Sperner problems has bee
 = Reductions between search problems <sec-search-reductions>
 
 #definition[Search reduction][
-  A polynomial-time reduction from relation $R$ to relation $Q$ consists of polynomial-time functions $f$ and $g$ such that, whenever $R$ has a solution on $x$, the target problem has a solution on $f(x)$ and every such solution satisfies
+  A polynomial-time reduction from relation $R$ to relation $Q$ consists of polynomial-time functions $f$ and $g$ such that, whenever $R$ has a solution on $x$, $Q$ has a solution on $f(x)$ and every such solution satisfies
   $ Q(f(x),y) ==> R(x,g(x,y)). $
-  Thus $f$ constructs the target instance and $g$ converts any of its solutions into a solution of the original instance. For reductions between total problems, the implication holds for every $x$.
+  Thus $f$ constructs the input into $Q$ and $g$ converts a solution of $Q$ with input $f(x)$ to a solution $g(x,y)$ of $R$. For reductions between total problems, the implication holds for every $x$.
 ]
-
-The decoder may use both the original instance and the target witness. It must work for every target solution; it cannot rely on a solver returning a specially chosen one. This matters when a graph has many endpoints or a game has many equilibria.
 
 Totality also explains why the usual SAT decision reduction is not an immediate model of hardness here. A total solver always returns something, including on instances constructed from unsatisfiable formulas. A reduction intended to decide SAT would need to specify how to interpret that answer.
 
