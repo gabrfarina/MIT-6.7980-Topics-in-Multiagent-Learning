@@ -354,16 +354,16 @@ We now analyze a special class of extensive-form games. A _perfect-information s
 
   *Inductive step.* Let $h$ be a non-terminal history belonging to Player~$i$, and for each $a in A_h$ let $h a$ denote the child reached by playing $a$. Each subtree rooted at $h a$ has smaller height, so by the inductive hypothesis $Gamma_(h a)$ has a pure equilibrium $s^(h a)$ with payoffs $vv(h a)$. Since $A_h$ is finite and nonempty, we can pick
   $
-    a^star in argmax_(a in A_h) v_i (h a).
+    a^* in argmax_(a in A_h) v_i (h a).
   $
-  Define the pure profile $s^h$ of $Gamma_h$ to play $a^star$ at $h$ and to follow $s^(h a)$ at every history in the subtree rooted at $h a$, for every $a in A_h$. This is well defined because the subtrees are disjoint. Under $s^h$, play moves to $h a^star$ and then follows $s^(h a^star)$, so $vv(h) = vv(h a^star)$.
+  Define the pure profile $s^h$ of $Gamma_h$ to play $a^*$ at $h$ and to follow $s^(h a)$ at every history in the subtree rooted at $h a$, for every $a in A_h$. This is well defined because the subtrees are disjoint. Under $s^h$, play moves to $h a^*$ and then follows $s^(h a^*)$, so $vv(h) = vv(h a^*)$.
 
   Next we check that no player $j$ has a profitable pure deviation $s'_j$ in $Gamma_h$, where the other players keep playing $s^h_(-j)$.
-  - If $j = i$ and $s'_i (h) = a != a^star$, play moves to $h a$ and continues in $Gamma_(h a)$, where Player~$i$ deviates from the equilibrium $s^(h a)$ alone. By the inductive hypothesis, Player~$i$ gets at most $v_i (h a) <= v_i (h a^star) = v_i (h)$.
-  - Otherwise, either $j != i$ or $s'_i (h) = a^star$, and play moves to $h a^star$. From there, Player~$j$ deviates alone from the equilibrium $s^(h a^star)$ of $Gamma_(h a^star)$, so by the inductive hypothesis gets at most $v_j (h a^star) = v_j (h)$. Choices in subtrees other than the one rooted at $h a^star$ are never reached and do not affect the payoff.
+  - If $j = i$ and $s'_i (h) = a != a^*$, play moves to $h a$ and continues in $Gamma_(h a)$, where Player~$i$ deviates from the equilibrium $s^(h a)$ alone. By the inductive hypothesis, Player~$i$ gets at most $v_i (h a) <= v_i (h a^*) = v_i (h)$.
+  - Otherwise, either $j != i$ or $s'_i (h) = a^*$, and play moves to $h a^*$. From there, Player~$j$ deviates alone from the equilibrium $s^(h a^*)$ of $Gamma_(h a^*)$, so by the inductive hypothesis gets at most $v_j (h a^*) = v_j (h)$. Choices in subtrees other than the one rooted at $h a^*$ are never reached and do not affect the payoff.
   Pure deviations therefore do not help. Since the opponents play deterministically, the payoff of a mixed deviation is an average of the payoffs of pure deviations, so it cannot help either. Hence $s^h$ is a pure Nash equilibrium of $Gamma_h$, completing the induction.
 
-  Perfect information is what makes each $Gamma_h$ a game of its own and lets Player~$i$ pick $a^star$ separately at each history; in rock-paper-scissors (@ex-rps-efg), by contrast, Player~2 must pick one action for all of $upsans(B)$. Finally, $s^h$ restricts to $s^(h')$ on the subtree rooted at any history $h'$ below $h$, so the profile built at the root is an equilibrium of every $Gamma_h$, that is, a subgame perfect equilibrium, which rules out the non-credible threats discussed in #lecture-link("perfection").
+  Perfect information is what makes each $Gamma_h$ a game of its own and lets Player~$i$ pick $a^*$ separately at each history; in rock-paper-scissors (@ex-rps-efg), by contrast, Player~2 must pick one action for all of $upsans(B)$. Finally, $s^h$ restricts to $s^(h')$ on the subtree rooted at any history $h'$ below $h$, so the profile built at the root is an equilibrium of every $Gamma_h$, that is, a subgame perfect equilibrium, which rules out the non-credible threats discussed in #lecture-link("perfection").
 ]
 
 = Bibliography for this lecture
