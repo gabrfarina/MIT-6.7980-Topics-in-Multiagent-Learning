@@ -38,7 +38,7 @@ Similarly, correlated and coarse correlated equilibria in general-sum games can 
 
 In this lecture, we revisit Nash equilibrium computation in general games. We will discuss several algorithms for computing Nash equilibria. Roughly speaking those algorithms  fall into two buckets. One bucket contains algorithms that directly target the equilibrium constraints, using linear programming, and more generally algorithms for solving systems of polynomial equations and inequalities. The other bucket contains algorithms that make tighter use of the fixed point nature of Nash equilibrium, and the directed parity argument underlying its existence proofs. In all cases, our algorithms will have super-polynomial complexity, unless the game has special structure. #lecture-link("tfnp", none)[] and #lecture-link("ppad_completeness", none)[] explain the complexity-theoretic obstacles to polynomial-time algorithms.
 
-= Support Enumeration Algorithms
+= Support Enumeration Algorithms <sec-support-enumeration>
 
 To develop support enumeration algorithms, we will study whether knowing the _support_ of a Nash equilibrium, i.e.~the actions that are assigned non-zero probability, can reduce the computational complexity of solving for a Nash equilibrium. We will start with two-player games and proceed to games with more players.
 
@@ -99,14 +99,14 @@ If we don't  know the supports of some Nash equilibrium, we can enumerate over a
   In practice, the enumeration order matters. If the game is _nondegenerate_ (no mixed strategy with support of size $s$ has more than $s$ pure best responses), then the two supports in any Nash equilibrium have the same size, so it suffices to try pairs with $|S_R| = |S_C|$. Trying small, balanced supports first, while discarding actions that are conditionally dominated, works well on many games~#citep(<Porter2008Jul>). The worst case remains exponential.
 ]
 
-As a corollary of the correctness of the above algorithm, we also get a proof of the existence of Nash equilibria that use rational numbers of polynomial bit complexity in the size of the game.
+The correctness of the above algorithm also yields the #lecture-link("correlated", <thm-rational-nash-2p>)[rational-equilibrium theorem], which we restate in the present notation.
 
 #corollary[
-  In any two-player game, there exists a Nash equilibrium whose mixed strategies use only rational numbers in their probability distributions. Moreover, these numbers have polynomial bit complexity in the bit complexity required to represent the payoff matrices of the game.
+  Suppose every payoff entry of $(R, C)$ is a rational number $p \/ q$, where $p, q$ are integers with $q != 0$ and $|p|, |q| < 2^L$ for an integer $L >= 1$. Then the game has a Nash equilibrium whose probabilities are rational numbers with numerators and denominators of $O((m + n)^2 L)$ bits.
 ]
 
 #proof[
-  This follows from the correctness of the support enumeration algorithm. If there is a Nash equilibrium with supports $S_R$ and $S_C$, then the polytope of the corresponding LP is non-empty and any feasible solution is a Nash equilibrium. In particular, any vertex is a Nash equilibrium, and any vertex is a vector of rational numbers whose bit complexity is polynomial in the description of the LP, and hence the description of the game.
+  Let $S_R, S_C$ be the supports of some Nash equilibrium. Introduce variables $v_R, v_C$ for the players' equilibrium payoffs, and replace the pairwise constraints of the linear program above by the equivalent constraints $ve_k^T R vy <= v_R$ for all $k in [m]$, with equality for $k in S_R$, and $vx^T C ve_k <= v_C$ for all $k in [n]$, with equality for $k in S_C$, together with the simplex and support constraints. The feasible region is nonempty, since it contains the equilibrium, and bounded, since the strategies lie in simplexes and $v_R, v_C$ equal expected payoffs. Every feasible point is a Nash equilibrium by the argument above, so any vertex is a Nash equilibrium. A vertex is the unique solution of $m + n + 2$ linearly independent tight constraints. After clearing denominators row by row, Cramer's rule writes its coordinates as ratios of integer determinants, which are bounded by expanding them as sums over permutations; the #lecture-link("correlated", <thm-rational-nash-2p>)[full proof] carries out the computation.
 ]
 
 As illustrated by the #lecture-link("correlated", <sec-irrational-equilibria>)[irrational-equilibrium example], however, the corollary is not true for $k$-player games where $k > 2$. Indeed, Nash's 1951 paper~#citep(<Nash51:NonCooperative>) already gave an example of a 3-player game that only has irrational equilibria.
@@ -451,11 +451,19 @@ We are now ready to show that the algorithm is guaranteed to terminate at a non-
 We make some final remarks about the Lemke-Howson algorithm.
 
 - The algorithm provides an alternative proof that a Nash equilibrium exists in 2-player games. In particular, the existence of a Nash equilibrium is implied by the correctness of the algorithm.
-- Moreover, it shows that there always exists a rational equilibrium in 2-player games.
+- Moreover, it shows that there always exists a rational equilibrium in 2-player games: on a nondegenerate instance (or after the perturbation of the exercise above), its output is $vz \/ norm(vz)_1$ for a vertex $vz$ of the Lemke-Howson polytope. Applying Cramer's rule to that vertex and bounding the determinants as in the corollary above shows that its coordinates have polynomial bit complexity.
 - The proof works by virtue of a parity argument, reminiscent of the proof of Sperner’s lemma. It identifies a directed path on the vertices of the polytope whose sink is a solution.
 - A single pivoting step is cheap: un-tightening one inequality and following the resulting edge amounts to solving a linear system of size $n$, so each step costs time polynomial in the description of the game. The running time is therefore governed by the _number_ of steps, that is, by the length of the main path. Since the walk never revisits a vertex, it stops after at most as many steps as the polytope has vertices, and the upper bound theorem for polytopes caps that count at fewer than $2.6^n$~#citep(<vonStengel07:Equilibrium>).
 - The number of steps really can be exponential. Savani and von Stengel~#citep(<SavaniVS06>) construct $d times d$ games in which the length of _every_ main path is at least proportional to $phi^(3 d \/ 4) approx 1.43^d$, where $phi approx 1.618$ is the golden ratio. The only freedom the algorithm has is the choice of the special action, since the pivoting rule itself is forced once that choice is made; the lower bound holds no matter which action is chosen.
 - There are generalizations of the Lemke-Howson algorithm for multi-player games working with manifolds instead of polytopes. See Rosenmüller~#citep(<Rosenmuller71>) and Wilson~#citep(<Wilson71>).
+
+The special action $n$ in @algo-lemke-howson is an arbitrary choice: any action $k$ can play its role. The following exercise shows that this choice matters.
+
+#exercise[
+  Consider the symmetric game with $R = mat(3, 1; 1, 2)$, whose symmetric equilibria are $\( 1 \, 0 \)$, $\( 0 \, 1 \)$, and $\( 1\/3 \, 2\/3 \)$.
+  + Run the Lemke-Howson algorithm with special action $1$, and then with special action $2$. Show that the two runs end at different symmetric equilibria.
+  + As in the proof of Theorem~#ref(label("thm:Lemke-Howson's correctness"), supplement: none), for a fixed special action the democracies are the endpoints of paths, which pair them up. Starting at a non-zero democracy and un-tightening the tight inequality of the special action follows such a path. For each special action, find the pairing of the four democracies. Does it depend on the special action?
+] <ex-lh-pairing>
 
 = Further reading: approximate equilibria and $n$-player games <sec-lit-approx-nplayer>
 
@@ -702,5 +710,16 @@ Then for any Nash equilibrium $(bold(x)_1,...,bold(x)_n)$, by definition,
   $ p_T (epsilon) := sum_(i in S) mu_i (1 + epsilon^i) = 0 . $
 
   This holds for every dependence of $T$, so it suffices to fix one dependence per set; the fixed dependence does not depend on $epsilon$, since the perturbation only changes the right-hand sides. As the coefficient of $epsilon^i$ in $p_T$ is $mu_i$, each $p_T$ is a non-zero polynomial. Hence the finitely many polynomials $p_T$ have finitely many roots, and any $epsilon > 0$ below all of their positive roots makes $P_epsilon$ non-degenerate. The distinct powers $epsilon^i$ are essential: the common shift $1 + epsilon$ merely rescales $P$ and preserves its degeneracies. How small $epsilon$ must be, and how to recover an equilibrium of the original game, is the subject of #ref(<ex-lh-perturbation>).
+  ]
+]
+
+== Solution to #ref(<ex-lh-pairing>)
+
+#toggle[Reveal Solution to #ref(<ex-lh-pairing>)][
+  #proof[
+  The polytope is $P = { vz : 3 z_1 + z_2 <= 1 \, z_1 + 2 z_2 <= 1 \, vz >= 0 }$. Its non-zero democracies are $\( 1\/3 \, 0 \)$, $\( 0 \, 1\/2 \)$, and $\( 1\/5 \, 2\/5 \)$, which give the symmetric equilibria $\( 1 \, 0 \)$, $\( 0 \, 1 \)$, and $\( 1\/3 \, 2\/3 \)$ after normalization.
+
+  + With special action $1$, the algorithm starts at $vv_0 = \( 0 \, 0 \)$ and un-tightens $z_1 >= 0$, moving along $z_2 = 0$. The first inequality to become tight is $3 z_1 + z_2 <= 1$, at $vv_1 = \( 1\/3 \, 0 \)$. There, action $1$ is represented by $ve_1^T R vz = 1$ and action $2$ by $z_2 = 0$, so $vv_1$ is a democracy, and the algorithm returns the equilibrium $\( 1 \, 0 \)$ after one step. With special action $2$, it un-tightens $z_2 >= 0$, moving along $z_1 = 0$. Now $z_1 + 2 z_2 <= 1$ becomes tight first, at $z_2 = 1\/2$, and $vv_1 = \( 0 \, 1\/2 \)$ is a democracy, which gives the equilibrium $\( 0 \, 1 \)$.
+  + Write $D_0 = \( 0 \, 0 \)$, $D_1 = \( 1\/3 \, 0 \)$, $D_2 = \( 0 \, 1\/2 \)$, and $D_3 = \( 1\/5 \, 2\/5 \)$. By the first part, special action $1$ pairs $D_0$ with $D_1$. Starting at $D_2$ with special action $1$, the tight inequality of action $1$ is $z_1 >= 0$. Un-tightening it, we move along $z_1 + 2 z_2 = 1$ until $3 z_1 + z_2 <= 1$ becomes tight at $D_3$, a democracy. So special action $1$ induces the pairing ${ D_0 \, D_1 } \, { D_2 \, D_3 }$. Symmetrically, special action $2$ pairs $D_0$ with $D_2$. Starting at $D_1$, it un-tightens $z_2 >= 0$ and moves along $3 z_1 + z_2 = 1$ until $z_1 + 2 z_2 <= 1$ becomes tight at $D_3$, giving the pairing ${ D_0 \, D_2 } \, { D_1 \, D_3 }$. Hence the pairing depends on the special action.
   ]
 ]

@@ -88,6 +88,17 @@ In some cases, like in @fig:kuhn-tfdp, it is straightforward to compile the tree
 
 The set of decision nodes $cal(J)_i$ of the player's TFDP coincides with the set of his or her information sets, that is, $cal(J)_i = cal(I)_i$. This is consistent with the fact that the player cannot condition their behavior on anything other than their information set, given that they cannot distinguish between histories in the same information set. Furthermore, the set of actions available at any decision node $j = I in cal(J)_i$ coincides with the set of actions $A_I$ available at any history in information set $I$.
 
+Where each decision node sits in the TFDP is determined by its _trace_: the information sets Player~$i$ passed through, and the actions taken there, on the way to it.
+
+#definition[Trace][
+  Fix a player $i in \[ n \]$, an information set $I in cal(I)_i$, and a history $h in I$. Let $h_1, ..., h_m$ ($m >= 0$) be the histories of Player~$i$ that lie strictly before $h$ on the path from the root of the game tree to $h$, listed in the order in which they are encountered. For each $k = 1, ..., m$, let $I_k in cal(I)_i$ be the information set containing $h_k$, and $a_k in A_(I_k)$ be the action taken at $h_k$ on the path to $h$. The _trace_ of $h$ (for Player~$i$) is the sequence
+  $
+    (I_1, a_1, ..., I_m, a_m, I).
+  $
+] <def:trace>
+
+Histories of other players and of chance do not appear in the trace. Under perfect recall (@def:perfect-recall), Player~$i$ remembers both the actions they took and the information sets where they took them, so all histories in $I$ have the same trace, which we call the _trace of_ $I$.
+
 #example[
   Consider Kuhn poker from the point of view of Player~1 (@fig:kuhn-tfdp).
 
@@ -117,7 +128,7 @@ Traces implicitly encode a notion of partial chronological ordering between info
 
   - The set of decision nodes $cal(J)_i$ of the TFDP is equal to the set $cal(I)_i$ of information sets.
   - The set of actions available at each decision node $j = I in cal(I)_i$ (_i.e._, the set of outgoing edges from the decision node) is equal to the set of actions $A_I$ available at any history $h in I$ in the game tree.
-  - Given any decision node $j = I in cal(I)_i$, the sequence of decision nodes and actions encountered from the root of the TFDP to $j$ is equal to the trace of any history $h in I$.
+  - Given any decision node $j = I in cal(I)_i$, the sequence of decision nodes and actions encountered from the root of the TFDP to $j$ is equal to the trace of $I$ (@def:trace).
 ] <def:tfdp>
 
 As a remark, @def:tfdp leaves the labeling and structure of observation nodes unspecified. In fact, a player might have multiple TFDPs that satisfy the definition, and differ in how the observation nodes are placed. We illustrate this in the next example.
@@ -137,6 +148,36 @@ As a remark, @def:tfdp leaves the labeling and structure of observation nodes un
     #image("figures/efg_intro/small_tfdp.png")
   ]
 ]
+
+#paragraph-marker() *An explicit construction*~~ @algo:efg-to-tfdp builds a TFDP for Player~$i$ directly from the game tree. A first pass records, for every sequence $sigma$ (a pair $(I, a)$ with $I in cal(I)_i$ and $a in A_I$, or the empty sequence $∅$), the set $C[sigma]$ of information sets where Player~$i$ can make their next decision after $sigma$, and whether the game can end after $sigma$ without Player~$i$ acting again. A second pass assembles the TFDP top-down, inserting an observation node only where more than one outcome can follow $sigma$.
+
+#pseudocode-list(numbered-title: [Converting a game tree into a TFDP for Player $i$])[
+  - _Pass 1: record what can follow each sequence._
+  + $C[sigma] <- emptyset$ and $"end"[sigma] <- "false"$ for every sequence $sigma$
+  + *function* `Collect`($h$, $sigma$)
+    + *if* $h in Z$:
+      + $"end"[sigma] <- "true"$
+    + *else if* $h$ belongs to Player~$i$:
+      + Let $I in cal(I)_i$ be the information set containing $h$
+      + $C[sigma] <- C[sigma] union {I}$
+      + *for each* $a in A_I$: `Collect`(child of $h$ via $a$, $(I, a)$)
+    + *else*:
+      + *for each* action $a$ at $h$: `Collect`(child of $h$ via $a$, $sigma$)
+  + `Collect`(root of the game tree, $∅$)
+  - _Pass 2: build the TFDP top-down._
+  + *function* `Build`($sigma$)
+    + *if* $C[sigma] = emptyset$: *return* a new terminal node
+    + *if* $C[sigma] = {I}$ *and* $"end"[sigma] = "false"$: *return* `Decision`($I$)
+    + Create an observation node $k$ with one signal per $I in C[sigma]$, leading to `Decision`($I$)
+    + *if* $"end"[sigma] = "true"$: add a signal at $k$ leading to a new terminal node
+    + *return* $k$
+  + *function* `Decision`($I$)
+    + Create decision node $j = I$ with actions $A_I$; for each $a in A_I$, connect $a$ to `Build`($(I, a)$)
+    + *return* $j$
+  + *return* `Build`($∅$)
+] <algo:efg-to-tfdp>
+
+Since all histories in an information set have the same trace, each $I$ lands in exactly one set $C[sigma]$, so the output is a tree, and the path from its root to $I$ is the trace of $I$. (The sets $C[sigma]$ are the sets $C_sigma$ of @sec-tfdp-notation.) For example, in Kuhn poker $C[∅] = {upsans(A), upsans(B), upsans(C)}$, giving the root observation node of @fig:kuhn-tfdp; after $(upsans(A), upsans("check"))$ the game can end or reach $upsans(D)$, giving the observation node below $upsans(A)$; and after $(upsans(A), upsans("bet"))$ the process ends.
 
 == Some notation <sec-tfdp-notation>
 
@@ -183,23 +224,43 @@ By considering the normal-form game in which each player's strategy space is the
 
 A different conceptualization of a strategy for a player is as a choice of (independent) distributions over the set of actions $A_j$ at each decision node $j in cal(J)$. This is called a _behavioral strategy_. We can represent it accordingly as a vector $vx in bb(R)_(>= 0)^Sigma$ indexed over sequences. Each entry $x_(j a)$ assigns to action $a$ at decision node $j$ the probability of picking that action at that decision node. The set of all possible behavioral strategies is clearly convex, as it is the Cartesian product of probability simplexes---one per each decision node.
 
-*Cons*  However, this representation has a major drawback: the probability of reaching a particular terminal state in the decision process is the product of all actions on the path from the root to the terminal state. This makes many expressions of interest that depend on the probability of reaching terminal states (including crucially the expected utility in the game) non-convex.
+*Cons*  However, this representation has a major drawback: a terminal history's probability includes a product of the player's action probabilities along its path, together with the probabilities of chance and opponent actions. Even with the opponents' strategies fixed, expected utility can therefore be neither convex nor concave in the player's behavioral strategy, despite the strategy set itself being convex.
 
 #example[
-  Consider the game of Kuhn poker, and let $vx \, vy$ be behavioral strategies for both players. The expected utility function for Player 1 is given by
+  Consider Kuhn poker. Each of the six initial card deals has probability $1/6$, so every terminal-history contribution to expected utility must include this factor.
 
+  Fix Player 2's behavioral strategy as follows: with any card, bet after Player 1 checks, and fold after Player 1 bets. Consider the following family of behavioral strategies for Player 1:
+
+  - With a Queen or King, always bet initially.
+  - With a Jack, check with probability $p$ and bet with probability $1-p$. After checking and facing a bet, call with probability $q$ and fold with probability $1-q$.
+
+  Fix Player 1's behavior at the other, unreachable decision nodes arbitrarily. The parameters $(p, q) in [0, 1]^2$ describe a convex subset of behavioral strategies: averaging two parameter pairs averages all their behavioral probabilities.
+
+  In the four deals where Player 1 holds a Queen or King, Player 2 folds to the initial bet, giving Player 1 payoff $1$. In the two deals where Player 1 holds a Jack, betting gives payoff $1$, while checking leads to payoff $-1$ upon folding and $-2$ upon calling. Thus, the expected utility on this family is
   $
-    u_1 (vx \, vy) & := (- 1) dot.op x_(upsans(A \, c h k)) dot.op y_(upsans(P \, c h k)) + (- 1) dot.op x_(upsans(A \, c h k)) dot.op y_(upsans(P \, b e t)) dot.op x_(upsans(D \, f o l d))\
-    & #h(2em) + (- 2) dot.op x_(upsans(A \, c h k)) dot.op y_(upsans(P \, b e t)) dot.op x_(upsans(D \, c a l l)) + dots.h.c .
+    f(p, q) &:= 4/6 dot.op 1 + 2/6 ((1-p) dot.op 1 + p ((1-q) dot.op (-1) + q dot.op (-2))) \
+            &= 1 - (2p + p q)/3.
   $
 
-  This is not a convex function of $vx$, as it contains products of entries of $vx$.
+  This function is neither convex nor concave on the relevant domain. At the midpoint of $(0,0)$ and $(1,1)$,
+  $
+    f(1/2, 1/2) = 7/12 > (f(0,0) + f(1,1))/2 = 1/2,
+  $
+  which violates convexity. At the midpoint of $(0,1)$ and $(1,0)$,
+  $
+    f(1/2, 1/2) = 7/12 < (f(0,1) + f(1,0))/2 = 2/3,
+  $
+  which violates concavity. Since the opponent's strategy is fixed and all these points are valid behavioral strategies, the expected utility is neither convex nor concave in Player 1's behavioral strategy in general.
 ]
 
-*Pros*  One might wonder whether behavioral strategies have the same representational power as normal-form strategies. After all, a normal-form strategy is an object in a much larger space, so it is conceivable that "more might be possible" in the strategic form. A positive answer equating the powers of normal-form and behavioral strategies is given by Kuhn's theorem, which requires that the game is perfect recall.
+*Pros*  One might wonder whether behavioral strategies have the same representational power as normal-form strategies. After all, a normal-form strategy is an object in a much larger space, so it is conceivable that "more might be possible" in the strategic form. The relationship is characterized by Kuhn's theorem.
 
-#theorem[Kuhn's theorem][
-  In a perfect recall extensive-form game, any distribution over terminal nodes that can be induced via normal-form strategies can be induced via behavioral strategies, and _vice versa_.
+#definition[Realization equivalence][
+  Two strategies of a player are _realization-equivalent_ if, for every strategy profile of the other players, they induce the same probability distribution over terminal histories.
+] <def:realization-equivalence>
+
+#theorem[Kuhn's theorem #citep(<Kuhn53:Extensive>)][
+  In a perfect-recall extensive-form game, every normal-form strategy of a player is realization-equivalent to a behavioral strategy, and vice versa.
 ]
 
 == Sequence form <sec-sequence-form>
@@ -217,7 +278,7 @@ The _sequence-form representation_ #citep(<Romanovskii62:Reduction>, <Koller96:E
 Conversely, it is easy to see that any $vx$ that satisfies the above constraints is the sequence-form representation of at least one behavioral strategy.
 
 #example[
-  Consider the tree-form decision process faced by Player 1 in the small game of @ex:small-efg. The decision process has four decision nodes $J = {upsans(A) \, upsans(B) \, upsans(C) \, upsans(D)}$ and nine sequences including the empty sequence $∅$. For decision node D, the parent sequence is $p_(upsans(D)) = upsans(A 2)$; for $upsans(B)$ and $upsans(C)$ it is $p_(upsans(B)) = p_(upsans(C)) = upsans(A 1)$; for $upsans(A)$ it is the empty sequence $p_(upsans(A)) = ∅$. The constraints that define the sequence-form polytope @def:sf, besides nonnegativity, are
+  Consider the tree-form decision process faced by Player 1 in the small game of @ex:small-efg. The decision process has four decision nodes $J = {upsans(A) \, upsans(B) \, upsans(C) \, upsans(D)}$ and ten sequences including the empty sequence $∅$. For decision node D, the parent sequence is $p_(upsans(D)) = upsans(A 2)$; for $upsans(B)$ and $upsans(C)$ it is $p_(upsans(B)) = p_(upsans(C)) = upsans(A 1)$; for $upsans(A)$ it is the empty sequence $p_(upsans(A)) = ∅$. The constraints that define the sequence-form polytope @def:sf, besides nonnegativity, are
 
   #wrapped-figure(
     [
@@ -229,9 +290,173 @@ Conversely, it is easy to see that any $vx$ that satisfies the above constraints
     side: right,
     text-width: 65%,
   )
+
+  For a numerical example, write $b_(j a)$ for the behavioral probability of choosing action $a$ at decision node $j$, and retain $x_(j a)$ for the sequence-form coordinate. Choose the following behavioral probabilities, with actions ordered as indicated:
+
+  #table(
+    columns: (auto, 1fr, 1fr),
+    align: center,
+    table.header([Node and actions], [$b_(j a)$], [$x_(j a)$]),
+    [$upsans(A)$ \ $(1,2)$], $(0.6,0.4)$, $(0.6,0.4)$,
+    [$upsans(B)$ \ $(3,4)$], $(0.25,0.75)$, $(0.15,0.45)$,
+    [$upsans(C)$ \ $(5,6)$], $(0.5,0.5)$, $(0.3,0.3)$,
+    [$upsans(D)$ \ $(7,8,9)$], $(0.2,0.3,0.5)$, $(0.08,0.12,0.20)$,
+  )
+
+  Set $x_∅ = 1$ and recursively compute $x_(j a) = x_(p_j) b_(j a)$. For example,
+  $
+    x_(upsans(B 3)) &= x_(upsans(A 1)) b_(upsans(B 3)) = 0.6 dot.op 0.25 = 0.15, \
+    x_(upsans(D 9)) &= x_(upsans(A 2)) b_(upsans(D 9)) = 0.4 dot.op 0.5 = 0.20.
+  $
+  The resulting coordinates satisfy all the flow constraints:
+  $
+    0.6 + 0.4 &= 1, \
+    0.15 + 0.45 &= 0.6, \
+    0.3 + 0.3 &= 0.6, \
+    0.08 + 0.12 + 0.20 &= 0.4.
+  $
+
+  Both $upsans(B)$ and $upsans(C)$ have parent sequence $upsans(A 1)$, so each node's outgoing coordinates sum to $0.6$. We do not split this weight between the two nodes: sequence form records products of this player's own action probabilities, excluding the opponent's probabilities of selecting which node is reached. More generally, chance probabilities are also excluded. Thus, these coordinates need not equal the actual probabilities of reaching the corresponding actions in the game.
+
+  Conversely, whenever $x_(p_j) > 0$, recover the behavioral probabilities by $b_(j a) = x_(j a)/x_(p_j)$. For instance, $b_(upsans(B 3)) = 0.15/0.6 = 0.25$. If $x_(p_j) = 0$, nonnegativity and the flow constraint force every outgoing coordinate at $j$ to be zero. Any probability distribution over $A_j$ then gives the same sequence-form coordinates. For example, if Player 1 always chooses action $2$ at $upsans(A)$, the behavioral choices at $upsans(B)$ and $upsans(C)$ can be arbitrary.
+
 ]
 
-*Pros*  This representation of extensive-form games is convex. Hence, we can use all the convex optimization tools we have seen so far.
+*Pros*  The sequence-form strategy set is convex. With the opponents' strategies fixed, expected utility is linear in these coordinates, so we can apply the convex optimization tools we have seen so far.
+
+= Practice problems <sec-efg-practice>
+
+The following problems relate the normal-form and extensive-form representations of a game, and then show that perfect-information games, a subclass of extensive-form games, always have pure Nash equilibria, unlike games in general. In the game trees below, black nodes belong to Player~1, white nodes belong to Player~2, squares are terminal histories, and shaded regions are information sets.
+
+#exercise[From normal form to extensive form][
+  Prove that any finite normal-form game with $N$ players, each having $K$ available actions, can be represented as an extensive-form game. Your proof should be constructive---that is, you should describe a general procedure that takes the game's payoff structure as input and produces a valid game tree. How many leaves (terminal nodes) does this game tree have?
+] <ex-nfg-to-efg>
+
+#solution[
+  Let the normal-form game have action sets $A_1, ..., A_N$ with $|A_i| = K$, and payoff functions $u_i : A_1 times dots.c times A_N -> bb(R)$. The idea is to let the players move one after the other, while hiding all earlier moves from each player, so that the sequential tree reproduces simultaneous play.
+
+  *Construction.* Build the tree level by level.
+  + The root is a history of Player~1, with one outgoing edge for each action $a_1 in A_1$.
+  + For $i = 2, ..., N$, each history at depth $i - 1$ corresponds to the partial profile $(a_1, ..., a_(i-1))$ of actions on its path. Assign every such history to Player~$i$, with one outgoing edge for each action $a_i in A_i$. Place all $K^(i-1)$ histories at depth $i - 1$ in a _single_ information set $I_i$ of Player~$i$. This is legal because all of them belong to Player~$i$, have the same action set $A_i$, and lie at the same depth, so none is a prefix of another.
+  + Each history at depth $N$ is a terminal history $z = (a_1, ..., a_N)$, with payoffs $u_i (z) := u_i (a_1, ..., a_N)$ for every player $i$.
+  The tree has no chance nodes.
+
+  *Correctness.* Each player $i$ has exactly one information set, $cal(I)_i = {I_i}$, with $A_(I_i) = A_i$. So a pure strategy of Player~$i$ in the tree is exactly an action $a_i in A_i$, and a mixed strategy is exactly a distribution over $A_i$. A pure profile $(a_1, ..., a_N)$ leads from the root to the unique terminal history $(a_1, ..., a_N)$, whose payoffs are $u_i (a_1, ..., a_N)$. Hence the tree has the same strategy sets and payoff functions as the original game: its normal form is the original game, and in particular the two have the same Nash equilibria.
+
+  *Number of leaves.* Each level multiplies the number of histories by $K$, so there are $K^i$ histories at depth $i$, and the tree has
+  $
+    |Z| = K^N
+  $
+  leaves, one per pure strategy profile.
+]
+
+#exercise[Rock-paper-scissors as a game tree][
+  Apply the procedure of @ex-nfg-to-efg to the game of rock-paper-scissors. Draw the complete extensive-form game tree. Assume the standard payoffs: the winner receives $+1$, the loser receives $-1$, and a tie results in $0$ for both players. Be sure to correctly draw and label all nodes, actions, payoffs, and the information set(s) for Player~2.
+] <ex-rps-efg>
+
+#solution[
+  Here $N = 2$ and $K = 3$, with actions $upsans(R)$ (rock), $upsans(P)$ (paper), and $upsans(S)$ (scissors). Player~1 acts at the root, which forms information set $upsans(A)$. Each of Player~1's actions leads to a history of Player~2, and these three histories form Player~2's single information set $upsans(B)$. Each of the $3^2 = 9$ leaves is labeled with the payoffs $(u_1, u_2)$: the leaf reached by $(a_1, a_2)$ gets $(0, 0)$ if $a_1 = a_2$, $(+1, -1)$ if $a_1$ beats $a_2$ ($upsans(R)$ beats $upsans(S)$, $upsans(S)$ beats $upsans(P)$, and $upsans(P)$ beats $upsans(R)$), and $(-1, +1)$ otherwise.
+
+  #align(center)[
+    #image("figures/efg_intro/rps_efg.svg")
+  ]
+
+  The information set $upsans(B)$ is essential: without it, Player~2 would observe Player~1's move before acting, which is a different game.
+]
+
+#exercise[From extensive form to normal form][
+  Prove that any finite extensive-form game can be converted into a normal-form representation.
+] <ex-efg-to-nfg>
+
+#solution[
+  Fix a finite extensive-form game with players $[n]$, information sets $cal(I)_i$ for each player $i in [n]$, terminal histories $Z$, and payoffs $u_i : Z -> bb(R)$. We fill in the details of the construction sketched in @sec-strategic-form.
+
+  *Strategies.* A pure strategy must tell Player~$i$ what to do wherever they may be called to act. The player cannot distinguish histories in the same information set, so a pure strategy picks one action per information set:
+  $
+    S_i := product_(I in cal(I)_i) A_I, quad s_i = (s_i (I))_(I in cal(I)_i).
+  $
+  The tree is finite, so $cal(I)_i$ and every $A_I$ are finite, and $S_i$ is finite with $|S_i| = product_(I in cal(I)_i) |A_I|$.
+
+  *Payoffs.* Fix a pure profile $s = (s_1, ..., s_n)$. Call a terminal history $z in Z$ _consistent_ with $s$ if, at every history $h$ on the path from the root to $z$ that belongs to a player $i in [n]$, the path takes action $s_i (I)$, where $I in cal(I)_i$ is the information set containing $h$. Let $p_c (z)$ be the product of the probabilities of the chance actions on the path to $z$, with $p_c (z) = 1$ if there are none, and set
+  $
+    PP_s (z) := cases(p_c (z) & "if" z "is consistent with" s\,, 0 & "otherwise.")
+  $
+  We claim this is the distribution over terminal histories induced by $s$. Indeed, by induction on depth, when the players follow $s$, each history is reached with probability equal to the product of the chance probabilities on its path if every player action on that path agrees with $s$, and $0$ otherwise: a history of Player~$i$ in information set $I$ passes all of its probability to the child reached by $s_i (I)$, and a chance history splits its probability by the chance probabilities. At the terminal histories this is $PP_s$. Define
+  $
+    U_i (s) := sum_(z in Z) PP_s (z) u_i (z) quad forall i in [n].
+  $
+  The normal-form game with players $[n]$, finite strategy sets $S_i$, and payoffs $U_i$ is the required representation. By construction, $U_i (s)$ is Player~$i$'s expected payoff when the players follow $s$ in the tree. A mixed profile $(sigma_1, ..., sigma_n)$ corresponds to each player independently sampling $s_i ~ sigma_i$ before play starts and then following $s_i$, so by linearity of expectation its expected payoff in the tree equals its mixed payoff in the normal-form game.
+]
+
+#exercise[Computing a normal form][
+  Consider the simple two-player extensive-form game below. The top number at each leaf is the payoff of Player~1, and the bottom number is the payoff of Player~2.
+
+  #align(center)[
+    #image("figures/efg_intro/practice_efg.svg")
+  ]
+
+  List all distinct pure strategies for Player~1 and Player~2. Then construct the normal-form representation of this game. The rows should correspond to Player~1's strategies and the columns to Player~2's strategies. The entries in the matrix should be the payoff tuples $(u_1, u_2)$ that result from each strategy profile.
+] <ex-efg-to-nfg-example>
+
+#solution[
+  *Player~1* has three information sets: $upsans(A)$ with actions ${upsans(1), upsans(2)}$, $upsans(B)$ with actions ${upsans(3), upsans(4)}$, and $upsans(C)$ with actions ${upsans(5), upsans(6), upsans(7)}$. We write a pure strategy as the actions it picks at $upsans(A)$, $upsans(B)$, and $upsans(C)$, in this order. There are $2 dot 2 dot 3 = 12$ of them:
+  $
+    upsans("135"), upsans("136"), upsans("137"), upsans("145"), upsans("146"), upsans("147"), upsans("235"), upsans("236"), upsans("237"), upsans("245"), upsans("246"), upsans("247").
+  $
+
+  *Player~2* has two information sets: $upsans(X)$ with actions ${upsans(a), upsans(b)}$, and $upsans(Y)$ with actions ${upsans(c), upsans(d)}$. Writing the actions at $upsans(X)$ and $upsans(Y)$ in order gives $2 dot 2 = 4$ pure strategies:
+  $
+    upsans("ac"), upsans("ad"), upsans("bc"), upsans("bd").
+  $
+
+  *Normal form.* Each entry follows the path a profile induces; for example, under $(upsans("236"), upsans("ad"))$ play follows $upsans(2)$, then $upsans(d)$, then $upsans(6)$, which yields $(8, 12)$. The resulting normal form, with rows reordered to group payoff-equivalent strategies of Player~1, is
+  #align(center, block(breakable: false, table(
+    columns: 5,
+    [], [$upsans("ac")$], [$upsans("ad")$], [$upsans("bc")$], [$upsans("bd")$],
+    [$upsans("135")$], [$3, 10$], [$3, 10$], [$6, 6$], [$6, 6$],
+    [$upsans("136")$], [$3, 10$], [$3, 10$], [$6, 6$], [$6, 6$],
+    [$upsans("137")$], [$3, 10$], [$3, 10$], [$6, 6$], [$6, 6$],
+    [$upsans("145")$], [$6, 3$], [$6, 3$], [$4, 12$], [$4, 12$],
+    [$upsans("146")$], [$6, 3$], [$6, 3$], [$4, 12$], [$4, 12$],
+    [$upsans("147")$], [$6, 3$], [$6, 3$], [$4, 12$], [$4, 12$],
+    [$upsans("235")$], [$5, 5$], [$-2, 3$], [$5, 5$], [$-2, 3$],
+    [$upsans("245")$], [$5, 5$], [$-2, 3$], [$5, 5$], [$-2, 3$],
+    [$upsans("236")$], [$10, 7$], [$8, 12$], [$10, 7$], [$8, 12$],
+    [$upsans("246")$], [$10, 7$], [$8, 12$], [$10, 7$], [$8, 12$],
+    [$upsans("237")$], [$1, 7$], [$9, 5$], [$1, 7$], [$9, 5$],
+    [$upsans("247")$], [$1, 7$], [$9, 5$], [$1, 7$], [$9, 5$],
+  )))
+  Rows within a group coincide because after $upsans(1)$ information set $upsans(C)$ is never reached, and after $upsans(2)$ information set $upsans(B)$ is never reached. Collapsing each group gives the five reduced normal-form plans $upsans("13"), upsans("14"), upsans("25"), upsans("26"), upsans("27")$ of @sec-strategic-form. Player~2's strategies do not collapse in this way: for example, $upsans("ac")$ and $upsans("ad")$ agree on the $upsans(1)$-rows but differ on the $upsans(2)$-rows.
+]
+
+We now analyze a special class of extensive-form games. A _perfect-information sequential game_ is one whose game tree has only singleton information sets, so each player knows exactly which history they are at, and no chance nodes; tic-tac-toe, chess, and go are classic examples. While normal-form games do not always have a pure Nash equilibrium (think of rock-paper-scissors), perfect-information sequential games always do.
+
+#exercise[Pure equilibria in perfect-information games][
+  Prove that every finite perfect-information sequential game has a _pure_ Nash equilibrium, that is, one in which every player uses a _deterministic_ strategy (all probability mass placed on one action).
+] <ex-pure-ne-perfect-info>
+
+#solution[
+  We use _backward induction_. All information sets are singletons, so a pure strategy of Player~$i$ picks an action $s_i (h) in A_h$ at every history $h$ of Player~$i$, where $A_h$ is the set of actions available at $h$. For any history $h$, the subtree rooted at $h$ is itself a finite perfect-information game, which we denote $Gamma_h$. There are no chance nodes, so every pure profile of $Gamma_h$ leads to a single terminal history. We prove the following claim by strong induction on the height of the subtree rooted at $h$:
+
+  _For every history $h$, the game $Gamma_h$ has a pure Nash equilibrium $s^h$._
+
+  We write $vv(h) in bb(R)^n$ for the payoffs of $s^h$. Applying the claim at the root proves the result.
+
+  *Base case.* If $h$ is terminal, nobody acts in $Gamma_h$. The empty profile is trivially an equilibrium, with $v_i (h) = u_i (h)$.
+
+  *Inductive step.* Let $h$ be a non-terminal history belonging to Player~$i$, and for each $a in A_h$ let $h a$ denote the child reached by playing $a$. Each subtree rooted at $h a$ has smaller height, so by the inductive hypothesis $Gamma_(h a)$ has a pure equilibrium $s^(h a)$ with payoffs $vv(h a)$. Since $A_h$ is finite and nonempty, we can pick
+  $
+    a^* in argmax_(a in A_h) v_i (h a).
+  $
+  Define the pure profile $s^h$ of $Gamma_h$ to play $a^*$ at $h$ and to follow $s^(h a)$ at every history in the subtree rooted at $h a$, for every $a in A_h$. This is well defined because the subtrees are disjoint. Under $s^h$, play moves to $h a^*$ and then follows $s^(h a^*)$, so $vv(h) = vv(h a^*)$.
+
+  Next we check that no player $j$ has a profitable pure deviation $s'_j$ in $Gamma_h$, where the other players keep playing $s^h_(-j)$.
+  - If $j = i$ and $s'_i (h) = a != a^*$, play moves to $h a$ and continues in $Gamma_(h a)$, where Player~$i$ deviates from the equilibrium $s^(h a)$ alone. By the inductive hypothesis, Player~$i$ gets at most $v_i (h a) <= v_i (h a^*) = v_i (h)$.
+  - Otherwise, either $j != i$ or $s'_i (h) = a^*$, and play moves to $h a^*$. From there, Player~$j$ deviates alone from the equilibrium $s^(h a^*)$ of $Gamma_(h a^*)$, so by the inductive hypothesis gets at most $v_j (h a^*) = v_j (h)$. Choices in subtrees other than the one rooted at $h a^*$ are never reached and do not affect the payoff.
+  Pure deviations therefore do not help. Since the opponents play deterministically, the payoff of a mixed deviation is an average of the payoffs of pure deviations, so it cannot help either. Hence $s^h$ is a pure Nash equilibrium of $Gamma_h$, completing the induction.
+
+  Perfect information is what makes each $Gamma_h$ a game of its own and lets Player~$i$ pick $a^*$ separately at each history; in rock-paper-scissors (@ex-rps-efg), by contrast, Player~2 must pick one action for all of $upsans(B)$. Finally, $s^h$ restricts to $s^(h')$ on the subtree rooted at any history $h'$ below $h$, so the profile built at the root is an equilibrium of every $Gamma_h$, that is, a subgame perfect equilibrium, which rules out the non-credible threats discussed in #lecture-link("perfection").
+]
 
 = Bibliography for this lecture
 

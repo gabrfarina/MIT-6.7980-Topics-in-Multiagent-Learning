@@ -81,6 +81,24 @@ Collecting all sequence-form trembling constraints (#ref(label("eq:efpe constrai
   $cases(max_vx min_vy vx^top U_1 vy, upright("s.t.") upright("①") thin F_2 vy = vf_2, upright("") upright("②") thin M_2 \( epsilon.alt \) vy >= vm_2 \( epsilon.alt \), upright("") upright("③") thin F_1 vx = vf_1, upright("") upright("④") thin M_1 \( epsilon.alt \) vx >= vm_1 \( epsilon.alt \) .)$.body,
 ) <eq:efpe>
 
+#remark[Selten's definition allows non-uniform trembles][
+  The perturbed game above imposes the same lower bound $epsilon.alt$ on every action. The original definition #citep(<Selten75:Reexamination>) is more general. A _perturbation_ $eta$ assigns to every action $a in A_j$ at every decision point $j$ its own lower bound $eta(a) > 0$, with $sum_(a in A_j) eta(a) < 1$, and the perturbed game $(Gamma, eta)$ restricts each player to behavioral strategies that pick every action $a$ with probability at least $eta(a)$. A strategy profile $pi^*$ is an EFPE if _there exist_ perturbations $eta^((1)), eta^((2)), ...$, with all entries converging to $0$, and Nash equilibria $pi^((k))$ of $(Gamma, eta^((k)))$ such that $pi^((k)) -> pi^*$. One supporting sequence suffices, and the lower bounds of different actions may vanish at different rates. (Selten phrases the equilibrium condition on the agent normal form; under perfect recall, the two coincide.) The construction above fixes $eta(a) = epsilon.alt$ for every action, so its limit points form a subset of the EFPEs, and the inclusion can be strict.
+
+  For example, let Player~$1$ choose $L$ or $R$ and Player~$2$, without observing that choice, choose $X$, $Y$, or $Z$, with the payoffs (Player~$1$, Player~$2$) below. Player~$2$ strictly prefers $X$, so in every perturbed game they play $Y$ and $Z$ with exactly their lower bounds, and whether Player~$1$ prefers $L$ depends on the ratio of these two trembles. Let $0 < epsilon.alt < 1\/5$.
+
+  #align(center, table(
+    columns: 4,
+    [], [$X$], [$Y$], [$Z$],
+    [$L$], [$0, 1$], [$1, 0$], [$-2, 0$],
+    [$R$], [$0, 1$], [$0, 0$], [$0, 0$],
+  ))
+
+  - _Uniform trembles_, $eta(a) = epsilon.alt$ for every action: Player~$2$ plays $Y$ and $Z$ with probability $epsilon.alt$ each, so the expected utilities of Player~$1$ are $u_1 (L) = epsilon.alt - 2 epsilon.alt = -epsilon.alt$ and $u_1 (R) = 0$. Player~$1$ plays $L$ with the minimum probability $epsilon.alt$, and the perturbed equilibria converge to $(R, X)$.
+  - _Non-uniform trembles_, $eta(Y) = 3 epsilon.alt$ and $eta(a) = epsilon.alt$ for every other action: now $u_1 (L) = 3 epsilon.alt - 2 epsilon.alt = epsilon.alt > 0 = u_1 (R)$, so the perturbed equilibria converge to $(L, X)$.
+
+  Both $(R, X)$ and $(L, X)$ are EFPEs, but uniform trembles recover only $(R, X)$, even though the two perturbations differ by a constant factor rather than a power of $epsilon.alt$. For computation, this restriction is harmless: every limit point of the uniform construction, and hence of (@eq:efpe), is an EFPE, so uniform trembles find one, though not necessarily every one.
+] <rem:efpe-selten>
+
 We will look into how to compute a limit point of solutions to @eq:efpe as $epsilon.alt -> 0^(+)$ in @sec:trembling-lp.
 
 == Quasi-perfect equilibrium (QPE)
@@ -213,7 +231,7 @@ Perhaps surprisingly, finding an EFPE or a QPE in a two-player game is not harde
 
 <sec:trembling-lp>
 
-We can compute a limit point of solutions to @eq:efpe and @eq:qpe using the same machinery. As a first step, just like what we did for the Nash equilibrium, we convert the bilinear saddle-point formulations @eq:efpe, @eq:qpe into linear programs by dualizing the internal minimization problems. This gives us a linear program where the constraints matrix and the objective function depend polynomially on $epsilon.alt$. In particular, for both QPE and EFPE we end up with a linear program of the form
+We can compute a limit point of solutions to @eq:efpe and @eq:qpe using the same machinery. As a first step, just like what we did for the Nash equilibrium, we convert the bilinear saddle-point formulations @eq:efpe, @eq:qpe into linear programs by dualizing the internal minimization problems. This gives us a linear program whose right-hand side and objective depend polynomially on $epsilon.alt$; for EFPE, so does the constraint matrix, as derived in #ref(<sec:app-efpe-lp>, supplement: [Appendix]). In particular, for both QPE and EFPE we end up with a linear program of the form
 
 $
   P(epsilon.alt) : cases(
@@ -264,6 +282,16 @@ The iterative algorithm repeatedly picks a numerical perturbation $macron(epsilo
 ]
 
 The practical algorithm is 3-4 orders of magnitude faster than the conceptual algorithm described in @sec:npp, and is the current state-of-the-art algorithm for computing QPE and EFPE.
+
+= Sequential irrationality in self-play <sec:self-play>
+
+Many of the strongest game-playing programs, such as AlphaZero #citep(<Silver18:AlphaZero>), learn by _self-play_: the program plays millions of games against itself and keeps updating its policy to win more often. At best, self-play approaches a Nash equilibrium, and as we saw in this lecture, a Nash equilibrium need not act sensibly in positions that equilibrium play never reaches. Self-play makes this worse: the program rarely trains on such positions, so an opponent who steers the game there can find it playing badly.
+
+KataGo #citep(<Wu19:KataGo>) is a self-play Go program far stronger than any human; even without search, its network alone plays at a professional level. Wang et al. #citep(<Wang23:Adversarial>) trained an _adversarial policy_ against it. The adversary is a weak player that human amateurs beat, yet it wins more than 99% of games against KataGo without search (@fig:go-cycle). It lures KataGo into building a large loop of stones that KataGo believes is safe, and then captures the entire loop. Such a weak strategy never came up during training, where KataGo only played against itself, so KataGo never learned to respond to it. This is Guess-the-Ace at scale: just as the questionable equilibrium of @ex:guess-the-ace plays poorly after Player~$1$’s mistake, which equilibrium play never makes, KataGo plays poorly in positions that only a weak opponent creates.
+
+#figure(caption: [Who beats whom in Go. The adversary #citep(<Wang23:Adversarial>) beats KataGo, which beats human professionals, yet human amateurs beat the adversary.])[
+  #image("figures/perfection/go-cycle.svg", width: 85%)
+] <fig:go-cycle>
 
 = Bibliography for this lecture
 
@@ -329,4 +357,38 @@ The practical algorithm is 3-4 orders of magnitude faster than the conceptual al
   Given those continuations, Player 2 receives $1/2$ conditional on choosing $r$, and $0$ conditional on choosing $s$. Since $x_b>0$, the unique best response is $r=1-epsilon.alt$. This proves the claimed perturbed equilibrium for positive $epsilon.alt$.
 
   As $epsilon.alt$ tends to zero, the limiting profile selects $a$ at the root, but still mixes equally between $c$ and $d$ at $C$. In that subgame, $c$ gives Player 1 payoff $1$ and $d$ gives $-2$. Thus the continuation fails to be a best response, so the limit is not subgame perfect and therefore cannot be sequentially rational. Uniqueness was claimed only for the positive perturbations; the unperturbed game has other equilibria.
+
+  = Deriving the EFPE trembling linear program <sec:app-efpe-lp>
+
+  We dualize the inner minimization of (@eq:efpe) and bring the result to the form $P(epsilon.alt)$ of @sec:trembling-lp.
+
+  *Step 1: dualize the inner problem.* For fixed $vx$, Player~$2$ solves the following linear program (dual variables in brackets):
+  $
+    min_(vy >= 0) vx^top U_1 vy quad upright("s.t.") quad F_2 vy = vf_2 quad [vv "free"], quad M_(2)(epsilon.alt) vy >= vm_(2)(epsilon.alt) quad [vw >= 0].
+  $
+  For $0 < epsilon.alt <= 1 \/ max_j abs(A_j)$ this program is feasible (the uniform strategy satisfies every trembling constraint) and bounded, so by strong duality its value equals that of its dual
+  $
+    max_(vv, vw) vf_2^top vv + vm_(2)(epsilon.alt)^top vw quad upright("s.t.") quad F_2^top vv + M_(2)(epsilon.alt)^top vw <= U_1^top vx, quad vw >= 0.
+  $
+
+  *Step 2: merge.* Replacing the inner minimization of (@eq:efpe) with this maximization gives a single linear program:
+  $
+    max_(vx, vv, vw) quad & vf_2^top vv + vm_(2)(epsilon.alt)^top vw \
+    upright("s.t.") quad & F_1 vx = vf_1, quad M_(1)(epsilon.alt) vx >= vm_(1)(epsilon.alt), \
+    & U_1^top vx - F_2^top vv - M_(2)(epsilon.alt)^top vw >= 0, quad vx, vw >= 0.
+  $
+  Its optimal value is the value of (@eq:efpe), and its $vx$-part is an optimal strategy for Player~$1$.
+
+  *Step 3: standard form.* Split the free vector as $vv = vv^(+) - vv^(-)$ with $vv^(+), vv^(-) >= 0$, and turn the two inequality constraints into equalities by subtracting slacks $vs, bold(t) >= 0$. In the variable $vz = (vx, vv^(+), vv^(-), vw, vs, bold(t)) >= 0$, the program becomes $max vc(epsilon.alt)^top vz$ s.t. $A(epsilon.alt) vz = vb(epsilon.alt)$, with
+  $
+    A(epsilon.alt) & = mat(
+      F_1, 0, 0, 0, 0, 0;
+      M_(1)(epsilon.alt), 0, 0, 0, -I, 0;
+      U_1^top, -F_2^top, F_2^top, -M_(2)(epsilon.alt)^top, 0, -I
+    ), \
+    vb(epsilon.alt) & = (vf_1, vm_(1)(epsilon.alt), 0), quad
+    vc(epsilon.alt) = (0, vf_2, -vf_2, vm_(2)(epsilon.alt), 0, 0).
+  $
+
+  *Where $epsilon.alt$ appears.* All three are affine in $epsilon.alt$. The constraints $x_(j a) - epsilon.alt x_(p_j) >= 0$ of (#ref(label("eq:efpe constraint"))), with #box[$p_j != ∅$], put $epsilon.alt$ in the coefficients of $M_(1)$ and $M_(2)$, hence in $A(epsilon.alt)$; the constraints $x_(j a) >= epsilon.alt$, with #box[$p_j = ∅$], put it in the right-hand sides $vm_(1)$ and $vm_(2)$, hence in $vb(epsilon.alt)$ and $vc(epsilon.alt)$, respectively. This split follows (#ref(label("eq:efpe constraint"))) as written: since $x_∅ = 1$, the latter could also be written $x_(j a) - epsilon.alt x_∅ >= 0$, moving all of $epsilon.alt$ into $A(epsilon.alt)$.
 ]
