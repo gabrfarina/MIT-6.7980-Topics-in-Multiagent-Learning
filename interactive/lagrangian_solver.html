@@ -100,7 +100,7 @@
 </head>
 <body>
 <main>
-  <p class="kicker"><a href="../index.html">Lecture 11</a> · Interactive</p>
+  <p class="kicker"><a href="../index.html">MIT 6.7980</a> · Lecture 11 · Interactive</p>
   <h1>Solving for an optimal equilibrium with a Lagrangian</h1>
 
   <p>Lecture 11 ends by turning the search for an optimal communication equilibrium into a zero-sum game between the <b>mediator</b> and a <b>deviator</b>, which any equilibrium-finding algorithm can then solve. This page runs that solver on the lecture's car-sale example, so you can watch where it goes, how fast, and what the Lagrange multiplier does.</p>
@@ -190,9 +190,10 @@
   <p class="note" id="tree-note"></p>
 
   <h2>What to look for</h2>
-  <p><b>The threshold.</b> In these units the direct Lagrangian recovers the optimal equilibrium exactly when λ &gt; 1. Rescaling the buyer's utility, say to dollars, would move the threshold by the same factor, which is why λ has to be chosen with the reward scales in mind.</p>
-  <p><b>The price of a large λ.</b> The payoffs of the zero-sum game grow with λ. Here OMWU uses step size 0.5 / max(1, λ) to stay stable, so it needs more iterations as λ grows. CFR+ needs no step size, but its regrets grow with the payoff scale too.</p>
-  <p><b>What binary search returns.</b> Each round stops as soon as the mediator's average strategy guarantees value above −ε, with ε = 0.01, or the deviator's average strategy proves the value is negative. The answer is therefore an ε-equilibrium that sells at least 2/3 − ε of the time; it can sell slightly more than 2/3, because the buyer is allowed to lose up to ε by obeying.</p>
+  <p><b>The threshold.</b> In these units the direct Lagrangian recovers the optimal equilibrium exactly when λ &gt; 1. Measuring the buyer's utility in dollars instead would divide the threshold by 1,000, which is why λ has to be chosen with the reward scales in mind.</p>
+  <p><b>The price of a large λ.</b> The payoffs of the zero-sum game grow with λ. Here OMWU uses step size 0.5 / max(1, λ) to stay stable, so it needs more iterations as λ grows. CFR+ needs no step size and is unaffected by rescaling all payoffs, but as λ grows the sale term becomes small next to the penalty term, so pinning down the sale probability to the same accuracy still takes longer.</p>
+  <p><b>What binary search returns.</b> Each round stops as soon as the mediator's average strategy guarantees value above −ε, with ε = 0.01, or the deviator's average strategy proves the value is negative. The answer is therefore an ε-equilibrium that sells at least 2/3 − ε of the time; it can sell slightly more than 2/3, because the buyer is allowed to lose up to ε by obeying. For the same reason targets up to 2/3 + 2ε can pass the test. A round that reached the cap of 20,000 iterations with neither certificate would count as failing; that does not happen in this example.</p>
+  <p><b>The solvers.</b> CFR+ here means regret matching plus at each decision point, with both players updating simultaneously and iterates averaged uniformly; the usual CFR+ alternates the players' updates and weights later iterates more. OMWU is optimistic multiplicative weights at each decision point, also averaged uniformly.</p>
 
   <footer>Companion to the Lagrangian methods at the end of Lecture 11 (slides 34–41), which follow B. H. Zhang, G. Farina, I. Anagnostides, F. Cacciamani, S. McAleer, A. Haupt, A. Celli, N. Gatti, V. Conitzer and T. Sandholm, “Computing optimal equilibria and mechanisms via learning in zero-sum extensive-form games” (NeurIPS 2023). <a href="../index.html">Course page</a>.</footer>
 </main>
@@ -219,7 +220,8 @@ var LS = (function () {
   }
   function metrics(a, b) { return {sale: uM(a, b), gain: Math.max.apply(null, gains(a, b))}; }
 
-  // Mediator's payoff against each pure action of the deviator. Affine in a and in b.
+  // Mediator's payoff against each pure action of the deviator. Jointly affine in (a, b).
+  // The target game omits the deviator's redundant obey action (payoff 0): it never changes the sign of the value.
   function payoffs(a, b, game) {
     var g = gains(a, b), sale = uM(a, b);
     if (game.kind === 'tau') return [sale - game.tau, -g[1], -g[2], -g[3]];
@@ -293,7 +295,7 @@ var LS = (function () {
     return {
       algo: algo, eps: o.eps || 0.01, rounds: o.rounds || 7, cap: o.cap || 20000,
       lo: 0, hi: 1, round: 0, tau: 0.5, solver: createSolver({kind: 'tau', tau: 0.5}, algo),
-      history: [], result: null, done: false
+      history: [], result: null, ended: null, done: false
     };
   }
 
@@ -314,12 +316,12 @@ var LS = (function () {
         lo: lo, hi: hi, round: last ? search.round : search.round + 1, tau: tau,
         solver: last ? solver : createSolver({kind: 'tau', tau: tau}, search.algo),
         history: search.history.concat([{tau: search.tau, lo: search.lo, hi: search.hi, branch: branch, iterations: solver.t, a: solver.avgA, b: solver.avgB}]),
-        result: high ? {a: solver.avgA, b: solver.avgB} : search.result, done: last
+        result: high ? {a: solver.avgA, b: solver.avgB} : search.result, ended: solver, done: last
       };
     }
     return {
       algo: search.algo, eps: search.eps, rounds: search.rounds, cap: search.cap, lo: search.lo, hi: search.hi,
-      round: search.round, tau: search.tau, solver: solver, history: search.history, result: search.result, done: false
+      round: search.round, tau: search.tau, solver: solver, history: search.history, result: search.result, ended: search.ended, done: false
     };
   }
   function runSearch(options) {
@@ -330,7 +332,7 @@ var LS = (function () {
 
   return {
     DEVIATIONS: DEVIATIONS, uM: uM, uB: uB, gains: gains, metrics: metrics, payoffs: payoffs,
-    createSolver: createSolver, step: step, run: run, certificate: certificate,
+    matchBinary: matchBinary, matchSimplex: matchSimplex, createSolver: createSolver, step: step, run: run, certificate: certificate,
     createSearch: createSearch, searchStep: searchStep, runSearch: runSearch
   };
 })();
@@ -343,8 +345,8 @@ var LS = (function () {
   var STEPS = {
     small: {mode: 'lambda', lambda: 0.5, algo: 'omwu', text: 'With λ = 0.5 the penalty for disobedience is too cheap. The seller always says “buy” and sells every car, but the buyer would gain 0.33 by ignoring the advice. The zero-sum game has been solved; its solution is not an equilibrium of the original game.'},
     enough: {mode: 'lambda', lambda: 2, algo: 'omwu', text: 'Above the threshold λ = 1 the penalty outweighs the extra sales. The average strategy lands on the star: recommend every good car and half of the bad ones, which sells 2/3 of the time and leaves the buyer nothing to gain.'},
-    large: {mode: 'lambda', lambda: 100, algo: 'omwu', text: 'Every λ above 1 has the same solution, but the payoffs now range over hundreds, so the solver takes smaller steps. Compare the iteration count with the previous step.'},
-    last: {mode: 'lambda', lambda: 2, algo: 'cfr+', text: 'With CFR+ only the running average (the ring) settles, while the current strategy (the filled dot) keeps circling. Switch the solver to OMWU: its current strategy converges as well.'},
+    large: {mode: 'lambda', lambda: 100, algo: 'omwu', text: 'Every λ above 1 has the same solution, but the payoffs are now of the order of a hundred, so OMWU has to take smaller steps. Compare the iteration count with the previous step.'},
+    last: {mode: 'lambda', lambda: 2, algo: 'cfr+', text: 'With CFR+ only the running average (the ring) settles, while the current strategy (the filled dot) keeps jumping up and down the right edge of the square. Switch the solver to OMWU: its current strategy converges as well.'},
     search: {mode: 'tau', algo: 'cfr+', text: 'Instead of a penalty, ask a yes-or-no question: is there an equilibrium that sells at least τ of the time? Each round solves a game whose payoffs stay bounded, then halves the interval for τ.'}
   };
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -406,7 +408,7 @@ var LS = (function () {
         var rounds = sim.search.history.length;
         sim.search = LS.searchStep(sim.search, 1);
         var ended = sim.search.history.length > rounds;
-        sim.solver = ended ? LS.step(sim.solver) : sim.search.solver;
+        sim.solver = ended ? sim.search.ended : sim.search.solver;
         record();
         if (ended) { sim.pending = !sim.search.done; return true; }
       } else { sim.solver = LS.step(sim.solver); record(); }
@@ -574,7 +576,7 @@ var LS = (function () {
       var view = past || (live ? {tau: search.tau, lo: search.lo, hi: search.hi} : null);
       row.interval.setAttribute('visibility', view ? 'visible' : 'hidden');
       row.tau.setAttribute('visibility', view ? 'visible' : 'hidden');
-      row.label.textContent = past ? (past.branch === 'high' ? 'reachable' : 'too high') : live ? 'solving…' : '';
+      row.label.textContent = past ? (past.branch === 'high' ? 'passes' : 'fails') : live ? 'solving…' : '';
       if (!view) return;
       row.interval.setAttribute('x', strip.tx(view.lo)); row.interval.setAttribute('width', Math.max(1, strip.tx(view.hi) - strip.tx(view.lo)));
       row.tau.setAttribute('x1', strip.tx(view.tau)); row.tau.setAttribute('x2', strip.tx(view.tau));
@@ -618,7 +620,7 @@ var LS = (function () {
       ? 'In the binary-search Lagrangian the deviator either does nothing, in which case the mediator is paid its margin over the target τ, or takes over the buyer. The payoffs no longer depend on a multiplier.'
       : 'In the direct Lagrangian a coin decides whether the buyer obeys or is played by the deviator. The mediator moves at every leaf without knowing which. With λ = ' + ui.lambda + ' the mediator is paid:';
     $('tree-note').textContent = tau
-      ? 'The value of this game is 0 exactly when some equilibrium sells at least τ of the time, and negative otherwise.'
+      ? 'The value of this game is at least 0 exactly when some equilibrium sells at least τ of the time, and negative otherwise. The slides also let the deviator play the buyer obediently, which caps the value at 0; that option is left out here because it never changes the sign.'
       : 'Averaging the two leaves gives the mediator’s utility minus λ times the buyer’s gain from deviating: the Lagrangian of slide 35.';
   }
 
@@ -634,16 +636,22 @@ var LS = (function () {
     if (search) {
       if (search.done && search.result) {
         var r = LS.metrics(search.result.a, search.result.b);
-        text = 'Done: τ is in [' + fmt(search.lo) + ', ' + fmt(search.hi) + ']. The last reachable strategy sells ' + fmt(r.sale) + ' and the buyer gains at most ' + fmt(Math.max(0, r.gain)) + ' by deviating.'; tone = 'good';
-      } else if (search.done) text = 'Done: no target was reachable.';
+        text = 'Done. Largest target that passed: ' + fmt(search.lo) + '. The strategy found sells ' + fmt(r.sale) + ' and the buyer gains at most ' + fmt(Math.max(0, r.gain)) + ' by deviating. The exact optimum is 2/3; with slack ε = 0.01, targets up to 2/3 + 2ε can pass.'; tone = 'good';
+      } else if (search.done) text = 'Done: no target passed.';
       else if (sim.pending) {
         var ended = search.history[search.history.length - 1];
-        text = ended.branch === 'high' ? 'Selling at least ' + fmt(ended.tau, 4) + ' is reachable: search higher.' : 'Selling at least ' + fmt(ended.tau, 4) + ' is too much to ask: search lower.';
-      } else text = 'Testing whether an equilibrium can sell at least ' + fmt(sim.tau, 4) + '.';
+        text = ended.branch === 'high'
+          ? 'Target ' + fmt(ended.tau, 4) + ' passes: some strategy sells that often while the buyer gains less than ε by deviating. Search higher.'
+          : 'Target ' + fmt(ended.tau, 4) + ' fails: no equilibrium sells that often. Search lower.';
+      } else text = 'Testing the target τ = ' + fmt(sim.tau, 4) + '.';
     } else if (s.t === 0) text = 'Press Play.';
-    else if (avg.gain > EPS) { text = 'The average strategy is not an equilibrium: the buyer gains ' + fmt(avg.gain) + ' by deviating.'; tone = 'bad'; }
-    else if (avg.sale >= OPT - EPS) { text = 'The average strategy is within 0.01 of the optimal equilibrium (since iteration ' + (sim.lastMiss + 1).toLocaleString('en-US') + ').'; tone = 'good'; }
-    else text = 'The average strategy is an equilibrium but sells only ' + fmt(avg.sale) + '; still converging.';
+    else if (avg.gain > EPS) { text = 'The average strategy is not an equilibrium: the buyer gains by deviating.'; tone = 'bad'; }
+    else if (avg.sale >= OPT - EPS) {
+      text = 'The average strategy is within 0.01 of the optimal equilibrium.'; tone = 'good';
+      // The changing count stays outside the live region.
+      $('iteration').textContent += ' Within 0.01 since iteration ' + (sim.lastMiss + 1).toLocaleString('en-US') + '.';
+    }
+    else text = 'The average strategy is an equilibrium but sells less than 2/3; still converging.';
     if (text === verdictText) return;
     verdictText = text;
     $('verdict').textContent = text; $('verdict').className = tone;
@@ -668,7 +676,7 @@ var LS = (function () {
   function render() { renderSquare(); renderBars(); renderChart(); renderStrip(); renderReadout(); }
   function choose(key, value) {
     ui[key] = value; ui.step = null;
-    $('caption').firstChild.textContent = 'Pick a step to run a preset, or use the controls below.';
+    $('caption').querySelector('p').textContent = 'Pick a step to run a preset, or use the controls below.';
     reset();
   }
 
@@ -677,7 +685,7 @@ var LS = (function () {
     if (!b) return;
     if (b.hasAttribute('data-mode')) choose('mode', b.getAttribute('data-mode'));
     else if (b.hasAttribute('data-lambda')) choose('lambda', Number(b.getAttribute('data-lambda')));
-    else if (b.hasAttribute('data-algo')) { var keep = ui.step === 'last' ? ui.step : null, text = $('caption').firstChild.textContent; choose('algo', b.getAttribute('data-algo')); if (keep) { ui.step = keep; $('caption').firstChild.textContent = text; syncControls(); play(); } }
+    else if (b.hasAttribute('data-algo')) { var keep = ui.step === 'last' ? ui.step : null, text = $('caption').querySelector('p').textContent; choose('algo', b.getAttribute('data-algo')); if (keep) { ui.step = keep; $('caption').querySelector('p').textContent = text; syncControls(); play(); } }
     else if (b.hasAttribute('data-speed')) { ui.speed = Number(b.getAttribute('data-speed')); syncControls(); }
   });
   $('steps').addEventListener('click', function (event) {
@@ -686,7 +694,7 @@ var LS = (function () {
     var preset = STEPS[b.getAttribute('data-step')];
     ui.mode = preset.mode; ui.algo = preset.algo; if (preset.lambda) ui.lambda = preset.lambda;
     ui.step = b.getAttribute('data-step');
-    $('caption').firstChild.textContent = preset.text;
+    $('caption').querySelector('p').textContent = preset.text;
     reset(); play();
   });
   $('play').addEventListener('click', function () { if (playing()) pause(); else play(); });

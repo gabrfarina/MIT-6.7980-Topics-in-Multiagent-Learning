@@ -86,10 +86,34 @@ test('large multipliers keep every solver quantity finite', () => {
   }
 });
 
-test('certificates bound the game value from both sides', () => {
-  const s = LS.run(LS.createSolver({kind: 'tau', tau: 0.5}, 'cfr+'), 2000), c = LS.certificate(s);
-  assert(c.mediatorValue <= c.deviatorBound + 1e-12);
-  assert(c.mediatorValue > -EPS);
+test('regret matching falls back to uniform when no regret is positive', () => {
+  assert.equal(LS.matchBinary([0, 0]), 0.5);
+  assert.deepEqual(Array.from(LS.matchSimplex([0, 0, 0, 0])), [0.25, 0.25, 0.25, 0.25]);
+  assert.equal(LS.matchBinary([3, 1]), 0.75);
+  assert.deepEqual(Array.from(LS.matchSimplex([1, 0, 3, 0])), [0.25, 0, 0.75, 0]);
+});
+
+test('certificates bracket the closed-form value of the target game', () => {
+  // Without the redundant obey action the target game has value 1/3 - tau/2: positive below 2/3, negative above.
+  for (const algo of ALGOS) for (const tau of [0.25, 0.5, 0.9]) {
+    const s = LS.run(LS.createSolver({kind: 'tau', tau}, algo), 5000), c = LS.certificate(s), value = 1 / 3 - tau / 2;
+    assert(c.mediatorValue <= value + 1e-9 && value <= c.deviatorBound + 1e-9, algo + ' ' + tau + ': ' + JSON.stringify(c));
+    assert(value - c.mediatorValue <= 0.01 && c.deviatorBound - value <= 0.01, algo + ' ' + tau + ': ' + JSON.stringify(c));
+    let best = -Infinity;
+    for (let i = 0; i <= 20; i++) for (let j = 0; j <= 20; j++) {
+      const p = LS.payoffs(i / 20, j / 20, s.game);
+      best = Math.max(best, p.reduce((sum, v, k) => sum + v * s.avgY[k], 0));
+    }
+    assert(c.deviatorBound >= best - 1e-12);
+  }
+});
+
+test('a finished round keeps the solver state that decided it', () => {
+  let s = LS.createSearch({algo: 'cfr+'});
+  while (s.history.length === 0) s = LS.searchStep(s, 1);
+  assert.equal(s.ended.t, s.history[0].iterations);
+  assert.equal(s.ended.avgA, s.history[0].a); assert.equal(s.ended.avgB, s.history[0].b);
+  assert.equal(s.solver.t, 0);
 });
 
 test('binary search returns an approximate equilibrium of near-optimal value', () => {
