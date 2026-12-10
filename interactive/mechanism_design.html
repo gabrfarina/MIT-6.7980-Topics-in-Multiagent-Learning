@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mechanism design game · MIT 6.7980</title>
+<meta name="description" content="Interactive companion to the MIT 6.7980 lecture on information and mechanism design: six puzzles in which you play the mediator.">
+<style>
+/* Shared lecture-note fonts; license: ../assets/fonts/OFL.txt. */
+@font-face {
+    font-family: "Source Sans 3";
+    src: url("../assets/fonts/SourceSans3-Regular-web.woff?v=3dbf4ec102f9") format("woff");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap
+}
+
+@font-face {
+    font-family: "Source Sans 3";
+    src: url("../assets/fonts/SourceSans3-Bold-web.woff?v=46e53922ba57") format("woff");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap
+}
+</style>
+<style>
+/* VOICE: playful arcade housing, exact math inside
+   IDEA: a game cartridge: you are the mediator who commits, and players must want to obey
+   PICTURE: each level's live scene (crossroads, car lot, auction, curves) is the picture
+   COLOUR and TYPE: lecture-note paper and accent blue, brick red, mustard; shared Source Sans 3
+   LAYOUT: cobalt header with level map; scene wide beside a control panel; stacks under 860px */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#14120f);--card:light-dark(#fff,#211e1a);--ink:light-dark(#171411,#f2eee8);--mute:light-dark(#6b635b,#b3aaa0);--line:light-dark(#d7d0c6,#3a352f);--co:#325d8a;--coS:light-dark(#325d8a,#8fb3da);--cr:#b3323b;--ye:#e0b13a;--ok:light-dark(#0a7d4f,#4ad99a);--bad:light-dark(#c62a1f,#ff7b70);--road:light-dark(#e6e1d8,#2e2a25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cr);outline-offset:2px}
+svg text{font-family:"Source Sans 3","Helvetica Neue",Arial,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--co);color:#fff}
+header h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+header p{margin:8px 0 22px;max-width:62ch;color:#dfe3ff}
+.map{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.map button{flex:none;scroll-snap-align:start;min-height:64px;min-width:128px;text-align:left;border:2px solid #fff3;background:#ffffff14;color:#fff;border-radius:14px;padding:8px 14px;line-height:1.25}
+.map button b{display:block;font-size:16px}.map button span{font-size:14px;color:#ffd84a;letter-spacing:2px}
+.map button[aria-current=true]{background:#fff;color:var(--co);border-color:#fff}
+.map button[aria-current=true] span{color:var(--cr)}
+.src{font-size:13px;color:#c9ceff;margin:14px 0 0}.src a{color:#fff}
+</style>
+<header class="band"><div class="wrap">
+<h1>The Mediator</h1>
+<p>Six puzzles from MIT 6.7980, Lecture 11. In every level you play the mediator: you commit to a strategy, then the players decide whether to obey you. Win by making honesty and obedience their best response.</p>
+<nav class="map" id="map" aria-label="Levels"></nav>
+<p class="src">Built from <a href="https://www.mit.edu/~6.7980/slides/L11_mechanism_design.pdf">the L11 slides</a>. Your stars are saved in this browser.</p>
+</div></header>
+
+<style>
+main .lvl{display:none}main .lvl.on{display:block}
+.brief{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px 32px;align-items:start;margin-bottom:18px}
+.brief h2{font-size:clamp(30px,4vw,44px);font-weight:700}.brief .k{color:var(--coS);font-weight:700;font-size:15px;margin-bottom:6px}
+.brief p{margin:0;max-width:68ch}
+.goal{background:var(--card);border-left:6px solid var(--cr);border-radius:10px;padding:12px 16px;font-weight:700}
+.stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}
+.scene,.side{background:var(--card);border-radius:18px;box-shadow:0 1px 0 var(--line),0 10px 30px #17141110}
+.scene{padding:8px;overflow:hidden}.side{padding:18px}
+.side h3{font-size:17px;margin:14px 0 6px}.side h3:first-child{margin-top:0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0}
+label.sl{display:block;margin:10px 0}label.sl span{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}label.sl b{color:var(--ink);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--cr)}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--co);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--coS);border:2px solid var(--coS)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:700}
+.chips button[aria-pressed=true]{border-color:var(--cr);background:var(--cr);color:#fff}
+.big{font-size:clamp(34px,4vw,48px);font-weight:700;line-height:1;white-space:nowrap}
+.mute{color:var(--mute);font-size:14px}
+.stars{font-size:28px;letter-spacing:4px;color:var(--line)}.stars i{font-style:normal;color:var(--ye);text-shadow:0 1px 0 #a87a00}
+.fb{margin:8px 0 0;font-weight:700;min-height:1.5em}.fb.good{color:var(--ok)}.fb.bad{color:var(--bad)}
+table.chk{width:100%;border-collapse:collapse;font-size:14px}table.chk td,table.chk th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}table.chk td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.learn{margin-top:18px;background:var(--card);border-radius:14px;padding:4px 18px}
+.learn summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.learn p,.learn ul{max-width:72ch}
+@media(max-width:860px){.stage,.brief{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band"><div class="wrap">
+
+<!-- LEVEL 1 -->
+<section class="lvl" id="level-1" data-i="0">
+<div class="brief"><div><div class="k">Level 1 · Commitment</div><h2>Commit to a coin flip</h2></div>
+<div><p>You are the leader. You pick X or Y, and the follower picks X or Y after seeing which coin you have committed to (not how it lands). Payoffs are listed as (you, follower).</p>
+<p class="goal" style="margin-top:10px">X dominates for you, so the Nash equilibrium (X, X) pays you just 1. Commit to a mixed strategy and get more than 10.4.</p></div></div>
+<div class="stage"><div class="scene"><div class="fig" style="height:430px"><svg id="s1" role="img" aria-label="Payoff matrix and follower's best response"></svg></div></div>
+<div class="side">
+<h3>Your commitment</h3>
+<label class="sl"><span>Probability you play X <b id="p1v">70%</b></span><input type="range" id="p1" min="0" max="100" value="70"></label>
+<h3>Your expected payoff</h3><div class="big" id="u1">10.00</div>
+<div class="stars" id="st1"></div><p class="fb" id="fb1"></p>
+<p class="mute">Ties: when the follower is indifferent, it breaks the tie in your favour. The slides set tie-breaking aside.</p>
+</div></div>
+<details class="learn"><summary>What this level teaches · slides 2–4</summary>
+<p>A <b>Stackelberg equilibrium</b> is a leader strategy such that, holding it fixed, the follower's <i>direct</i> strategy (do what the leader recommends) is a best response. Commitment is the superpower: a leader who could only play an equilibrium is stuck at 1. One who can commit to X with probability just under ½ keeps the follower on Y and earns about 10.5.</p>
+<p>The same idea carries through every level. The mediator commits first, and only the <i>players'</i> incentive constraints matter. The leader's own incentive constraint is dropped.</p></details>
+</section>
+
+<!-- LEVEL 2 -->
+<section class="lvl" id="level-2" data-i="1">
+<div class="brief"><div><div class="k">Level 2 · Correlation</div><h2>Be the traffic light</h2></div>
+<div><p>Two drivers play Chicken. Going while the other stops pays 1, stopping pays 0, and if both go they crash and each gets −5. You draw a recommendation pair at random and whisper each driver only their own part.</p>
+<p class="goal" style="margin-top:10px">Make a correlated equilibrium: no driver gains by disobeying any message. For three stars, each driver should also average at least 0.45.</p></div></div>
+<div class="stage"><div class="scene"><div class="fig" style="height:430px"><svg id="s2" role="img" aria-label="Crossroads with two cars and a mediator light"></svg></div></div>
+<div class="side">
+<h3>Your lottery over recommendations</h3>
+<label class="sl"><span>Both stop <b id="w0v"></b></span><input type="range" id="w0" min="0" max="100" value="25"></label>
+<label class="sl"><span>A stops, B goes <b id="w1v"></b></span><input type="range" id="w1" min="0" max="100" value="25"></label>
+<label class="sl"><span>A goes, B stops <b id="w2v"></b></span><input type="range" id="w2" min="0" max="100" value="25"></label>
+<label class="sl"><span>Both go <b id="w3v"></b></span><input type="range" id="w3" min="0" max="100" value="25"></label>
+<h3>Would they obey?</h3>
+<table class="chk"><thead><tr><th>Message</th><th style="text-align:right">Gain if disobeying</th><th></th></tr></thead><tbody id="chk2"></tbody></table>
+<p class="mute" id="pay2"></p>
+<div class="row"><button class="btn" id="run2">Run 12 rounds</button><span class="mute" id="tally2"></span></div>
+<div class="stars" id="st2"></div><p class="fb" id="fb2"></p>
+</div></div>
+<details class="learn"><summary>What this level teaches · slides 5–6</summary>
+<p>A <b>correlated equilibrium</b> is a mediator strategy such that, with it fixed, the direct profile (everyone follows their recommendation) is a Nash equilibrium. Each check in the table is one linear inequality in your probabilities. That is why the best correlated equilibrium can be found with a linear program.</p>
+<p>Notice "Both go" is not banned. A driver told "Go" still obeys as long as the other was told "Stop" often enough: here that means Pr[both go] ≤ ⅕ · Pr[A goes, B stops].</p></details>
+</section>
+
+<!-- LEVEL 3 -->
+<section class="lvl" id="level-3" data-i="2">
+<div class="brief"><div><div class="k">Level 3 · Information design</div><h2>Sell the lemons</h2></div>
+<div><p>You sell cars at $5k. One in three is a good car worth $6k, and the rest are lemons worth $4k. Only you know which is which. A buyer gains $1k on a good car and loses $1k on a lemon, so on prior beliefs alone they never buy. You commit to a signalling rule.</p>
+<p class="goal" style="margin-top:10px">Get the buyer to purchase at least 66% of cars while they still trust every signal you send.</p></div></div>
+<div class="stage"><div class="scene"><div class="fig" style="height:420px"><svg id="s3" role="img" aria-label="Car lot with cars passing a buyer"></svg></div></div>
+<div class="side">
+<h3>Your signalling rule</h3>
+<label class="sl"><span>Say “BUY” for a good car <b id="g3v"></b></span><input type="range" id="g3" min="0" max="100" value="100"></label>
+<label class="sl"><span>Say “BUY” for a lemon <b id="q3v"></b></span><input type="range" id="q3" min="0" max="100" value="0"></label>
+<h3>Buyer's belief after “BUY”</h3><div class="big" id="post3">100%</div>
+<p class="mute" id="bel3"></p>
+<h3>Share of cars sold</h3><div class="big" id="sale3">33%</div>
+<div class="row"><button class="btn" id="run3">Open the lot</button><span class="mute" id="tally3"></span></div>
+<div class="stars" id="st3"></div><p class="fb" id="fb3"></p>
+</div></div>
+<details class="learn"><summary>What this level teaches · slides 10–12</summary>
+<p><b>Bayesian persuasion</b> (Kamenica and Gentzkow, 2011): the sender commits to how signals depend on the truth. The receiver's posterior after “BUY” is (⅓·g) / (⅓·g + ⅔·q). The best rule always says BUY for good cars and says BUY for half the lemons, which leaves Pr[good | BUY] at exactly ½. The buyer is just willing to obey, and ⅔ of cars sell, double the share that are actually good.</p>
+<p>Formally, this is again a mediator strategy under which the receiver's direct strategy (follow the recommendation) is a best response.</p></details>
+</section>
+
+<!-- LEVEL 4 -->
+<section class="lvl" id="level-4" data-i="3">
+<div class="brief"><div><div class="k">Level 4 · Mechanism design</div><h2>Set the reserve</h2></div>
+<div><p>Two buyers want your car. Each value is private and drawn uniformly between $0 and $10k. Your auction: highest bid wins if it clears the reserve r, and pays the larger of the second bid and r.</p>
+<p class="goal" style="margin-top:10px">With no reserve you expect $3.33k. Pick r to push expected revenue to at least $4.15k.</p></div></div>
+<div class="stage"><div class="scene">
+<div class="fig" style="height:300px;min-height:0"><svg id="s4" role="img" aria-label="Expected revenue against reserve price"></svg></div>
+<div class="fig" style="height:130px;min-height:0"><svg id="s4b" role="img" aria-label="Latest auction"></svg></div>
+<div class="fig" style="height:230px;min-height:0"><svg id="s4c" role="img" aria-label="Your utility against your bid"></svg></div>
+</div>
+<div class="side">
+<h3>Reserve price</h3>
+<label class="sl"><span>r <b id="r4v"></b></span><input type="range" id="r4" min="0" max="100" value="0"></label>
+<h3>Expected revenue</h3><div class="big" id="rev4">$3.33k</div>
+<div class="row"><button class="btn" id="run4">Run 2,000 auctions</button></div><p class="mute" id="sim4">Simulate to check the formula.</p>
+<div class="stars" id="st4"></div><p class="fb" id="fb4"></p>
+<h3>Bonus: is lying worth it?</h3>
+<p class="mute">You are a buyer who values the car at $6k. Move your bid and watch your expected profit (bottom chart).</p>
+<label class="sl"><span>Your bid <b id="b4v"></b></span><input type="range" id="b4" min="0" max="100" value="60"></label>
+</div></div>
+<details class="learn"><summary>What this level teaches · slides 7–9</summary>
+<p><b>Myerson (1981)</b>: when values are i.i.d., a second-price auction with the right reserve maximises expected revenue. For uniform [0, 10k] the reserve is $5k, and revenue rises from $3.33k to $4.17k. The reserve costs you some sales, but it makes high-value buyers pay more.</p>
+<p>The bonus chart shows why this mechanism is <b>direct</b>: truthful bidding is a best response, so the auctioneer's commitment again makes honesty optimal. Mechanism design is the same game shape as before. The auctioneer commits, buyers draw private values, and truthful reporting must be an equilibrium.</p></details>
+</section>
+
+<!-- LEVEL 5 -->
+<section class="lvl" id="level-5" data-i="4">
+<div class="brief"><div><div class="k">Level 5 · Revelation principle</div><h2>Bid on their behalf</h2></div>
+<div><p>A first-price auction is <i>not</i> direct: with two uniform bidders, each one bids half their value in equilibrium. Build a direct version. Buyers tell you their value, and you place the first-price bid f(report) for them.</p>
+<p class="goal" style="margin-top:10px">Choose the rule f so that telling you the truth is each buyer's best response.</p></div></div>
+<div class="stage"><div class="scene">
+<div class="fig" style="height:180px;min-height:0"><svg id="s5" role="img" aria-label="Buyer reports to mediator who bids"></svg></div>
+<div class="fig" style="height:280px;min-height:0"><svg id="s5b" role="img" aria-label="Expected profit against report"></svg></div></div>
+<div class="side">
+<h3>Mediator's bidding rule f</h3>
+<div class="chips" id="f5"></div>
+<label class="sl"><span>Your true value <b id="v5v"></b></span><input type="range" id="v5" min="10" max="100" value="60"></label>
+<p class="mute" id="best5"></p>
+<div class="stars" id="st5"></div><p class="fb" id="fb5"></p>
+</div></div>
+<details class="learn"><summary>What this level teaches · slides 18–21</summary>
+<p><b>Revelation principle</b> (Forges, 1985): every communication equilibrium has an equivalent <i>direct</i> one, where players report their private information truthfully and obey the recommendations they receive. The mediator just simulates the old equilibrium strategy: “you told me $6k, so I'll bid what you would have bid, $3k.”</p>
+<p>Why lying can't help: any lie in the direct game is the same as playing a different bid in the original one, and that was already not profitable. This is step 1 of the lecture's proof. It turns an infinite space of messages into a finite game.</p></details>
+</section>
+
+<!-- LEVEL 6 -->
+<section class="lvl" id="level-6" data-i="5">
+<div class="brief"><div><div class="k">Level 6 · Lagrangian</div><h2>Price the temptation</h2></div>
+<div><p>Back to the car lot (good cars always get “BUY”). Rather than imposing the trust constraint, the solver maximises: sales − λ × (buyer's gain from disobeying). The solver picks the best lemon rate q for your λ.</p>
+<p class="goal" style="margin-top:10px">Find a λ that makes the solver's pick the true optimum, q = 50%. For three stars, find one no larger than 1.25.</p></div></div>
+<div class="stage"><div class="scene"><div class="fig" style="height:400px"><svg id="s6" role="img" aria-label="Penalised objective against lemon rate"></svg></div></div>
+<div class="side">
+<h3>Penalty weight</h3>
+<label class="sl"><span>λ <b id="l6v"></b></span><input type="range" id="l6" min="0" max="300" value="30"></label>
+<h3>Solver's pick</h3><div class="big" id="q6">q = 100%</div>
+<p class="mute" id="d6"></p>
+<div class="stars" id="st6"></div><p class="fb" id="fb6"></p>
+</div></div>
+<details class="learn"><summary>What this level teaches · slides 34–41</summary>
+<p>The optimal-equilibrium problem can be turned into a <b>zero-sum game</b>: the mediator maximises its utility minus λ times the best deviation gain any player can find. For λ large enough, the solution is an optimal equilibrium, so <i>any zero-sum solver</i> (CFR, OMWU, deep RL) can compute optimal mechanisms.</p>
+<p>The catch from slide 37: the λ you need depends on reward scale. Measure sales in dollars ($5k each) and λ must be about 5,000× larger, which slows convergence. The lecture's alternative fixes a target value τ and binary-searches over it, so payoffs stay bounded by a constant.</p></details>
+</section>
+
+<!-- RECAP -->
+<section class="lvl" id="recap" data-i="6">
+<div class="brief"><div><div class="k">Finale</div><h2>One game shape, four problems</h2></div>
+<p>Each level had a mediator that <b>optimises</b> an objective, <b>commits</b> to a strategy μ, and <b>communicates</b> with players without touching payoffs directly. Zhang and Sandholm (NeurIPS 2022) show the best such μ is computable in time polynomial in the game tree.</p></div>
+<div class="scroll"><table class="chk stack" style="background:var(--card);border-radius:14px;min-width:0">
+<thead><tr><th>Level</th><th>Mediator</th><th>Commits to</th><th>Players' direct strategy</th></tr></thead><tbody>
+<tr><td>1 Commit</td><td>Leader</td><td>A mixed action</td><td>Follow the recommended action</td></tr>
+<tr><td>2 Traffic light</td><td>Correlation device</td><td>A lottery over action pairs</td><td>Obey your own message</td></tr>
+<tr><td>3 Lemons</td><td>Seller</td><td>A signalling rule</td><td>Buy when told “BUY”</td></tr>
+<tr><td>4 Reserve</td><td>Auctioneer</td><td>Allocation and price rules</td><td>Report your value truthfully</td></tr>
+</tbody></table></div>
+<div class="stage" style="margin-top:18px"><div class="side">
+<h3>Proof step 2: shrinking the communication game</h3>
+<p class="mute">The revelation principle makes the game finite, but a state that tracks every player's transcript is still enormous. The key observations: a transcript worth tracking matches a real state, and only one deviator matters at a time.</p>
+<label class="sl"><span>Players n <b id="n7v"></b></span><input type="range" id="n7" min="2" max="12" value="4"></label>
+<label class="sl"><span>States in the game |S| <b id="s7v"></b></span><input type="range" id="s7" min="1" max="6" value="3"></label>
+</div><div class="side" id="bars7"></div></div>
+<details class="learn" open><summary>The proof in three steps · slides 17–31</summary><ul>
+<li><b>Revelation principle</b>: an infinite message space becomes a finite direct game (level 5).</li>
+<li><b>State reduction</b>: states (s, τ₁…τₙ) become (s, i, sᵢ), where i is the one possible deviator or nobody. The size drops to polynomial (the bars above).</li>
+<li><b>LP duality</b>: the objective is linear in μ, and each “no profitable deviation” constraint has an inner max over xᵢ′. Taking the dual of that max yields one polynomial-size linear program in μ and the duals vᵢ.</li></ul></details>
+</section>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV=[['Commit','level-1'],['Traffic light','level-2'],['Lemons','level-3'],['Reserve','level-4'],['Reveal','level-5'],['Penalty','level-6'],['Recap','recap']];
+let best={};try{best=JSON.parse(localStorage.getItem('mediator-stars')||'{}')||{}}catch(e){best={}}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function starStr(n){return '<i>'+'★'.repeat(n)+'</i>'+'★'.repeat(3-n)}
+function renderMap(){const cur=location.hash.slice(1)||'level-1';
+ $('map').innerHTML=LV.map(([n,id],i)=>`<button data-h="${id}" aria-current="${id===cur}"><b>${i<6?(i+1)+'. ':''}${n}</b><span>${i<6?'★'.repeat(best[id]||0)+'☆'.repeat(3-(best[id]||0)):'All levels'}</span></button>`).join('')}
+function award(id,n,elS,elF,msg){$(elS).innerHTML=starStr(n);const f=$(elF);f.textContent=msg;f.className='fb '+(n>=3?'good':n>0?'':'bad');
+ if(n>(best[id]||0)){best[id]=n;try{localStorage.setItem('mediator-stars',JSON.stringify(best))}catch(e){}renderMap()}}
+function route(){const h=location.hash.slice(1);const id=LV.some(l=>l[1]===h)?h:'level-1';
+ document.querySelectorAll('.lvl').forEach(s=>s.classList.toggle('on',s.id===id));renderMap();draws.forEach(d=>d())}
+$('map').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.h}});
+addEventListener('hashchange',()=>{route();scrollTo({top:0})});
+const draws=[];
+function fig(id,fn){const s=$(id);const f=()=>{const W=s.clientWidth,H=s.clientHeight;if(W>0)s.innerHTML=fn(W,H)};const ro=new ResizeObserver(f);ro.observe(s);draws.push(f);return f}
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o} style="fill:var(--ink);font-size:13px;font-weight:700">${t}</text>`;
+const Tm=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o} style="fill:var(--mute);font-size:12px">${t}</text>`;
+function car(x,y,c,lab,rot=0){return `<g transform="translate(${x},${y}) rotate(${rot})"><rect x="-24" y="-4" width="48" height="18" rx="6" style="fill:${c}"/><rect x="-12" y="-14" width="26" height="13" rx="5" style="fill:${c};opacity:.85"/><rect x="-9" y="-11" width="9" height="8" rx="2" style="fill:#fff;opacity:.7"/><circle cx="-13" cy="15" r="5" style="fill:#11131f"/><circle cx="13" cy="15" r="5" style="fill:#11131f"/>${lab?`<text x="0" y="9" text-anchor="middle" style="fill:#11131f;font-size:11px;font-weight:700">${lab}</text>`:''}</g>`}
+function axes(W,H,m,xl,yl,xt,yt,xs,ys){let s=`<line x1="${m.l}" y1="${H-m.b}" x2="${W-m.r}" y2="${H-m.b}" style="stroke:var(--line)"/><line x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H-m.b}" style="stroke:var(--line)"/>`;
+ const sm=W<520;xt.forEach((v,i)=>{if(sm&&i%2)return;s+=Tm(xs(v),H-m.b+16,v,'text-anchor="middle"')});yt.forEach(v=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${ys(v)}" y2="${ys(v)}" style="stroke:var(--line);opacity:.5"/>`+Tm(m.l-6,ys(v)+4,v,'text-anchor="end"')});
+ s+=Tm(W-m.r,H-m.b+30,xl,'text-anchor="end"')+Tm(m.l,m.t-8,yl);return s}
+
+/* ---------- LEVEL 1 ---------- */
+const P1=[[[1,1],[11,0]],[[0,0],[10,1]]];
+function l1(){const p=$('p1').value/100;const fy=1-p>=p;const u=fy?11*p+10*(1-p):p;return{p,fy,u}}
+const d1=fig('s1',(W,H)=>{const{p,fy}=l1();const x0=20,w=W-40;let s='';
+ s+=T(x0,24,'Your committed coin')+`<rect x="${x0}" y="34" width="${w*p}" height="34" rx="8" style="fill:var(--cr)"/><rect x="${x0+w*p}" y="34" width="${w*(1-p)}" height="34" rx="8" style="fill:var(--co)"/>`;
+ if(p>.08)s+=`<text x="${x0+8}" y="56" style="fill:#fff;font-weight:700;font-size:14px">X ${Math.round(p*100)}%</text>`;
+ if(p<.92)s+=`<text x="${x0+w-8}" y="56" text-anchor="end" style="fill:#fff;font-weight:700;font-size:14px">Y ${Math.round((1-p)*100)}%</text>`;
+ const cw=Math.min(150,(W-110)/2),ch=62,mx=Math.max(70,(W-2*cw)/2),my=124;
+ s+=T(mx+cw,108,'Follower','text-anchor="middle"')+T(mx-36,my+ch,'You','text-anchor="middle"');
+ ['X','Y'].forEach((c,j)=>s+=T(mx+cw*j+cw/2,my-4,c,'text-anchor="middle" dy="-2"'));
+ ['X','Y'].forEach((r,i)=>{s+=T(mx-14,my+ch*i+ch/2+5,r,'text-anchor="middle"');[0,1].forEach(j=>{const col=fy?1:0;const pr=j===col?(i===0?p:1-p):0;
+  s+=`<rect x="${mx+cw*j+2}" y="${my+ch*i+2}" width="${cw-4}" height="${ch-4}" rx="8" style="fill:var(--ye);fill-opacity:${.08+pr*.8};stroke:${j===col?'var(--cr)':'var(--line)'};stroke-width:${j===col?3:1}"/>`+T(mx+cw*j+cw/2,my+ch*i+ch/2+5,'('+P1[i][j].join(', ')+')','text-anchor="middle"')})});
+ const by=my+2*ch+44,bw=W-200;s+=T(x0,by-12,'Follower\'s expected payoff given your coin');
+ [['Play X',p,!fy],['Play Y',1-p,fy]].forEach(([n,v,on],i)=>{const y=by+i*40;s+=T(x0,y+19,n)+`<rect x="${x0+70}" y="${y+4}" width="${Math.max(2,bw*v)}" height="22" rx="6" style="fill:${on?'var(--cr)':'var(--line)'}"/>`+T(x0+78+bw*v,y+20,v.toFixed(2)+(on?'  ← chosen':''))});
+ return s});
+function u1(){const{p,u}=l1();$('p1v').textContent=Math.round(p*100)+'%';$('u1').textContent=u.toFixed(2);d1();
+ const n=u>=10.45?3:u>=10.3?2:u>=9.99?1:0;
+ award('level-1',n,'st1','fb1',n===3?'Optimal: the follower stays on Y and you collect about 10.5.':n===2?'Close. Push X as high as the follower will tolerate.':n===1?'Committing to Y already beats Nash. Can a little X help?':p>.5?'Too much X: the follower switches to X and your payoff collapses.':'')}
+$('p1').oninput=u1;
+
+/* ---------- LEVEL 2 ---------- */
+const W2=()=>{const w=[0,1,2,3].map(i=>+$('w'+i).value);const t=w.reduce((a,b)=>a+b,0)||1;return w.map(v=>v/t)};
+function ce(w){const [ss,sg,gs,gg]=w;const c=(num,den)=>den<1e-9?null:num/den;
+ return[['A told Stop',c(ss-5*sg,ss+sg)],['A told Go',c(-(gs-5*gg),gs+gg)],['B told Stop',c(ss-5*gs,ss+gs)],['B told Go',c(-(sg-5*gg),sg+gg)]]}
+let anim2=null,tally2={n:0,crash:0,a:0,b:0};
+const d2=fig('s2',(W,H)=>{const cx=W/2,cy=H/2+20,rw=70;let s=`<rect x="0" y="${cy-rw/2}" width="${W}" height="${rw}" style="fill:var(--road)"/><rect x="${cx-rw/2}" y="0" width="${rw}" height="${H}" style="fill:var(--road)"/>`;
+ s+=`<line x1="0" x2="${W}" y1="${cy}" y2="${cy}" style="stroke:var(--bg);stroke-width:3;stroke-dasharray:14 12"/><line y1="0" y2="${H}" x1="${cx}" x2="${cx}" style="stroke:var(--bg);stroke-width:3;stroke-dasharray:14 12"/>`;
+ const a=anim2,t=a?a.t:0;const stopA=cx-rw/2-34,stopB=cy+rw/2+30;
+ let ax=a?(a.act[0]?20+(W+60)*t:20+(stopA-20)*Math.min(1,t*1.8)):40, by=a?(a.act[1]?H-10-(H+60)*t:H-10-(H-10-stopB)*Math.min(1,t*1.8)):H-30;
+ const crash=a&&a.act[0]&&a.act[1]&&t>.42;if(crash){ax=Math.min(ax,cx-30);by=Math.max(by,cy+30)}
+ s+=car(ax,cy+8,'var(--cr)','A')+car(cx+12,by,'var(--coS)','B',-90);
+ if(crash)s+=`<circle cx="${cx-14}" cy="${cy+14}" r="${30+20*(t-.42)}" style="fill:var(--ye);opacity:.85"/><text x="${cx-14}" y="${cy+19}" text-anchor="middle" style="fill:#11131f;font-weight:700;font-size:15px">CRASH −5</text>`;
+ const bx=14,bw=Math.min(210,W-28);s+=`<rect x="${bx}" y="14" width="${bw}" height="72" rx="12" style="fill:var(--card);stroke:var(--line)"/>`+T(bx+12,36,'Mediator\'s whispers');
+ if(a){const L=['STOP','GO'];s+=`<text x="${bx+12}" y="64" style="fill:var(--cr);font-weight:700;font-size:16px">A: ${L[a.rec[0]]}${a.act[0]!==a.rec[0]?' (disobeys)':''}</text><text x="${bx+12}" y="80" style="fill:var(--coS);font-weight:700;font-size:13px">B: ${L[a.rec[1]]}${a.act[1]!==a.rec[1]?' (disobeys)':''}</text>`}
+ else s+=Tm(bx+12,62,'Press “Run 12 rounds”');
+ return s});
+function u2(){const w=W2();['w0','w1','w2','w3'].forEach((id,i)=>$(id+'v').textContent=Math.round(w[i]*100)+'%');
+ const c=ce(w);$('chk2').innerHTML=c.map(([m,g])=>`<tr><td>${m}</td><td class="n">${g===null?'never sent':g.toFixed(2)}</td><td>${g===null||g<=1e-9?'<span style="color:var(--ok)">obeys</span>':'<b style="color:var(--bad)">disobeys</b>'}</td></tr>`).join('');
+ const ua=w[2]-5*w[3],ub=w[1]-5*w[3];$('pay2').textContent=`If they obey: A averages ${ua.toFixed(2)}, B averages ${ub.toFixed(2)}.`;
+ const ok=c.every(([,g])=>g===null||g<=1e-9);const n=!ok?0:Math.min(ua,ub)>=.45?3:ua+ub>=.9?2:1;
+ award('level-2',n,'st2','fb2',n===3?'A fair correlated equilibrium: no crashes, and both drivers are happy to obey.':n===2?'Valid and efficient, but one driver gets the short end. Balance it.':n===1?'Valid correlated equilibrium. Can you waste less time with both stopped?':'Someone profits from ignoring you. Fix the red rows.')}
+['w0','w1','w2','w3'].forEach(id=>$(id).oninput=u2);
+function pick(w){let r=Math.random(),i=0;while(i<3&&r>w[i]){r-=w[i];i++}return[[0,0],[0,1],[1,0],[1,1]][i]}
+$('run2').onclick=()=>{if(anim2)return;tally2={n:0,crash:0,a:0,b:0};let k=0;const w=W2(),c=ce(w);
+ const next=()=>{if(k++>=12){anim2=null;d2();return}const rec=pick(w);const dev=i=>{const g=c[i*2+rec[i]][1];return g!==null&&g>1e-9};const act=[dev(0)?1-rec[0]:rec[0],dev(1)?1-rec[1]:rec[1]];
+  const pay=act[0]&&act[1]?[-5,-5]:[act[0]&&!act[1]?1:0,act[1]&&!act[0]?1:0];tally2.n++;tally2.a+=pay[0];tally2.b+=pay[1];if(act[0]&&act[1])tally2.crash++;
+  $('tally2').textContent=`Round ${tally2.n}: crashes ${tally2.crash}, A ${tally2.a}, B ${tally2.b}`;
+  anim2={rec,act,t:0};const t0=performance.now(),D=reduce?150:850;const step=now=>{anim2.t=Math.min(1,(now-t0)/D);d2();if(anim2.t<1)requestAnimationFrame(step);else setTimeout(next,reduce?50:150)};requestAnimationFrame(step)};next()};
+
+/* ---------- LEVEL 3 ---------- */
+function l3(){const g=$('g3').value/100,q=$('q3').value/100;const pb=g/3+2*q/3,pp=1-pb;const postB=pb>0?(g/3)/pb:null,postP=pp>0?((1-g)/3)/pp:null;
+ const buyOnB=postB!==null&&postB>=.5-1e-9,buyOnP=postP!==null&&postP>=.5-1e-9;const sales=(buyOnB?pb:0)+(buyOnP?pp:0);const trust=buyOnB&&!buyOnP||(pb===0);return{g,q,postB,postP,buyOnB,buyOnP,sales}}
+let cars=[],run3=false,last3=0,t3={n:0,s:0};
+const d3=fig('s3',(W,H)=>{const gx=W*.55,my=H*.42;let s=`<rect x="0" y="${my+12}" width="${W}" height="34" style="fill:var(--road)"/><rect x="${gx-6}" y="${my-70}" width="8" height="${120}" style="fill:var(--line)"/>`;
+ s+=T(14,24,'Your lot')+Tm(14,40,'blue = good ($6k) · yellow = lemon ($4k)')+T(W-14,24,'Sold','text-anchor="end"');
+ const{postB}=l3();s+=`<g transform="translate(${gx+40},${my-92})"><circle r="16" cy="0" style="fill:var(--ink)"/><rect x="-16" y="20" width="32" height="40" rx="12" style="fill:var(--ink)"/></g>`+T(gx+66,my-90,'Buyer')+Tm(gx+66,my-74,postB===null?'never hears BUY':'Pr[good | BUY] = '+Math.round(postB*100)+'%');
+ const now=performance.now();for(const c of cars){const a=(now-c.t)/1000;let x,y=my+20;
+  if(a<1.1){x=30+(gx-90-30)*a/1.1}else if(a<1.6){x=gx-90}else if(c.buy){x=gx-90+(W+60-gx+90)*(a-1.6)/1.2}else{x=gx-90-(a-1.6)*60;y=my+20+(a-1.6)*170}
+  s+=car(x,y,c.good?'var(--co)':'var(--ye)',c.good?'6k':'4k');
+  if(a>.9&&a<2.6)s+=`<g transform="translate(${x},${y-34})"><rect x="-26" y="-13" width="52" height="20" rx="6" style="fill:${c.sig?'var(--cr)':'var(--mute)'}"/><text y="2" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:700">${c.sig?'BUY':'PASS'}</text></g>`}
+ s+=Tm(14,H-12,'Bought cars roll right; passed cars drop back to the lot.');return s});
+function loop3(now){if(!run3)return;if(now-last3>(reduce?150:600)){last3=now;const{g,q,buyOnB,buyOnP}=l3();const good=Math.random()<1/3;const sig=Math.random()<(good?g:q);const buy=sig?buyOnB:buyOnP;cars.push({t:now,good,sig,buy});t3.n++;if(buy)t3.s++;
+ $('tally3').textContent=`${t3.s} of ${t3.n} sold (${Math.round(100*t3.s/t3.n)}%)`}cars=cars.filter(c=>now-c.t<3200);d3();requestAnimationFrame(loop3)}
+$('run3').onclick=()=>{run3=!run3;$('run3').textContent=run3?'Pause':'Open the lot';if(run3){t3={n:0,s:0};requestAnimationFrame(loop3)}};
+function u3(){const r=l3();$('g3v').textContent=Math.round(r.g*100)+'%';$('q3v').textContent=Math.round(r.q*100)+'%';
+ $('post3').textContent=r.postB===null?'n/a':Math.round(r.postB*100)+'%';
+ $('bel3').textContent=r.postB===null?'You never say BUY.':(r.buyOnB?'≥ 50%, so the buyer obeys “BUY” (expected gain '+(2*r.postB-1).toFixed(2)+'k).':'Below 50%: the buyer ignores your “BUY” and walks.')+(r.buyOnP?' After “PASS” they buy anyway, so your PASS is ignored too.':'');
+ $('sale3').textContent=Math.round(r.sales*100)+'%';d3();t3={n:0,s:0};$('tally3').textContent='';
+ const n=r.sales>=.66?3:r.sales>=.5?2:r.sales>.34?1:0;
+ award('level-3',n,'st3','fb3',n===3?'Optimal persuasion: half the lemons get “BUY”, and the buyer is exactly indifferent.':n===2?'More than half sold. How many lemons can you hide before trust breaks?':n===1?'Better than full honesty. Keep going.':r.q>.5&&r.g>.9?'Over-selling: the buyer stops believing you, and sales fall to zero.':'Full honesty sells only the good third. Mix in some lemons.')}
+['g3','q3'].forEach(id=>$(id).oninput=u3);
+
+/* ---------- LEVEL 4 ---------- */
+const R4=r=>{const x=r/10;return 10*(1/3+x*x-4/3*x**3)};let sim4=null,last4=null;
+const d4=fig('s4',(W,H)=>{const m={l:48,r:18,t:28,b:40},xs=v=>m.l+(W-m.l-m.r)*v/10,ys=v=>H-m.b-(H-m.t-m.b)*v/5,r=$('r4').value/10;
+ let s=axes(W,H,m,'Reserve price ($k)','Expected revenue ($k)',[0,2,4,6,8,10],[0,1,2,3,4,5],xs,ys);let d='';for(let i=0;i<=100;i++){const v=i/10;d+=(i?'L':'M')+xs(v)+','+ys(R4(v))}
+ s+=`<path d="${d}" style="fill:none;stroke:var(--coS);stroke-width:3"/><line x1="${xs(r)}" x2="${xs(r)}" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--cr);stroke-dasharray:4 4"/><circle cx="${xs(r)}" cy="${ys(R4(r))}" r="7" style="fill:var(--cr)"/>`;
+ if(sim4&&sim4.r===r)s+=`<rect x="${xs(r)-6}" y="${ys(sim4.v)-6}" width="12" height="12" transform="rotate(45 ${xs(r)} ${ys(sim4.v)})" style="fill:var(--ye);stroke:#11131f"/>`+T(xs(r)+(r>6?-12:12),ys(sim4.v)+24,'simulated',r>6?'text-anchor="end"':'');
+ return s});
+const d4b=fig('s4b',(W,H)=>{const m=48,xs=v=>m+(W-m-18)*v/10,r=$('r4').value/10;let s=Tm(m,16,'Latest auction');
+ if(!last4)return s+Tm(m,60,'Run auctions to watch bids against your reserve.');
+ last4.v.forEach((v,i)=>{const y=28+i*36,win=last4.w===i;s+=T(8,y+17,'B'+(i+1))+`<rect x="${m}" y="${y}" width="${xs(v)-m}" height="24" rx="6" style="fill:${win?'var(--cr)':'var(--line)'}"/>`+T(xs(v)+6,y+17,'$'+v.toFixed(1)+'k'+(win?' wins, pays $'+last4.p.toFixed(1)+'k':''))});
+ if(last4.w<0)s+=T(m,H-4,'No bid clears the reserve. No sale.');
+ s+=`<line x1="${xs(r)}" x2="${xs(r)}" y1="22" y2="${H-14}" style="stroke:var(--ink);stroke-width:2;stroke-dasharray:3 3"/>`;return s});
+function U4(b,v,r){if(b<r)return 0;b=Math.min(b,10);return(r*(v-r)+v*(b-r)-(b*b-r*r)/2)/10}
+const d4c=fig('s4c',(W,H)=>{const m={l:48,r:18,t:26,b:38},r=$('r4').value/10,b=$('b4').value/10,v=6;const vals=[];for(let i=0;i<=100;i++)vals.push(U4(i/10,v,r));const mx=Math.max(.5,...vals),mn=Math.min(0,...vals);
+ const xs=x=>m.l+(W-m.l-m.r)*x/10,ys=y=>H-m.b-(H-m.t-m.b)*(y-mn)/(mx-mn);let s=axes(W,H,m,'Your bid ($k) · true value $6k','Your expected profit ($k)',[0,2,4,6,8,10],[],xs,ys);
+ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${ys(0)}" y2="${ys(0)}" style="stroke:var(--line)"/><path d="${vals.map((y,i)=>(i?'L':'M')+xs(i/10)+','+ys(y)).join('')}" style="fill:none;stroke:var(--coS);stroke-width:3"/>`;
+ s+=`<line x1="${xs(6)}" x2="${xs(6)}" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--ok);stroke-dasharray:4 4"/>`+T(xs(6)+6,m.t+12,'truth')+`<circle cx="${xs(b)}" cy="${ys(U4(b,v,r))}" r="7" style="fill:var(--cr)"/>`;return s});
+function u4(){const r=$('r4').value/10;$('r4v').textContent='$'+r.toFixed(1)+'k';const R=R4(r);$('rev4').textContent='$'+R.toFixed(2)+'k';const b=$('b4').value/10;$('b4v').textContent='$'+b.toFixed(1)+'k  →  profit $'+U4(b,6,r).toFixed(2)+'k';
+ d4();d4b();d4c();const n=R>=4.15?3:R>=4?2:R>=3.6?1:0;
+ award('level-4',n,'st4','fb4',n===3?'Myerson-optimal: a reserve near $5k earns about $4.17k.':n===2?'Nearly there. Fine-tune r.':n===1?'The reserve is paying off. Keep raising it.':r>6?'Too high: you rarely sell at all.':'')}
+['r4','b4'].forEach(id=>$(id).oninput=u4);
+function auction(r){const v=[Math.random()*10,Math.random()*10];const hi=v[0]>v[1]?0:1;if(v[hi]<r)return{v,w:-1,p:0};return{v,w:hi,p:Math.max(v[1-hi],r)}}
+$('run4').onclick=()=>{const r=$('r4').value/10;let k=0;const show=()=>{last4=auction(r);d4b();if(++k<(reduce?1:10))setTimeout(show,110);else{let t=0;for(let i=0;i<2000;i++)t+=auction(r).p;sim4={r,v:t/2000};$('sim4').textContent=`Simulated average: $${sim4.v.toFixed(2)}k (formula $${R4(r).toFixed(2)}k)`;d4()}};show()};
+
+/* ---------- LEVEL 5 ---------- */
+const F5=[['f(v) = v',v=>v],['f(v) = v/2',v=>v/2],['f(v) = v/4',v=>v/4],['f(v) = v − $2k',v=>Math.max(v-2,0)]];let f5=0;
+$('f5').innerHTML=F5.map((f,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${esc(f[0])}</button>`).join('');
+$('f5').onclick=e=>{const b=e.target.closest('button');if(!b)return;f5=+b.dataset.i;[...$('f5').children].forEach((c,i)=>c.setAttribute('aria-pressed',i===f5));u5()};
+const U5=(rp,v)=>Math.min(rp,10)/10*(v-F5[f5][1](rp));
+function argmax5(v){let bi=0,bu=-1e9;for(let i=0;i<=1000;i++){const r=i/100,u=U5(r,v);if(u>bu+1e-12){bu=u;bi=r}}return bi}
+const d5=fig('s5',(W,H)=>{const v=$('v5').value/10,br=argmax5(v),f=F5[f5][1];const xs=[W*.14,W*.5,W*.86],y=H/2;let s='';
+ s+=`<line x1="${xs[0]+40}" x2="${xs[1]-70}" y1="${y}" y2="${y}" class="flow" style="stroke:var(--cr);stroke-width:4;stroke-dasharray:10 8"/><line x1="${xs[1]+70}" x2="${xs[2]-40}" y1="${y}" y2="${y}" class="flow" style="stroke:var(--coS);stroke-width:4;stroke-dasharray:10 8"/>`;
+ s+=`<circle cx="${xs[0]}" cy="${y-22}" r="16" style="fill:var(--ink)"/><rect x="${xs[0]-18}" y="${y}" width="36" height="40" rx="12" style="fill:var(--ink)"/>`+T(xs[0],y+62,'Buyer, value $'+v.toFixed(1)+'k','text-anchor="middle"');
+ s+=`<rect x="${xs[1]-68}" y="${y-36}" width="136" height="72" rx="14" style="fill:var(--co)"/><text x="${xs[1]}" y="${y-8}" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:14px">Mediator</text><text x="${xs[1]}" y="${y+14}" text-anchor="middle" style="fill:#fff;font-size:12px">bids ${esc(F5[f5][0].slice(7))}</text>`;
+ s+=`<rect x="${xs[2]-38}" y="${y-30}" width="76" height="60" rx="8" style="fill:var(--ye)"/><text x="${xs[2]}" y="${y+5}" text-anchor="middle" style="fill:#11131f;font-weight:700;font-size:12px">1st-price</text>`;
+ s+=T((xs[0]+xs[1])/2,y-14,'reports $'+br.toFixed(1)+'k','text-anchor="middle"')+T((xs[1]+xs[2])/2,y-14,'bid $'+f(br).toFixed(1)+'k','text-anchor="middle"');
+ s+=Tm(14,18,'The rival reports too, and the mediator bids for them with the same rule.');return s});
+const d5b=fig('s5b',(W,H)=>{const v=$('v5').value/10,m={l:48,r:18,t:28,b:40};const vals=[];for(let i=0;i<=100;i++)vals.push(U5(i/10,v));const mx=Math.max(.3,...vals),mn=Math.min(-.3,...vals);
+ const xs=x=>m.l+(W-m.l-m.r)*x/10,ys=y=>H-m.b-(H-m.t-m.b)*(y-mn)/(mx-mn),br=argmax5(v);
+ let s=axes(W,H,m,'Value you report ($k)','Your expected profit ($k)',[0,2,4,6,8,10],[],xs,ys)+`<line x1="${m.l}" x2="${W-m.r}" y1="${ys(0)}" y2="${ys(0)}" style="stroke:var(--line)"/>`;
+ s+=`<path d="${vals.map((y,i)=>(i?'L':'M')+xs(i/10)+','+ys(y)).join('')}" style="fill:none;stroke:var(--coS);stroke-width:3"/><line x1="${xs(v)}" x2="${xs(v)}" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--ok);stroke-dasharray:4 4"/>`+T(xs(v)+6,m.t+12,'truth');
+ s+=`<circle cx="${xs(br)}" cy="${ys(U5(br,v))}" r="7" style="fill:var(--cr)"/>`+T(xs(br)+(br>7?-10:10),ys(U5(br,v))-10,'best report',br>7?'text-anchor="end"':'');return s});
+function u5(){const v=$('v5').value/10,br=argmax5(v);$('v5v').textContent='$'+v.toFixed(1)+'k';d5();d5b();
+ const truthful=Math.abs(br-v)<.06;$('best5').textContent=truthful?`Best report: $${br.toFixed(1)}k, the truth. The mediator bids $${F5[f5][1](v).toFixed(1)}k, exactly the first-price equilibrium bid.`:`Best report: $${br.toFixed(1)}k. You gain by ${br>v?'exaggerating':'shading'} your value.`;
+ const n=truthful&&f5===1?3:0;award('level-5',n,'st5','fb5',n?'Direct and truthful: the mediator plays the old equilibrium strategy for you, so lying only hurts.':'Lying pays under this rule, so it is not a direct mechanism. Try another f.')}
+$('v5').oninput=u5;
+
+/* ---------- LEVEL 6 ---------- */
+const S6=q=>1/3+2*q/3,G6=q=>Math.max(0,2*q/3-1/3);
+function pick6(l){let bq=0,bv=-1e9;for(let i=0;i<=1000;i++){const q=i/1000,v=S6(q)-l*G6(q);if(v>bv+1e-12){bv=v;bq=q}}return bq}
+const d6=fig('s6',(W,H)=>{const l=$('l6').value/100,m={l:48,r:18,t:30,b:42},xs=x=>m.l+(W-m.l-m.r)*x,ys=y=>H-m.b-(H-m.t-m.b)*(y+.4)/1.5,bq=pick6(l);
+ let s=axes(W,H,m,'Share of lemons told “BUY” (q)','Value',[0,.2,.4,.6,.8,1],[-.4,0,.4,.8],xs,ys);const P=f=>{let d='';for(let i=0;i<=100;i++)d+=(i?'L':'M')+xs(i/100)+','+ys(f(i/100));return d};
+ s+=`<rect x="${xs(.5)}" y="${m.t}" width="${xs(1)-xs(.5)}" height="${H-m.t-m.b}" style="fill:var(--cr);opacity:.07"/>`+Tm(xs(.75),m.t+14,'buyer would disobey','text-anchor="middle"');
+ s+=`<path d="${P(S6)}" style="fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:6 5"/><path d="${P(q=>-l*G6(q))}" style="fill:none;stroke:var(--cr);stroke-width:2"/><path d="${P(q=>S6(q)-l*G6(q))}" style="fill:none;stroke:var(--coS);stroke-width:4"/>`;
+ s+=`<circle cx="${xs(bq)}" cy="${ys(S6(bq)-l*G6(bq))}" r="8" style="fill:var(--ye);stroke:#11131f;stroke-width:2"/>`;
+ const lx=m.l+8,ly=H-m.b-64;s+=`<rect x="${lx}" y="${ly}" width="190" height="58" rx="8" style="fill:var(--card);opacity:.9"/>`+T(lx+8,ly+16,'— sales − λ·gain',`style="fill:var(--coS)"`)+Tm(lx+8,ly+33,'- - sales')+`<text x="${lx+8}" y="${ly+50}" style="fill:var(--cr);font-size:12px">— −λ·(buyer's gain from disobeying)</text>`;return s});
+function u6(){const l=$('l6').value/100,bq=pick6(l);$('l6v').textContent=l.toFixed(2);$('q6').textContent='q = '+Math.round(bq*100)+'%';
+ $('d6').textContent=bq>.5+1e-6?`At q = ${Math.round(bq*100)}% the buyer's posterior is ${Math.round(100/(1+2*bq))}%: they would ignore “BUY”. The penalty is too cheap.`:`The pick satisfies the trust constraint, and sales are ${Math.round(S6(bq)*100)}%.`;d6();
+ const ok=Math.abs(bq-.5)<.002;const n=ok&&l<=1.25?3:ok?2:0;award('level-6',n,'st6','fb6',n===3?'Just enough penalty: for λ above 1 the solver lands on the true optimum.':n===2?'Correct pick. Can you find a smaller λ that still works?':'The solver still prefers to break the buyer\'s trust. Raise λ.')}
+$('l6').oninput=u6;
+
+/* ---------- RECAP ---------- */
+function u7(){const n=+$('n7').value,S=10**+$('s7').value;$('n7v').textContent=n;$('s7v').textContent=S.toLocaleString();
+ const A=(n+1)*Math.log10(S),B=Math.log10(S*(1+n*S)),mx=13*6;
+ const row=(name,x,c,note)=>`<h3>${name}</h3><div style="background:var(--bg);border-radius:8px;height:30px"><div style="width:${Math.max(3,100*x/mx)}%;height:30px;border-radius:8px;background:${c}"></div></div><p class="mute" style="margin:4px 0 10px">≈ 10<sup>${x.toFixed(0)}</sup> states. ${note}</p>`;
+ $('bars7').innerHTML=row('Every player keeps a real state: (s, s₁ … sₙ)',A,'var(--cr)','|S|ⁿ⁺¹ grows exponentially in n.')+row('One deviator at a time: (s, i, sᵢ)',B,'var(--co)','|S|·(1 + n|S|) is polynomial in n and |S|.')+'<p class="mute">Before these observations, raw transcripts made the state space even larger. Before the revelation principle, it was infinite.</p>'}
+['n7','s7'].forEach(id=>$(id).oninput=u7);
+
+u1();u2();u3();u4();u5();u6();u7();route();
+}
+</script>
+<style>.flow{animation:flow 1.2s linear infinite}@keyframes flow{to{stroke-dashoffset:-36}}</style>
+</body></html>
