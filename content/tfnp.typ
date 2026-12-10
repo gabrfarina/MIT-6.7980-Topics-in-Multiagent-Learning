@@ -58,6 +58,19 @@ A more formal set of reasoning is provided in @sec-search-reductions.
 
 Since existence of a solution for the Nash, Brouwer and Sperner problems has been proven, therefore they are total problems. They are also FNP (why?) and hence fall under TFNP.
 
+Further, you will notice that we attempt to solve the _approximate_ Nash problem defined as follows:
+
+#definition[$epsilon$-Nash equilibrium][
+Define an $epsilon$-Nash equilibrium as a strategy profile $arrow(x)$ such that $ x_1, dots, x_n "such that" forall i, x_i ': u_i(x_i, x_-i) >= u_i(x_i ', x_-i) - epsilon $.
+]
+
+Why do we solve this instead of the exact equilibrium?
+
+#remark[Exact and approximate equilibria][
+ Two-player games with rational payoffs have rational equilibria of polynomial encoding length. With three or more players, exact equilibria can require #lecture-link("correlated", <sec-irrational-equilibria>)[irrational probabilities], so one cannot simply use a rational profile as the FNP witness for exact Nash. The algebraic fixed-point class FIXP captures this different issue #citep(<etessami2010fixedpoints>).
+]
+
+We now move to formalising this reasoning.
 
 = Reductions between search problems <sec-search-reductions>
 
