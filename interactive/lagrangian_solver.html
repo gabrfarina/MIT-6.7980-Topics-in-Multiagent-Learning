@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solving for an optimal equilibrium with a Lagrangian · MIT 6.7980</title>
+<meta name="description" content="Interactive companion to the Lagrangian methods of MIT 6.7980 Lecture 11: watch a zero-sum solver compute an optimal communication equilibrium.">
+<style>
+/* Shared lecture-note fonts; license: ../assets/fonts/OFL.txt. */
+@font-face {
+    font-family: "Source Sans 3";
+    src: url("../assets/fonts/SourceSans3-Regular-web.woff?v=3dbf4ec102f9") format("woff");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap
+}
+
+@font-face {
+    font-family: "Source Sans 3";
+    src: url("../assets/fonts/SourceSans3-Bold-web.woff?v=46e53922ba57") format("woff");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap
+}
+</style>
+<style>
+  /* Matches the HTML lecture notes (html-exporter/src/gabri-notes.css) and interactive/zero_sum_2xn.html. */
+  :root {
+    --paper: #fbfaf7;
+    --ink: #171411;
+    --muted: #6b635b;
+    --rule: #d7d0c6;
+    --block: #eeeeee;
+    --accent: #325d8a;
+    --brown: #8a4c20;
+    --serif: Georgia, "Times New Roman", Times, serif;
+    --sans: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+    --mediator: #1f5cb8; --deviator: #b3323b; --obedient: #2c7a4b; --target: #8a5a00;
+  }
+  html { font-size: 90%; background: var(--paper); }
+  body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--serif); font-size: 1.125rem; line-height: 1.58; }
+  main { max-width: 780px; margin: 0 auto; padding-inline: 24px; padding-block: 32px 64px; }
+  h1, h2, h3, b, strong, .kicker, button, label, th { font-family: var(--sans); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  i.m { font-style: italic; }
+  .kicker { margin: 0 0 .25rem; color: var(--brown); font-size: .86rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .kicker a { color: inherit; }
+  h1 { display: inline-block; max-width: 100%; margin: 0 0 1.4rem; padding-bottom: .32rem; border-bottom: 4px solid #000; font-size: 2.3rem; line-height: 1.08; }
+  h2 { position: relative; margin: 2rem 0 .6rem; font-size: 1.38rem; line-height: 1.18; }
+  h2::before { content: ""; position: absolute; left: -1.05rem; top: .18em; bottom: .16em; width: 3px; background: #c8c2b9; }
+  h3 { margin: 0 0 .2rem; font-size: 1rem; font-weight: 700; }
+  p { margin: .72rem 0; }
+  .statement { margin: 1.1rem 0; padding: .55rem .85rem; background: var(--block); border: 1px solid #d8d8d8; border-radius: 3px; }
+  .statement p { margin: .35rem 0; }
+  .formula { margin: .6rem 0; text-align: center; overflow-x: auto; white-space: nowrap; }
+  .controls { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.4rem; margin: .6rem 0; font-family: var(--sans); font-size: 1rem; }
+  .controls .group { display: inline-flex; align-items: baseline; gap: .45rem; flex-wrap: wrap; }
+  button { font-size: 1rem; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
+  button:hover { text-decoration: underline; }
+  button:disabled { color: var(--muted); opacity: .45; cursor: default; text-decoration: none; }
+  button[aria-pressed="true"] { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--rule); }
+  button.run { padding: .2rem .7rem; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); color: var(--ink); }
+  button.run:hover { text-decoration: none; border-color: var(--muted); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sep { color: var(--rule); }
+  ol.steps { margin: .6rem 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-family: var(--sans); font-size: 1rem; counter-reset: step; }
+  ol.steps li { counter-increment: step; }
+  ol.steps li::before { content: counter(step) ". "; color: var(--muted); }
+  #caption { border-left: 3px solid var(--accent); min-height: 4.6em; }
+  .panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 1.4rem; margin: 1rem 0; align-items: start; }
+  .panel svg { width: 100%; height: auto; display: block; }
+  .panel + .panel { margin-top: .8rem; }
+  .note { color: var(--muted); font-size: 1rem; }
+  .tick { font-family: var(--serif); font-size: 12px; fill: var(--ink); }
+  .lbl { font-family: var(--serif); font-size: 13px; fill: var(--ink); }
+  .lbl.it { font-style: italic; }
+  .small { font-family: var(--sans); font-size: 11.5px; fill: var(--muted); }
+  table.lecture { margin: .75rem 0; font-size: 1rem; border-collapse: collapse; }
+  table.lecture th, table.lecture td { padding: .3rem .7rem; text-align: left; border-bottom: 1px solid var(--rule); }
+  table.lecture thead th { font-weight: 700; border-bottom: 1.5px solid var(--ink); }
+  table.lecture tbody tr:last-child td, table.lecture tbody tr:last-child th { border-bottom: 1.5px solid var(--ink); }
+  table.lecture tbody th { font-weight: 400; font-family: var(--serif); }
+  table.lecture td { font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; max-width: 100%; }
+  #verdict { font-family: var(--sans); font-weight: 700; }
+  #verdict.bad { color: var(--deviator); }
+  #verdict.good { color: var(--obedient); }
+  figure { margin: 1rem 0; }
+  figure svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+  footer { margin-top: 2.5rem; padding-top: .8rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 1rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 640px) {
+    main { padding-inline: 18px; }
+    .panels { grid-template-columns: minmax(0, 1fr); }
+    .tick { font-size: 14px; } .lbl { font-size: 15px; } .small { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker"><a href="../index.html">Lecture 11</a> · Interactive</p>
+  <h1>Solving for an optimal equilibrium with a Lagrangian</h1>
+
+  <p>Lecture 11 ends by turning the search for an optimal communication equilibrium into a zero-sum game between the <b>mediator</b> and a <b>deviator</b>, which any equilibrium-finding algorithm can then solve. This page runs that solver on the lecture's car-sale example, so you can watch where it goes, how fast, and what the Lagrange multiplier does.</p>
+
+  <div class="statement">
+    <p><b>The example.</b> A car is on sale for $5,000. It is good with probability 1/3 (worth $6,000 to the buyer) and bad with probability 2/3 (worth $4,000). Only the seller knows which. The seller commits to a rule for recommending “buy” or “pass”: <i class="m">a</i> is the probability of recommending “buy” for a good car and <i class="m">b</i> for a bad car.</p>
+    <p><b>Units.</b> The mediator's utility <i class="m">u</i><sub>M</sub> = <i class="m">a</i>/3 + 2<i class="m">b</i>/3 is the probability of a sale. The buyer's utility <i class="m">u</i><sub>B</sub> is in thousands of dollars. The optimal equilibrium is <i class="m">a</i> = 1, <i class="m">b</i> = 1/2, which sells 2/3 of the time.</p>
+  </div>
+
+  <h2>Guided steps</h2>
+  <ol class="steps" id="steps">
+    <li><button type="button" data-step="small">Too small</button></li>
+    <li><button type="button" data-step="enough">Just enough</button></li>
+    <li><button type="button" data-step="large">Too large</button></li>
+    <li><button type="button" data-step="last">Last iterate</button></li>
+    <li><button type="button" data-step="search">Binary search</button></li>
+  </ol>
+  <div class="statement" id="caption" aria-live="polite"><p>Pick a step to run a preset, or use the controls below.</p></div>
+
+  <div class="controls" id="controls">
+    <span class="group">Method:
+      <button type="button" data-mode="lambda">fixed λ</button><span class="sep">·</span>
+      <button type="button" data-mode="tau">binary search on τ</button>
+    </span>
+    <span class="group" id="lambda-group">λ:
+      <button type="button" data-lambda="0.5">0.5</button><span class="sep">·</span>
+      <button type="button" data-lambda="2">2</button><span class="sep">·</span>
+      <button type="button" data-lambda="10">10</button><span class="sep">·</span>
+      <button type="button" data-lambda="100">100</button>
+    </span>
+    <span class="group">Solver:
+      <button type="button" data-algo="cfr+">CFR+</button><span class="sep">·</span>
+      <button type="button" data-algo="omwu">OMWU</button>
+    </span>
+    <span class="group">Speed:
+      <button type="button" data-speed="0.01">slow</button><span class="sep">·</span>
+      <button type="button" data-speed="0.03">normal</button><span class="sep">·</span>
+      <button type="button" data-speed="0.1">fast</button>
+    </span>
+  </div>
+  <div class="controls">
+    <span class="group">
+      <button type="button" class="run" id="play">Play</button>
+      <button type="button" class="run" id="step">Step</button>
+      <button type="button" class="run" id="reset">Reset</button>
+    </span>
+    <span class="note" id="objective"></span>
+  </div>
+
+  <div class="panels">
+    <div>
+      <div class="panel">
+        <h3>The mediator's strategy</h3>
+        <svg id="square" viewBox="0 0 360 344" role="img" aria-label="The mediator's strategy space: the unit square of a and b, with the obedient region, the optimal equilibrium, and the solver's trajectory"></svg>
+        <p class="note">Filled dot: current strategy. Ring: running average. Green: strategies the buyer would obey.</p>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <h3>The deviator's strategy</h3>
+        <svg id="bars" viewBox="0 0 360 118" role="img" aria-label="The deviator's current mixture over its pure strategies"></svg>
+      </div>
+      <div class="panel">
+        <h3>The average strategy over time</h3>
+        <svg id="chart" viewBox="0 0 360 190" role="img" aria-label="Sale probability and the buyer's gain from deviating, for the average strategy, against iterations on a logarithmic axis"></svg>
+      </div>
+      <div class="panel" id="strip-panel" hidden>
+        <h3>Binary search on τ</h3>
+        <svg id="strip" viewBox="0 0 360 168" role="img" aria-label="The interval for τ after each round of binary search"></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll"><table class="lecture" aria-label="Solver readout">
+    <thead><tr><th></th><th><i class="m">a</i></th><th><i class="m">b</i></th><th>Sale probability</th><th>Buyer's gain from deviating</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Current</th><td id="r-a"></td><td id="r-b"></td><td id="r-sale"></td><td id="r-gain"></td></tr>
+      <tr><th scope="row">Average</th><td id="r-avga"></td><td id="r-avgb"></td><td id="r-avgsale"></td><td id="r-avggain"></td></tr>
+    </tbody>
+  </table></div>
+  <p><span id="iteration"></span> <span id="verdict" role="status"></span></p>
+
+  <h2>The game being solved</h2>
+  <p id="tree-intro"></p>
+  <figure><svg id="tree" viewBox="0 0 560 210" role="img" aria-label="The Lagrangian as an extensive-form zero-sum game"></svg></figure>
+  <p class="note" id="tree-note"></p>
+
+  <h2>What to look for</h2>
+  <p><b>The threshold.</b> In these units the direct Lagrangian recovers the optimal equilibrium exactly when λ &gt; 1. Rescaling the buyer's utility, say to dollars, would move the threshold by the same factor, which is why λ has to be chosen with the reward scales in mind.</p>
+  <p><b>The price of a large λ.</b> The payoffs of the zero-sum game grow with λ. Here OMWU uses step size 0.5 / max(1, λ) to stay stable, so it needs more iterations as λ grows. CFR+ needs no step size, but its regrets grow with the payoff scale too.</p>
+  <p><b>What binary search returns.</b> Each round stops as soon as the mediator's average strategy guarantees value above −ε, with ε = 0.01, or the deviator's average strategy proves the value is negative. The answer is therefore an ε-equilibrium that sells at least 2/3 − ε of the time; it can sell slightly more than 2/3, because the buyer is allowed to lose up to ε by obeying.</p>
+
+  <footer>Companion to the Lagrangian methods at the end of Lecture 11 (slides 34–41), which follow B. H. Zhang, G. Farina, I. Anagnostides, F. Cacciamani, S. McAleer, A. Haupt, A. Celli, N. Gatti, V. Conitzer and T. Sandholm, “Computing optimal equilibria and mechanisms via learning in zero-sum extensive-form games” (NeurIPS 2023). <a href="../index.html">Course page</a>.</footer>
+</main>
+
+<script>
+// Solver for the two Lagrangian games of the car-sale example. Pure functions, no DOM access.
+var LS = (function () {
+  'use strict';
+  // The buyer's pure strategies x = (buy when told "buy", buy when told "pass").
+  var DEVIATIONS = [
+    {id: 'obey', label: 'obey', x: [1, 0]},
+    {id: 'never', label: 'never buy', x: [0, 0]},
+    {id: 'always', label: 'always buy', x: [1, 1]},
+    {id: 'flip', label: 'do the opposite', x: [0, 1]}
+  ];
+  var CORNERS = [[0, 0], [1, 0], [0, 1], [1, 1]];
+  var MAX_EXPONENT = 500;
+
+  function uM(a, b) { return a / 3 + 2 * b / 3; }
+  function uB(a, b, x) { return x[0] * (a / 3 - 2 * b / 3) + x[1] * ((1 - a) / 3 - 2 * (1 - b) / 3); }
+  function gains(a, b) {
+    var obey = uB(a, b, DEVIATIONS[0].x);
+    return DEVIATIONS.map(function (d) { return uB(a, b, d.x) - obey; });
+  }
+  function metrics(a, b) { return {sale: uM(a, b), gain: Math.max.apply(null, gains(a, b))}; }
+
+  // Mediator's payoff against each pure action of the deviator. Affine in a and in b.
+  function payoffs(a, b, game) {
+    var g = gains(a, b), sale = uM(a, b);
+    if (game.kind === 'tau') return [sale - game.tau, -g[1], -g[2], -g[3]];
+    return g.map(function (v) { return sale - game.lambda * v; });
+  }
+  function dot(u, v) { var s = 0; for (var i = 0; i < u.length; i++) s += u[i] * v[i]; return s; }
+  function uniform(n) { var out = []; for (var i = 0; i < n; i++) out.push(1 / n); return out; }
+  function zeros(n) { var out = []; for (var i = 0; i < n; i++) out.push(0); return out; }
+  function clamp(v) { return Math.max(-MAX_EXPONENT, Math.min(MAX_EXPONENT, v)); }
+  function sigmoid(v) { return 1 / (1 + Math.exp(-clamp(v))); }
+  function softmax(v) {
+    var top = Math.max.apply(null, v), e = v.map(function (z) { return Math.exp(z - top); }), sum = 0;
+    for (var i = 0; i < e.length; i++) sum += e[i];
+    return e.map(function (z) { return z / sum; });
+  }
+  // Regret matching for a binary decision; p is the probability of the first action.
+  function matchBinary(r) { var sum = r[0] + r[1]; return sum > 0 ? r[0] / sum : 0.5; }
+  function matchSimplex(r) {
+    var sum = 0, i;
+    for (i = 0; i < r.length; i++) sum += r[i];
+    return sum > 0 ? r.map(function (v) { return v / sum; }) : uniform(r.length);
+  }
+
+  function createSolver(game, algo) {
+    var n = DEVIATIONS.length;
+    return {
+      game: game, algo: algo, eta: 0.5 / Math.max(1, game.kind === 'lambda' ? game.lambda : 1), t: 0,
+      a: 0.5, b: 0.5, y: uniform(n), avgA: 0.5, avgB: 0.5, avgY: uniform(n),
+      sumA: 0, sumB: 0, sumY: zeros(n),
+      ra: [0, 0], rb: [0, 0], ry: zeros(n), la: 0, lb: 0, ly: zeros(n)
+    };
+  }
+
+  // One simultaneous update of both players, followed by uniform averaging.
+  function step(s) {
+    var p00 = payoffs(0, 0, s.game), p10 = payoffs(1, 0, s.game), p01 = payoffs(0, 1, s.game);
+    var ga = 0, gb = 0, i;
+    for (i = 0; i < s.y.length; i++) { ga += s.y[i] * (p10[i] - p00[i]); gb += s.y[i] * (p01[i] - p00[i]); }
+    var gy = payoffs(s.a, s.b, s.game).map(function (v) { return -v; });
+    var next = {game: s.game, algo: s.algo, eta: s.eta, t: s.t + 1, ra: s.ra, rb: s.rb, ry: s.ry, la: s.la, lb: s.lb, ly: s.ly};
+    if (s.algo === 'cfr+') {
+      var value = dot(s.y, gy);
+      next.ra = [Math.max(0, s.ra[0] + ga * (1 - s.a)), Math.max(0, s.ra[1] - ga * s.a)];
+      next.rb = [Math.max(0, s.rb[0] + gb * (1 - s.b)), Math.max(0, s.rb[1] - gb * s.b)];
+      next.ry = s.ry.map(function (r, k) { return Math.max(0, r + gy[k] - value); });
+      next.a = matchBinary(next.ra); next.b = matchBinary(next.rb); next.y = matchSimplex(next.ry);
+    } else {
+      next.la = s.la + s.eta * ga; next.lb = s.lb + s.eta * gb;
+      next.ly = s.ly.map(function (l, k) { return l + s.eta * gy[k]; });
+      // Optimism: the latest gradient is counted once more as the prediction of the next one.
+      next.a = sigmoid(next.la + s.eta * ga); next.b = sigmoid(next.lb + s.eta * gb);
+      next.y = softmax(next.ly.map(function (l, k) { return l + s.eta * gy[k]; }));
+    }
+    next.sumA = s.sumA + next.a; next.sumB = s.sumB + next.b;
+    next.sumY = s.sumY.map(function (v, k) { return v + next.y[k]; });
+    next.avgA = next.sumA / next.t; next.avgB = next.sumB / next.t;
+    next.avgY = next.sumY.map(function (v) { return v / next.t; });
+    return next;
+  }
+  function run(s, n) { for (var i = 0; i < n; i++) s = step(s); return s; }
+
+  // What each player's average strategy guarantees: a lower and an upper bound on the game value.
+  function certificate(s) {
+    var bound = -Infinity;
+    CORNERS.forEach(function (c) { bound = Math.max(bound, dot(s.avgY, payoffs(c[0], c[1], s.game))); });
+    return {mediatorValue: Math.min.apply(null, payoffs(s.avgA, s.avgB, s.game)), deviatorBound: bound};
+  }
+
+  function createSearch(options) {
+    var o = options || {}, algo = o.algo || 'cfr+';
+    return {
+      algo: algo, eps: o.eps || 0.01, rounds: o.rounds || 7, cap: o.cap || 20000,
+      lo: 0, hi: 1, round: 0, tau: 0.5, solver: createSolver({kind: 'tau', tau: 0.5}, algo),
+      history: [], result: null, done: false
+    };
+  }
+
+  // Advance the current round by at most n solver steps; a finished round ends the call.
+  function searchStep(search, n) {
+    if (search.done) return search;
+    var solver = search.solver;
+    for (var i = 0; i < n; i++) {
+      solver = step(solver);
+      var c = certificate(solver), branch = null;
+      if (c.mediatorValue > -search.eps) branch = 'high';
+      else if (c.deviatorBound < 0 || solver.t >= search.cap) branch = 'low';
+      if (!branch) continue;
+      var high = branch === 'high', last = search.round + 1 >= search.rounds;
+      var lo = high ? search.tau : search.lo, hi = high ? search.hi : search.tau, tau = last ? search.tau : (lo + hi) / 2;
+      return {
+        algo: search.algo, eps: search.eps, rounds: search.rounds, cap: search.cap,
+        lo: lo, hi: hi, round: last ? search.round : search.round + 1, tau: tau,
+        solver: last ? solver : createSolver({kind: 'tau', tau: tau}, search.algo),
+        history: search.history.concat([{tau: search.tau, lo: search.lo, hi: search.hi, branch: branch, iterations: solver.t, a: solver.avgA, b: solver.avgB}]),
+        result: high ? {a: solver.avgA, b: solver.avgB} : search.result, done: last
+      };
+    }
+    return {
+      algo: search.algo, eps: search.eps, rounds: search.rounds, cap: search.cap, lo: search.lo, hi: search.hi,
+      round: search.round, tau: search.tau, solver: solver, history: search.history, result: search.result, done: false
+    };
+  }
+  function runSearch(options) {
+    var search = createSearch(options);
+    while (!search.done) search = searchStep(search, 1000);
+    return search;
+  }
+
+  return {
+    DEVIATIONS: DEVIATIONS, uM: uM, uB: uB, gains: gains, metrics: metrics, payoffs: payoffs,
+    createSolver: createSolver, step: step, run: run, certificate: certificate,
+    createSearch: createSearch, searchStep: searchStep, runSearch: runSearch
+  };
+})();
+
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var OPT = 2 / 3, EPS = 0.01, MAX_ITERATIONS = 20000, TRAIL = 400, MAX_PER_FRAME = 2000;
+  var STEPS = {
+    small: {mode: 'lambda', lambda: 0.5, algo: 'omwu', text: 'With λ = 0.5 the penalty for disobedience is too cheap. The seller always says “buy” and sells every car, but the buyer would gain 0.33 by ignoring the advice. The zero-sum game has been solved; its solution is not an equilibrium of the original game.'},
+    enough: {mode: 'lambda', lambda: 2, algo: 'omwu', text: 'Above the threshold λ = 1 the penalty outweighs the extra sales. The average strategy lands on the star: recommend every good car and half of the bad ones, which sells 2/3 of the time and leaves the buyer nothing to gain.'},
+    large: {mode: 'lambda', lambda: 100, algo: 'omwu', text: 'Every λ above 1 has the same solution, but the payoffs now range over hundreds, so the solver takes smaller steps. Compare the iteration count with the previous step.'},
+    last: {mode: 'lambda', lambda: 2, algo: 'cfr+', text: 'With CFR+ only the running average (the ring) settles, while the current strategy (the filled dot) keeps circling. Switch the solver to OMWU: its current strategy converges as well.'},
+    search: {mode: 'tau', algo: 'cfr+', text: 'Instead of a penalty, ask a yes-or-no question: is there an equilibrium that sells at least τ of the time? Each round solves a game whose payoffs stay bounded, then halves the interval for τ.'}
+  };
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var ui = {mode: 'lambda', lambda: 2, algo: 'omwu', speed: 0.03, step: null, frame: null};
+  var sim;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.appendChild(document.createTextNode(text));
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function fmt(v, digits) { return (Math.abs(v) < 5e-7 ? 0 : v).toFixed(digits === undefined ? 3 : digits); }
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var COLOR = {mediator: css('--mediator'), deviator: css('--deviator'), obedient: css('--obedient'), target: css('--target'), ink: css('--ink'), rule: css('--rule'), muted: css('--muted')};
+
+  // ---- simulation state ----
+  function game() { return ui.mode === 'tau' ? {kind: 'tau', tau: 0.5} : {kind: 'lambda', lambda: ui.lambda}; }
+  function fresh() {
+    var search = ui.mode === 'tau' ? LS.createSearch({algo: ui.algo, eps: EPS}) : null;
+    return {search: search, solver: search ? search.solver : LS.createSolver(game(), ui.algo), trail: [[0.5, 0.5]], series: [], lastMiss: 0};
+  }
+  function finished() { return sim.search ? sim.search.done : sim.solver.t >= MAX_ITERATIONS; }
+  function record() {
+    var s = sim.solver, m = LS.metrics(s.avgA, s.avgB);
+    sim.trail.push([s.a, s.b]);
+    if (sim.trail.length > TRAIL) sim.trail.shift();
+    if (s.t <= 300 || s.t % Math.ceil(s.t / 150) === 0) sim.series.push({t: s.t, sale: m.sale, gain: m.gain});
+    if (!(m.sale >= OPT - EPS && m.gain <= EPS)) sim.lastMiss = s.t;
+  }
+  function advance(n) {
+    for (var i = 0; i < n && !finished(); i++) {
+      if (sim.search) {
+        var rounds = sim.search.history.length;
+        sim.search = LS.searchStep(sim.search, 1);
+        if (sim.search.history.length > rounds && !sim.search.done) {
+          sim.solver = sim.search.solver; sim.trail = [[0.5, 0.5]]; sim.series = []; sim.lastMiss = 0;
+          continue;
+        }
+        sim.solver = sim.search.solver;
+      } else sim.solver = LS.step(sim.solver);
+      record();
+    }
+  }
+
+  // ---- animation loop: at most one scheduled frame at a time ----
+  function playing() { return ui.frame !== null; }
+  function pause() { if (ui.frame !== null) cancelAnimationFrame(ui.frame); ui.frame = null; syncControls(); }
+  function tick() {
+    advance(Math.min(MAX_PER_FRAME, Math.max(1, Math.floor(sim.solver.t * ui.speed))));
+    render();
+    ui.frame = finished() ? null : requestAnimationFrame(tick);
+    if (ui.frame === null) syncControls();
+  }
+  function play() {
+    if (playing() || finished()) return;
+    if (reduceMotion) { advance(Infinity); render(); syncControls(); return; }
+    ui.frame = requestAnimationFrame(tick);
+    syncControls();
+  }
+  function reset() { pause(); sim = fresh(); layoutMode(); render(); syncControls(); }
+
+  // ---- strategy square ----
+  var SQ = {x: 50, y: 14, w: 280};
+  function sx(a) { return SQ.x + a * SQ.w; }
+  function sy(b) { return SQ.y + (1 - b) * SQ.w; }
+  var square = {};
+  function buildSquare() {
+    var svg = $('square'), defs = el('defs', {}, svg), clip = el('clipPath', {id: 'square-clip'}, defs);
+    el('rect', {x: SQ.x, y: SQ.y, width: SQ.w, height: SQ.w}, clip);
+    el('rect', {x: SQ.x, y: SQ.y, width: SQ.w, height: SQ.w, fill: '#fff', stroke: COLOR.rule}, svg);
+    // The buyer obeys exactly when b <= a/2.
+    el('polygon', {points: [[0, 0], [1, 0], [1, 0.5]].map(function (p) { return sx(p[0]) + ',' + sy(p[1]); }).join(' '), fill: COLOR.obedient, 'fill-opacity': 0.16, stroke: COLOR.obedient, 'stroke-opacity': 0.5}, svg);
+    el('text', {x: sx(0.72), y: sy(0.12), class: 'small', 'text-anchor': 'middle', fill: COLOR.obedient}, svg, 'buyer obeys').setAttribute('style', 'fill:' + COLOR.obedient);
+    [0, 0.5, 1].forEach(function (v) {
+      el('text', {x: sx(v), y: sy(0) + 17, class: 'tick', 'text-anchor': 'middle'}, svg, String(v));
+      el('text', {x: sx(0) - 8, y: sy(v) + 4, class: 'tick', 'text-anchor': 'end'}, svg, String(v));
+    });
+    el('text', {x: sx(0.5), y: sy(0) + 36, class: 'lbl', 'text-anchor': 'middle'}, svg, 'a = P(recommend buy | good car)');
+    el('text', {x: 14, y: sy(0.5), class: 'lbl', 'text-anchor': 'middle', transform: 'rotate(-90 14 ' + sy(0.5) + ')'}, svg, 'b = P(recommend buy | bad car)');
+    square.tau = el('line', {stroke: COLOR.target, 'stroke-width': 1.5, 'stroke-dasharray': '6 4', 'clip-path': 'url(#square-clip)'}, svg);
+    square.tauLabel = el('text', {class: 'small', 'text-anchor': 'start'}, svg);
+    square.tauLabel.setAttribute('style', 'fill:' + COLOR.target);
+    square.trail = el('polyline', {fill: 'none', stroke: COLOR.mediator, 'stroke-width': 1.2, 'stroke-opacity': 0.45, 'stroke-linejoin': 'round'}, svg);
+    // Five-pointed star at the optimal equilibrium (1, 1/2).
+    var pts = [];
+    for (var i = 0; i < 10; i++) { var r = i % 2 ? 4 : 9.5, t = Math.PI * i / 5 - Math.PI / 2; pts.push((sx(1) + r * Math.cos(t)).toFixed(1) + ',' + (sy(0.5) + r * Math.sin(t)).toFixed(1)); }
+    el('polygon', {points: pts.join(' '), fill: '#fff', stroke: COLOR.ink, 'stroke-width': 1.3}, svg);
+    el('text', {x: sx(1) - 13, y: sy(0.5) - 9, class: 'small', 'text-anchor': 'end'}, svg, 'optimal equilibrium');
+    square.average = el('circle', {r: 7, fill: 'none', stroke: COLOR.mediator, 'stroke-width': 2.2}, svg);
+    square.current = el('circle', {r: 3.6, fill: COLOR.mediator}, svg);
+  }
+  function renderSquare() {
+    var s = sim.solver;
+    square.trail.setAttribute('points', sim.trail.map(function (p) { return sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1); }).join(' '));
+    square.current.setAttribute('cx', sx(s.a)); square.current.setAttribute('cy', sy(s.b));
+    square.average.setAttribute('cx', sx(s.avgA)); square.average.setAttribute('cy', sy(s.avgB));
+    var show = !!sim.search, tau = show ? sim.search.tau : 0;
+    square.tau.setAttribute('visibility', show ? 'visible' : 'hidden');
+    square.tauLabel.setAttribute('visibility', show ? 'visible' : 'hidden');
+    if (!show) return;
+    // The line u_M = tau, that is b = (3 tau - a) / 2; clipped to the square.
+    square.tau.setAttribute('x1', sx(-1)); square.tau.setAttribute('y1', sy((3 * tau + 1) / 2));
+    square.tau.setAttribute('x2', sx(2)); square.tau.setAttribute('y2', sy((3 * tau - 2) / 2));
+    var labelB = Math.min(0.94, 1.5 * tau - 0.05), labelA = Math.max(0.03, 3 * tau - 2 * labelB - 0.02);
+    square.tauLabel.setAttribute('x', sx(labelA) + 4); square.tauLabel.setAttribute('y', sy(labelB) - 6);
+    square.tauLabel.textContent = 'sells τ = ' + fmt(tau, 4).replace(/0+$/, '').replace(/\.$/, '');
+  }
+
+  // ---- deviator bars ----
+  var bars = [];
+  function buildBars() {
+    var svg = $('bars');
+    for (var i = 0; i < 4; i++) {
+      var y = 8 + i * 27, row = {};
+      row.label = el('text', {x: 118, y: y + 14, class: 'lbl', 'text-anchor': 'end'}, svg);
+      el('rect', {x: 126, y: y + 2, width: 180, height: 16, fill: '#fff', stroke: COLOR.rule}, svg);
+      row.bar = el('rect', {x: 126, y: y + 2, width: 0, height: 16, fill: COLOR.deviator, 'fill-opacity': 0.8}, svg);
+      row.average = el('line', {y1: y, y2: y + 20, stroke: COLOR.ink, 'stroke-width': 1.5}, svg);
+      row.value = el('text', {x: 314, y: y + 14, class: 'tick'}, svg);
+      bars.push(row);
+    }
+  }
+  function renderBars() {
+    var s = sim.solver;
+    bars.forEach(function (row, i) {
+      row.label.textContent = sim.search && i === 0 ? 'none' : LS.DEVIATIONS[i].label;
+      row.bar.setAttribute('width', (180 * s.y[i]).toFixed(1));
+      row.average.setAttribute('x1', 126 + 180 * s.avgY[i]); row.average.setAttribute('x2', 126 + 180 * s.avgY[i]);
+      row.value.textContent = fmt(s.y[i], 2);
+    });
+  }
+
+  // ---- convergence chart ----
+  var CH = {x: 34, y: 12, w: 312, h: 138};
+  var chart = {};
+  function buildChart() {
+    var svg = $('chart');
+    el('rect', {x: CH.x, y: CH.y, width: CH.w, height: CH.h, fill: '#fff', stroke: COLOR.rule}, svg);
+    [0, 0.5, 1].forEach(function (v) { el('text', {x: CH.x - 6, y: CH.y + (1 - v) * CH.h + 4, class: 'tick', 'text-anchor': 'end'}, svg, String(v)); });
+    var yOpt = CH.y + (1 - OPT) * CH.h;
+    el('line', {x1: CH.x, x2: CH.x + CH.w, y1: yOpt, y2: yOpt, stroke: COLOR.muted, 'stroke-dasharray': '3 3'}, svg);
+    el('text', {x: CH.x + CH.w - 4, y: yOpt - 4, class: 'small', 'text-anchor': 'end'}, svg, '2/3');
+    chart.ticks = el('g', {}, svg);
+    chart.sale = el('polyline', {fill: 'none', stroke: COLOR.mediator, 'stroke-width': 2}, svg);
+    chart.gain = el('polyline', {fill: 'none', stroke: COLOR.deviator, 'stroke-width': 2}, svg);
+    el('line', {x1: CH.x + 2, x2: CH.x + 20, y1: 180, y2: 180, stroke: COLOR.mediator, 'stroke-width': 2}, svg);
+    el('text', {x: CH.x + 25, y: 184, class: 'small'}, svg, 'sale probability');
+    el('line', {x1: CH.x + 122, x2: CH.x + 140, y1: 180, y2: 180, stroke: COLOR.deviator, 'stroke-width': 2}, svg);
+    el('text', {x: CH.x + 145, y: 184, class: 'small'}, svg, "buyer's gain from deviating");
+  }
+  function renderChart() {
+    var decades = Math.max(2, Math.ceil(Math.log(Math.max(1, sim.solver.t)) / Math.LN10 - 1e-9));
+    function cx(t) { return CH.x + CH.w * Math.log(t) / Math.LN10 / decades; }
+    function line(key) { return sim.series.map(function (p) { return cx(p.t).toFixed(1) + ',' + (CH.y + (1 - Math.max(0, Math.min(1, p[key]))) * CH.h).toFixed(1); }).join(' '); }
+    chart.sale.setAttribute('points', line('sale')); chart.gain.setAttribute('points', line('gain'));
+    if (chart.decades === decades) return;
+    chart.decades = decades;
+    while (chart.ticks.firstChild) chart.ticks.removeChild(chart.ticks.firstChild);
+    for (var d = 0; d <= decades; d++) el('text', {x: cx(Math.pow(10, d)), y: CH.y + CH.h + 15, class: 'tick', 'text-anchor': d === decades ? 'end' : d ? 'middle' : 'start'}, chart.ticks, d < 4 ? String(Math.pow(10, d)) : '10,000');
+    el('text', {x: CH.x + CH.w / 2, y: CH.y + CH.h + 15, class: 'small', 'text-anchor': 'middle'}, chart.ticks, decades === 2 ? 'iterations' : '');
+  }
+
+  // ---- binary-search strip ----
+  var ST = {x: 30, w: 250, row: 18, top: 24};
+  var strip = {};
+  function buildStrip() {
+    var svg = $('strip');
+    function tx(v) { return ST.x + v * ST.w; }
+    [0, 0.5, 1].forEach(function (v) { el('text', {x: tx(v), y: 12, class: 'tick', 'text-anchor': 'middle'}, svg, String(v)); });
+    el('line', {x1: tx(OPT), x2: tx(OPT), y1: 16, y2: ST.top + 7 * ST.row, stroke: COLOR.muted, 'stroke-dasharray': '3 3'}, svg);
+    el('text', {x: tx(OPT), y: 12, class: 'small', 'text-anchor': 'middle'}, svg, '2/3');
+    strip.rows = [];
+    for (var i = 0; i < 7; i++) {
+      var y = ST.top + i * ST.row, row = {};
+      el('text', {x: ST.x - 8, y: y + 12, class: 'small', 'text-anchor': 'end'}, svg, String(i + 1));
+      row.interval = el('rect', {y: y + 4, height: 9, fill: COLOR.rule}, svg);
+      row.tau = el('line', {y1: y + 1, y2: y + 16, 'stroke-width': 2.5}, svg);
+      row.label = el('text', {x: ST.x + ST.w + 8, y: y + 12, class: 'small'}, svg);
+      strip.rows.push(row);
+    }
+    strip.tx = tx;
+  }
+  function renderStrip() {
+    if (!sim.search) return;
+    var search = sim.search;
+    strip.rows.forEach(function (row, i) {
+      var past = search.history[i], live = !past && i === search.round && !search.done;
+      var view = past || (live ? {tau: search.tau, lo: search.lo, hi: search.hi} : null);
+      row.interval.setAttribute('visibility', view ? 'visible' : 'hidden');
+      row.tau.setAttribute('visibility', view ? 'visible' : 'hidden');
+      row.label.textContent = past ? (past.branch === 'high' ? 'reachable' : 'too high') : live ? 'solving…' : '';
+      if (!view) return;
+      row.interval.setAttribute('x', strip.tx(view.lo)); row.interval.setAttribute('width', Math.max(1, strip.tx(view.hi) - strip.tx(view.lo)));
+      row.tau.setAttribute('x1', strip.tx(view.tau)); row.tau.setAttribute('x2', strip.tx(view.tau));
+      row.tau.setAttribute('stroke', past ? (past.branch === 'high' ? COLOR.obedient : COLOR.deviator) : COLOR.target);
+    });
+  }
+
+  // ---- game tree ----
+  function coefficient(v) { return v === 1 ? '' : String(v) + ' · '; }
+  function renderTree() {
+    var svg = $('tree'), tau = !!sim.search;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    function node(x, y, label, color) {
+      el('circle', {cx: x, cy: y, r: 5, fill: color || COLOR.ink}, svg);
+      el('text', {x: x, y: y - 11, class: 'lbl', 'text-anchor': 'middle'}, svg, label);
+    }
+    function edge(x1, y1, x2, y2, label, side) {
+      el('line', {x1: x1, y1: y1, x2: x2, y2: y2, stroke: COLOR.ink, 'stroke-width': 1.2}, svg);
+      el('text', {x: (x1 + x2) / 2 + side * 8, y: (y1 + y2) / 2 + 2, class: 'small', 'text-anchor': side < 0 ? 'end' : 'start'}, svg, label);
+    }
+    function leaf(x, y, top, bottom) {
+      el('rect', {x: x - 5, y: y - 5, width: 10, height: 10, fill: '#fff', stroke: COLOR.ink}, svg);
+      el('text', {x: x, y: y + 22, class: 'lbl it', 'text-anchor': 'middle'}, svg, top);
+      el('text', {x: x, y: y + 38, class: 'small', 'text-anchor': 'middle'}, svg, bottom);
+    }
+    if (tau) {
+      node(280, 28, 'Deviator chooses', COLOR.deviator);
+      edge(280, 28, 120, 150, 'none', -1); edge(280, 28, 400, 86, 'the buyer', 1);
+      leaf(120, 150, 'u_M − τ', 'buyer obeys');
+      node(400, 86, '', COLOR.muted);
+      el('text', {x: 414, y: 100, class: 'small'}, svg, 'chance, ½ each');
+      edge(400, 86, 320, 150, '', -1); edge(400, 86, 480, 150, '', 1);
+      leaf(320, 150, '2 · u_B', 'buyer obeys'); leaf(480, 150, '−2 · u_B', 'deviator plays the buyer');
+    } else {
+      var k = coefficient(2 * ui.lambda);
+      node(280, 30, 'Chance, ½ each', COLOR.muted);
+      edge(280, 30, 150, 150, '', -1); edge(280, 30, 410, 150, '', 1);
+      leaf(150, 150, '2 · u_M + ' + k + 'u_B', 'buyer obeys'); leaf(410, 150, '−' + k + 'u_B', 'deviator plays the buyer');
+    }
+    $('tree-intro').textContent = tau
+      ? 'In the binary-search Lagrangian the deviator either does nothing, in which case the mediator is paid its margin over the target τ, or takes over the buyer. The payoffs no longer depend on a multiplier.'
+      : 'In the direct Lagrangian a coin decides whether the buyer obeys or is played by the deviator. The mediator moves at every leaf without knowing which. With λ = ' + ui.lambda + ' the mediator is paid:';
+    $('tree-note').textContent = tau
+      ? 'The value of this game is 0 exactly when some equilibrium sells at least τ of the time, and negative otherwise.'
+      : 'Averaging the two leaves gives u_M − λ · (buyer’s utility when deviating − buyer’s utility when obeying), the Lagrangian of slide 35.';
+  }
+
+  // ---- readout ----
+  var verdictText = null;
+  function renderReadout() {
+    var s = sim.solver, now = LS.metrics(s.a, s.b), avg = LS.metrics(s.avgA, s.avgB);
+    $('r-a').textContent = fmt(s.a); $('r-b').textContent = fmt(s.b); $('r-sale').textContent = fmt(now.sale); $('r-gain').textContent = fmt(now.gain);
+    $('r-avga').textContent = fmt(s.avgA); $('r-avgb').textContent = fmt(s.avgB); $('r-avgsale').textContent = fmt(avg.sale); $('r-avggain').textContent = fmt(avg.gain);
+    var search = sim.search, text, tone = '';
+    $('iteration').textContent = (search ? 'Round ' + Math.min(search.rounds, search.round + 1) + ' of ' + search.rounds + ', iteration ' : 'Iteration ') + s.t.toLocaleString('en-US') + '.';
+    if (search) {
+      if (search.done && search.result) {
+        var r = LS.metrics(search.result.a, search.result.b);
+        text = 'Done: τ is in [' + fmt(search.lo) + ', ' + fmt(search.hi) + ']. The last reachable strategy sells ' + fmt(r.sale) + ' and the buyer gains at most ' + fmt(Math.max(0, r.gain)) + ' by deviating.'; tone = 'good';
+      } else if (search.done) text = 'Done: no target was reachable.';
+      else text = 'Testing whether an equilibrium can sell at least ' + fmt(search.tau, 4) + '.';
+    } else if (s.t === 0) text = 'Press Play.';
+    else if (avg.gain > EPS) { text = 'The average strategy is not an equilibrium: the buyer gains ' + fmt(avg.gain) + ' by deviating.'; tone = 'bad'; }
+    else if (avg.sale >= OPT - EPS) { text = 'The average strategy is within 0.01 of the optimal equilibrium (since iteration ' + (sim.lastMiss + 1).toLocaleString('en-US') + ').'; tone = 'good'; }
+    else text = 'The average strategy is an equilibrium but sells only ' + fmt(avg.sale) + '; still converging.';
+    if (text === verdictText) return;
+    verdictText = text;
+    $('verdict').textContent = text; $('verdict').className = tone;
+  }
+
+  // ---- controls ----
+  function layoutMode() {
+    var tau = ui.mode === 'tau';
+    $('strip-panel').hidden = !tau; $('lambda-group').hidden = tau;
+    $('objective').textContent = tau
+      ? 'max over (a, b) of min( u_M − τ, −(largest gain from deviating) )'
+      : 'max over (a, b), min over deviations x, of u_M − λ · (gain from deviating to x)';
+    chart.decades = null;
+    renderTree();
+  }
+  function syncControls() {
+    var groups = {mode: ui.mode, lambda: String(ui.lambda), algo: ui.algo, speed: String(ui.speed), step: ui.step};
+    Object.keys(groups).forEach(function (key) {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-' + key + ']'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-' + key) === groups[key])); });
+    });
+    $('play').textContent = playing() ? 'Pause' : 'Play';
+    $('play').disabled = !playing() && finished(); $('step').disabled = playing() || finished();
+  }
+  function render() { renderSquare(); renderBars(); renderChart(); renderStrip(); renderReadout(); }
+  function choose(key, value) {
+    ui[key] = value; ui.step = null;
+    $('caption').firstChild.textContent = 'Pick a step to run a preset, or use the controls below.';
+    reset();
+  }
+
+  $('controls').addEventListener('click', function (event) {
+    var b = event.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-mode')) choose('mode', b.getAttribute('data-mode'));
+    else if (b.hasAttribute('data-lambda')) choose('lambda', Number(b.getAttribute('data-lambda')));
+    else if (b.hasAttribute('data-algo')) { var keep = ui.step === 'last' ? ui.step : null, text = $('caption').firstChild.textContent; choose('algo', b.getAttribute('data-algo')); if (keep) { ui.step = keep; $('caption').firstChild.textContent = text; syncControls(); play(); } }
+    else if (b.hasAttribute('data-speed')) { ui.speed = Number(b.getAttribute('data-speed')); syncControls(); }
+  });
+  $('steps').addEventListener('click', function (event) {
+    var b = event.target.closest('button');
+    if (!b) return;
+    var preset = STEPS[b.getAttribute('data-step')];
+    ui.mode = preset.mode; ui.algo = preset.algo; if (preset.lambda) ui.lambda = preset.lambda;
+    ui.step = b.getAttribute('data-step');
+    $('caption').firstChild.textContent = preset.text;
+    reset(); play();
+  });
+  $('play').addEventListener('click', function () { if (playing()) pause(); else play(); });
+  $('step').addEventListener('click', function () { advance(1); render(); syncControls(); });
+  $('reset').addEventListener('click', reset);
+
+  buildSquare(); buildBars(); buildChart(); buildStrip();
+  reset();
+})();
+</script>
+</body>
+</html>
