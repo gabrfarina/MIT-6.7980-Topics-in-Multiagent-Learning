@@ -50,7 +50,7 @@ The decoder may use both the original instance and the target witness. It must w
 Totality also explains why the usual SAT decision reduction is not an immediate model of hardness here. A total solver always returns something, including on instances constructed from unsatisfiable formulas. A reduction intended to decide SAT would need to specify how to interpret that answer.
 
 #remark[A useful NP versus coNP argument][
-  Suppose a polynomial construction maps a formula $F$ to an instance of a total polynomially verifiable search problem, and a polynomial decoder labels every valid witness with the correct satisfiable/unsatisfiable answer for $F$. Then unsatisfiability has an NP certificate: provide a valid target witness that the decoder labels unsatisfiable. Totality supplies such a witness, and correctness prevents a false one. Hence such a reduction would imply $"NP"="coNP"$. This statement concerns reductions that recover the decision answer, not just a search reduction required to work on satisfiable formulas.
+  Suppose a polynomial construction maps a formula $F$ to an instance of a total polynomially verifiable search problem, and a polynomial decoder labels every valid witness with the correct satisfiable/unsatisfiable answer for $F$. Then unsatisfiability has an NP certificate: provide a valid target witness that the decoder labels unsatisfiable. Totality supplies such a witness, and correctness prevents a false one. Hence such a reduction would imply $"NP"="coNP"$. For the connection with search reductions, see @ex-totality-condition.
 ] <rem-np-conp>
 
 = The End-of-Line problem <sec-end-of-line>
@@ -160,7 +160,7 @@ Other classes organize total search by different existence principles. PPA uses 
 
   This motivates the subclass TFNP of total problems, whose decision problem $exists y: R(x,y)$ is trivial. As mentioned in @rem-np-conp, TFNP is likely easier than FNP: if a total problem were FNP-complete, then $"NP"="coNP"$. This is the dashed line separating TFNP from the FNP-complete problems in @fig-complexity-classes. Note that FNP also contains non-total problems that are likely not FNP-complete, such as any non-total problem in FP.
 
-  To build a TFNP problem, we can start with an FNP problem that has an efficiently checkable condition on the instance $x$ guaranteeing a solution $y$. For example, in End-of-Line, the FNP problem asks for an unbalanced vertex $y != 0$, and the efficiently checkable condition is that $0$ is unbalanced. The TFNP variant accepts $y=0$ if $0$ is balanced, and any unbalanced $y != 0$. The FNP version can be shown to be FNP-complete, while the TFNP version is, by definition, complete for the subclass $"PPAD" subset.eq "TFNP"$.
+  To build a TFNP problem, we can start with an FNP problem that has an efficiently checkable condition on the instance $x$ guaranteeing a solution $y$. For example, in End-of-Line, the FNP problem asks for an unbalanced vertex $y != 0$, and the efficiently checkable condition is that $0$ is unbalanced. The TFNP variant accepts $y=0$ if $0$ is balanced, and any unbalanced $y != 0$. The FNP version is FNP-complete, as shown in @ex-totality-condition, while the TFNP version is, by definition, complete for the subclass $"PPAD" subset.eq "TFNP"$.
 
   Finding an approximate Nash equilibrium is in PPAD, since the path-following argument proving Sperner's lemma is exactly an End-of-Line search (@sec-ppad-encoding). It is also PPAD-hard, as #lecture-link("ppad_completeness", none)[] shows. If $"PPAD"="FP"$, approximate Nash equilibria and Brouwer fixed points could be computed in polynomial time. This is believed false: approximate Brouwer fixed points require exponentially many queries in the black-box model #citep(<hirsch1989exponential>), and End-of-Line is hard under cryptographic assumptions #citep(<bitansky2015cryptographic>). Still, proving $"PPAD" != "FP"$ would imply $"P" != "NP"$. If $"PPAD"="TFNP"$, finding a Nash equilibrium would be as hard as any total search problem, and every problem in PLS, PPA, and PPP would reduce to End-of-Line; no such reductions are known.
 ] <rem-ppad-context>
@@ -289,6 +289,48 @@ Hardness reduces End-of-Line to a game whose every sufficiently accurate equilib
   *(b)* This is wrong because the implication $Q(f(x), y) ==> R(x, g(x, y))$ must hold for every solution $y$ of $f(x)$. Arbitrary values on non-encodings can create endpoints that encode no cell. For example, $S(v) = v + 1$ and $P(v) = v - 1$ make $u$ a source whenever $u$ and $u + 1$ are non-encodings and $u - 1$ is a cell. Setting $P(v) = S(v) = v$ on non-encoding fixes this.
 
   *(c)* This is wrong because the reduction goes in the wrong direction. Mapping End-of-Line instances to Sperner instances shows that Sperner is PPAD-hard. To show membership in PPAD, we require a reduction from Sperner to End-of-Line.
+]
+
+#block(breakable: false)[
+#exercise[Why the totality condition matters][
+  Consider the _non-total endpoint problem_: given circuits $P,S$, find an unbalanced vertex $v != 0$, using the edge rule of @sec-end-of-line. No condition is imposed on the degrees of $0$, and $0$ is never an allowed output.
+
+  A problem is _FNP-complete_ if it is in FNP and every FNP problem reduces to it as in @sec-search-reductions. You may use that search SAT is FNP-complete and that search reductions compose.
+  #enum(
+    numbering: "(a)",
+    [Given a Boolean formula $F$ on $m$ variables, construct circuits on $m+2$ bits whose only edges are $(1,a,0) -> (1,a,1)$ for assignments $a$ satisfying $F$. Prove that the non-total endpoint problem is FNP-complete.],
+    [Apply the total End-of-Line convention to the same circuits. Why does extracting the assignment bits no longer give a valid decoder? What would a polynomial-time decoder for this construction imply?],
+    [Suppose search SAT reduces to some problem $Q$ in TFNP. Show that $"NP"="coNP"$, even though the reduction is only required to decode correctly on satisfiable formulas.],
+  )
+] <ex-totality-condition>
+]
+
+#solution[
+  #parbreak()
+  *(a)* Write each vertex as $v=(b,a,t)$, with $b,t in {0,1}$ and $a in {0,1}^m$. Write $F(a)=1$ when $a$ satisfies $F$. Define the circuits on every input by
+  $
+    S(v) &= cases(
+      (1,a,1) & "if " v=(1,a,0) " and " F(a)=1,
+      v & "otherwise,",
+    ) \
+    P(v) &= cases(
+      (1,a,0) & "if " v=(1,a,1) " and " F(a)=1,
+      v & "otherwise.",
+    )
+  $
+  Both circuits can be constructed in polynomial time using $O(|F|+m)$ gates. They copy $(b,a)$ unchanged. With $z=b and F(a)$, their last output bits are $t or z$ for $S$ and $t and not z$ for $P$.
+
+  An edge requires $S(v)!=v$, which happens only for $v=(1,a,0)$ with $F(a)=1$. Then $S(v)=(1,a,1)$ and $P(S(v))=v$, so these are exactly the specified edges. Each satisfying $a$ gives a source and a sink; all other vertices are isolated. The leading bit keeps $0$ isolated even when the all-zero assignment satisfies $F$.
+
+  Set $f(F)=(P,S)$ and let $g$ return the middle $m$ bits of a vertex. Whenever $F$ is satisfiable, an endpoint exists and every endpoint decodes to a satisfying assignment. This is a search reduction from search SAT, proving FNP-hardness by composition. For arbitrary circuits on $n$ bits, a witness is an $n$-bit vertex, and its degrees can be checked with a constant number of circuit evaluations. Thus the endpoint problem is in FNP.
+
+  *(b)* The vertex $0$ is isolated, hence balanced, so it is now a valid output for every $F$. Its middle bits are the all-zero assignment, which need not satisfy $F$ (for example, take the one-variable formula $F(a)=a_1$). If a polynomial-time decoder $g$ worked for this construction, then for every satisfiable $F$, $g(F,0)$ would have to satisfy $F$. We could decide SAT by computing $g(F,0)$ and checking the assignment, implying $"P"="NP"$.
+
+  *(c)* Let $(f,g)$ be such a reduction. To certify that $F$ is unsatisfiable, provide a valid solution $y$ to $f(F)$ for which $g(F,y)$ is not a satisfying assignment of $F$. An output that is not a valid assignment is also considered not to satisfy $F$.
+
+  If $F$ is unsatisfiable, totality guarantees a valid $y$, and no decoded assignment can satisfy $F$. If $F$ is satisfiable, every valid $y$ must decode to a satisfying assignment. Thus the certificate exists exactly when $F$ is unsatisfiable.
+
+  Since $Q$ is polynomially balanced and $f$ is polynomial-time, the certificate has polynomial length in $|F|$. We can check both $Q(f(F),y)$ and whether $g(F,y)$ satisfies $F$ in polynomial time. Hence unsatisfiability is in NP, so $"NP"="coNP"$. This is the certificate argument of @rem-np-conp.
 ]
 
 #lec_bibliography("meta/refs.bib")
