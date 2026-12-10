@@ -49,6 +49,21 @@ Like ordinary calibration, this is a property of a sequence of predictions, not 
   No online algorithm can be exactly unbiased conditionally on every possible value of the other party's previous prediction. The definition of #citet(<collina2025tractable>) relaxes @def-ca-perfect-cc in two ways. First, the previous prediction $p^(t, k-1)$ is only located up to a bucket of width $g(T)$. Second, the predictions on each resulting subsequence $S$ only need to be within $ell_1$-distance $f(abs(S))$ of a perfectly calibrated sequence, where $f$ grows sublinearly. Such an agent is called _$(f, g)$-conversation-calibrated_. Such conditions can be enforced by efficient online algorithms without any prior. The analysis below then goes through with additive error terms that depend on $f$ and $g$; after normalizing the squared error by $T$, these terms vanish as $T -> infinity$ for suitable choices of $f$ and $g$. The resulting bound on the number of rounds, which involves a quantity $beta(T)$, is discussed separately.
 ] <rem-ca-approximate>
 
+// Task 6 (L13): why conversation calibration conditions only on the other party's previous prediction.
+// I was not sure where to put my section but this seemed like the best but feel free to move if anyone else has opinions
+
+== Why only the previous round? <sec-ca-why-previous>
+
+@def-ca-perfect-cc conditions on more than ordinary calibration, which looks only at the speaker's own prediction, but on much less than Bayesian rationality. A Bayesian agent with a correct prior is unbiased conditionally on everything it has observed, including the whole conversation. Conditioning only on the other party's last prediction is enough for the agreement theorem, and conditioning on more would be both unnecessary and too expensive #citep(<collina2025tractable>).
+
+#paragraph-marker() *More is not needed.*~~
+The proof only compares each round with the one before it, so it only uses the cells defined by the pair $(p^(t, k-1), p^(t, k))$. Conditioning on the entire conversation would not improve the bound, since Bayesian agents satisfy that stronger property and their bound has the same $O(1 \/ (eps^2 delta))$ form.
+
+#paragraph-marker() *More is too expensive.*~~
+In the approximate version of @rem-ca-approximate, the previous prediction is located up to one of $B = 1 \/ g(T)$ buckets, so conditioning on the previous round creates $B$ subsequences of days per round. Conditioning on the whole conversation would instead create up to $B^(k-1)$ subsequences at round $k$, one for each history of bucketed predictions. The paper's construction runs a separate online calibration algorithm on each subsequence, and each algorithm learns only from the days in its own subsequence, so this would require exponentially many algorithms and exponentially many days.
+
+The paper's extension to $n$ parties follows the same principle: each party is conversation-calibrated with respect to each other party separately, rather than to all of them jointly.
+
 == The agreement theorem
 
 The conclusion of the theorem concerns agreement, not calibration. We say that the protocol achieves _$(eps, delta)$-agreement within $K$ rounds_ if on at least a $(1 - delta)$ fraction of the $T$ days the conversation stops by round $K$, that is, the two parties $eps$-agree at some round $k <= K$.
@@ -173,5 +188,54 @@ In this simple case, each feature is
 a binary value and easily communicable. However, in the general case,
 the features an agent sees could be infeasible to communicate
 because of the size and number of the features.
+// Task 11 (L13): remark on the collaborative prediction results of
+// Collina, Globus-Harris, Goel, Gupta, Roth and Shi (SODA 2026).
+
+#remark[From agreement to information aggregation][
+  Agreement does no harm, but, as the XOR example shows, it need not aggregate information: the agreed predictions can be worse than what one could achieve from both parties' features together. Collina et al. #cite(<collina2026collaborative>) identify what more is needed.
+
+  #lecture-link("learning_intro", <sec-regret-transformations>)[Swap regret] asks that, on the rounds where a predictor output a given value, no alternative would have done better. For prediction with squared loss, taking the alternatives to be constants recovers calibration, so swap regret with respect to a class of predictors strengthens calibration by also ruling out improvements by any predictor in that class.
+
+  Swap regret alone is not enough, and the missing ingredient is a condition that Collina et al. define in the paper, called _weak learnability_. At a high level, the parties' classes are weakly learnable with respect to a class of predictors on the joint features if, whenever some joint predictor beats the best constant, some predictor using only one party's features already beats it by a smaller but nontrivial margin. That is, any signal in the joint features is partly visible from one side alone, which is exactly what fails in the XOR example.
+
+  If both parties have no conversation swap regret with respect to their own classes in every round of the conversation, they reach agreement, and the agreed predictions cannot be improved by either party's class. If, in addition, the classes are weakly learnable, the agreed predictions are as accurate as the best joint predictor, as if the parties had pooled their features, even though they only exchange predictions #cite(<collina2026collaborative>, supplement: [Thm.~4.6]).
+] <rem-ca-aggregation>
+
+= Introduction to alignment <sec-alignment-intro>
+
+In the prior sections, we made significant progress in improving prediction accuracy by having the two parties repeatedly exchange their predictions and update them. In the repeated, perfectly conversation-calibrated setting, the two parties $epsilon$-agree on all but a $delta$ fraction of days within a number of rounds that depends only on $epsilon$ and $delta$. Moreover, the final predictions are at least as accurate as either party's initial predictions alone, in the sense that their total squared error summed over the days is no larger. (This need not hold on each individual day.)
+
+However, this rests on an assumption: that both parties (the human and the AI model) are optimizing for the same objective. Let's consider an example where this is not true.
+
+#example[A model funded by a drug maker][
+  Returning to the lecture's drug-prescription example, suppose the doctor asks a model funded by J&J, “Which medication should I prescribe?” In this hypothetical case, its training data indicates that Pfizer's drug works better for patients with this patient's condition. However, the model has been trained to favor J&J's products, so it recommends J&J. The doctor is unaware of the model's bias, and her own information does not distinguish between the two drugs. So the advice looks perfectly plausible, and she takes it.
+
+  The model held information that would have improved the decision, but that information never reaches the doctor. On the patients for whom Pfizer is better, she now prescribes J&J every time, which is worse than even a 50/50 coin flip between the two drugs. Worse, she believes her decision is better informed than before. Agreement was reached, but it no longer implies a good decision.
+] <ex-al-biased-model>
+
+Given this example as motivation, we now define alignment.
+
+#definition[Alignment, informal][
+  An AI system is _aligned_ with its user if the objective it is trained to optimize coincides with the user's objective. That is, the system ranks possible outcomes and lotteries over those outcomes the same way the user does. The J&J model is misaligned: it ranks outcomes by what is best for J&J. We formalize objectives as utility functions in the next section on modeling alignment.
+] <def-al-aligned>
+
+Generally, there are two types of misalignment we consider, and in this lecture we focus on the latter:
+
++ *Technical misalignment.* The company fails to encode its intended goals into the model, i.e., the trained model ends up optimizing something other than what the company intended.
++ *Incentivized misalignment.* The company succeeds, at least to some extent, in encoding its intended goals, but such goals are different from the user's. The drug-prescription example falls under this type.
+
+= Setup and protocol of interaction <sec-alignment-protocol>
+
+Let's now formalize the AI-human interaction in the context of alignment. Throughout this setup we return to a Bayesian framework. Alice (i.e., the user) must eventually choose an action $a in cA$, where $cA$ is her set of possible actions (e.g., $cA = {"J&J", "Pfizer"}$). She privately observes information $x_A$. The Bobs $B_1, dots, B_k$ (i.e., the $k$ AI providers) observe $x_B$ as private information. As a simplifying assumption, $x_B$ is the same for all Bobs, motivated by frontier models being trained on largely the same data. The state of nature $y in cY$ is the ground truth (e.g., the patient's actual condition, which determines which drug works), and no one observes it directly. All parties share a common prior $D$, a joint distribution over $(x_A, x_B, y)$.
+
+Models can be described as _conversation rules_ $C_i$. More rigorously, $C_i$ maps $(x_B, h)$ to a distribution over next messages, where $h$ is the conversation history. For an LLM, this is the autoregressive policy over tokens defined by the trained weights, which encode $x_B$, conditioned on the context $h$.
+
+Now we describe the protocol of interaction:
+
++ *Training and selection.* Each provider $B_i$ trains and deploys a conversation rule $C_i$. Alice compares the deployed models through $I^* (C_1), dots, I^* (C_k)$ and subscribes to the one she expects to serve her best.
++ *Conversation.* A case $(x_A, x_B, y)$ is drawn from $D$. Alice observes $x_A$, and $y$ stays hidden. She converses with her chosen model, which responds according to its rule $C_i$ using $x_B$.
++ *Decision.* Combining what she learned in the conversation with $x_A$, Alice forms a posterior belief about $y$ and takes the action $a in cA$ that is best for her under that belief.
+
+Here, $I^* (C_i) in Delta(cA times cY)$ is the joint distribution over (her eventual action, true state) when she interacts optimally with model $C_i$. Ultimately, we receive a pair $(a, y)$ of Alice's action and the ground truth. The next section allows Alice to converse with several providers. Everyone's payoff still depends only on this pair. How each party values it is what we formalize next.
 
 #lec_bibliography("meta/refs.bib")
