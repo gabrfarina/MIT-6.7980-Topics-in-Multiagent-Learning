@@ -49,6 +49,21 @@ Like ordinary calibration, this is a property of a sequence of predictions, not 
   No online algorithm can be exactly unbiased conditionally on every possible value of the other party's previous prediction. The definition of #citet(<collina2025tractable>) relaxes @def-ca-perfect-cc in two ways. First, the previous prediction $p^(t, k-1)$ is only located up to a bucket of width $g(T)$. Second, the predictions on each resulting subsequence $S$ only need to be within $ell_1$-distance $f(abs(S))$ of a perfectly calibrated sequence, where $f$ grows sublinearly. Such an agent is called _$(f, g)$-conversation-calibrated_. Such conditions can be enforced by efficient online algorithms without any prior. The analysis below then goes through with additive error terms that depend on $f$ and $g$; after normalizing the squared error by $T$, these terms vanish as $T -> infinity$ for suitable choices of $f$ and $g$. The resulting bound on the number of rounds, which involves a quantity $beta(T)$, is discussed separately.
 ] <rem-ca-approximate>
 
+// Task 6 (L13): why conversation calibration conditions only on the other party's previous prediction.
+// I was not sure where to put my section but this seemed like the best but feel free to move if anyone else has opinions
+
+== Why only the previous round? <sec-ca-why-previous>
+
+@def-ca-perfect-cc conditions on more than ordinary calibration, which looks only at the speaker's own prediction, but on much less than Bayesian rationality. A Bayesian agent with a correct prior is unbiased conditionally on everything it has observed, including the whole conversation. Conditioning only on the other party's last prediction is enough for the agreement theorem, and conditioning on more would be both unnecessary and too expensive #citep(<collina2025tractable>).
+
+#paragraph-marker() *More is not needed.*~~
+The proof only compares each round with the one before it, so it only uses the cells defined by the pair $(p^(t, k-1), p^(t, k))$. Conditioning on the entire conversation would not improve the bound, since Bayesian agents satisfy that stronger property and their bound has the same $O(1 \/ (eps^2 delta))$ form.
+
+#paragraph-marker() *More is too expensive.*~~
+In the approximate version of @rem-ca-approximate, the previous prediction is located up to one of $B = 1 \/ g(T)$ buckets, so conditioning on the previous round creates $B$ subsequences of days per round. Conditioning on the whole conversation would instead create up to $B^(k-1)$ subsequences at round $k$, one for each history of bucketed predictions. The paper's construction runs a separate online calibration algorithm on each subsequence, and each algorithm learns only from the days in its own subsequence, so this would require exponentially many algorithms and exponentially many days.
+
+The paper's extension to $n$ parties follows the same principle: each party is conversation-calibrated with respect to each other party separately, rather than to all of them jointly.
+
 == The agreement theorem
 
 The conclusion of the theorem concerns agreement, not calibration. We say that the protocol achieves _$(eps, delta)$-agreement within $K$ rounds_ if on at least a $(1 - delta)$ fraction of the $T$ days the conversation stops by round $K$, that is, the two parties $eps$-agree at some round $k <= K$.
@@ -118,6 +133,73 @@ $
 ]
 
 Informally, each round in which at least a $delta$ fraction of the days remain in conversation after that round removes at least $eps^2 delta T$ from a potential that starts at most at $T$ and never becomes negative. So there can be at most about $1 \/ (eps^2 delta)$ such rounds.
+
+
+// Task 10 - Agreement not necessarily as good as seeing all features
+== Agreement is not always as good as seeing all the features
+
+There are problems where agreement based on information other than the
+features themselves provides less information than seeing all the
+features.
+
+For example, suppose the model sees $x_m$ and the human sees $x_h$,
+where both $x_m$ and $x_h$ are independent and identically Bernoulli
+distributed, i.e.:
+$
+x_h, x_m in {0, 1}, qquad 
+x_h ~ "Bernoulli"(1/2), qquad x_m ~ "Bernoulli"(1/2),
+$
+and let the true label be $y = x_h xor x_m in {0, 1}$,
+where $xor$ is xor. 
+
+Suppose the agents can communicate the expected value of $y$ conditioned
+on the feature they can see.
+Without loss of generality, consider the human agent seeing $x_h = 0$. 
+Then,
+$
+  PP(y = 0 | x_h = 0)
+  &= PP(x_m = 0 and x_h = 0 | x_h = 0) + PP(x_m = 1 and x_h = 1 | x_h = 0) \
+  &= PP(x_m = 0 | x_h = 0) + 0 = PP(x_m = 0) = 1/2 \
+  PP(y = 1 | x_h = 0) &= 1/2
+$
+where the first equality uses the definition of xor
+and properties of disjoint events, and the third equality
+is from the independence of the features.
+Similarly, if the human observes $x_h = 0$, we have
+$PP(y = 0 | x_h = 1) = PP(y = 1 | x_h = 1) = 1/2$,
+and the calculations are analogous  for the model. 
+
+The expected value of $y$ conditioned
+on each observed feature individually is the same:
+$
+  EE[bold(y) | x_h = 0] &= PP(y = 1 | x_h = 0) &= 1/2 \
+  EE[bold(y) | x_h = 1] &= PP(y = 1 | x_h = 1) &= 1/2 \
+  EE[bold(y) | x_m = 0] &= PP(y = 1 | x_m = 0) &= 1/2 \
+  EE[bold(y) | x_m = 1] &= PP(y = 1 | x_m = 1) &= 1/2
+$
+Therefore, no matter agent goes first, they will communicate
+that the expected value of $y$ conditioned on the feature they observe is $1/2$.
+No meaningful information is passed because this means that
+$y$ still has an equal probability of being $0$ or $1$.
+
+If an agent could see all the features, 
+they could compute $y$ and always get the correct value.
+In this simple case, each feature is 
+a binary value and easily communicable. However, in the general case,
+the features an agent sees could be infeasible to communicate
+because of the size and number of the features.
+// Task 11 (L13): remark on the collaborative prediction results of
+// Collina, Globus-Harris, Goel, Gupta, Roth and Shi (SODA 2026).
+
+#remark[From agreement to information aggregation][
+  Agreement does no harm, but, as the XOR example shows, it need not aggregate information: the agreed predictions can be worse than what one could achieve from both parties' features together. Collina et al. #cite(<collina2026collaborative>) identify what more is needed.
+
+  #lecture-link("learning_intro", <sec-regret-transformations>)[Swap regret] asks that, on the rounds where a predictor output a given value, no alternative would have done better. For prediction with squared loss, taking the alternatives to be constants recovers calibration, so swap regret with respect to a class of predictors strengthens calibration by also ruling out improvements by any predictor in that class.
+
+  Swap regret alone is not enough, and the missing ingredient is a condition that Collina et al. define in the paper, called _weak learnability_. At a high level, the parties' classes are weakly learnable with respect to a class of predictors on the joint features if, whenever some joint predictor beats the best constant, some predictor using only one party's features already beats it by a smaller but nontrivial margin. That is, any signal in the joint features is partly visible from one side alone, which is exactly what fails in the XOR example.
+
+  If both parties have no conversation swap regret with respect to their own classes in every round of the conversation, they reach agreement, and the agreed predictions cannot be improved by either party's class. If, in addition, the classes are weakly learnable, the agreed predictions are as accurate as the best joint predictor, as if the parties had pooled their features, even though they only exchange predictions #cite(<collina2026collaborative>, supplement: [Thm.~4.6]).
+] <rem-ca-aggregation>
 
 = Introduction to alignment <sec-alignment-intro>
 
