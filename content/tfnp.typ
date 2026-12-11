@@ -12,40 +12,73 @@ For general games, however, the picture is less encouraging. Although Nash's the
 
 This distinction between existence and efficient computation is not new: we encountered it in #lecture-link("brouwer", <thm-sperner>)[Sperner's lemma], which guarantees a trichromatic triangle, even though the path certifying its existence can be exponentially long. In this lecture, we investigate why existence does not immediately translate into efficient computation, formalize search problems whose solutions are guaranteed to exist, and isolate the directed parity argument underlying PPAD #citep(<papadimitriou1994parity>).
 
-= From decision to search
+= Initial definitions
 
-A decision problem asks for a yes/no answer. A search problem asks for a witness. For example, satisfiability asks whether a Boolean formula has a satisfying assignment; the corresponding search problem asks us to produce one when it exists.
+Let us define classes of problem we shall call "search problems" as follows:
 
-#definition[Polynomially verifiable search][
-  A relation $R(x,y)$ specifies the valid solutions $y$ to instance $x$. It is polynomially balanced if there is a polynomial $p$ such that
-  $ R(x,y) ==> |y| <= p(|x|). $
-  The class FNP consists of search problems with a polynomially balanced relation decidable in polynomial time. A search algorithm must return a valid witness whenever one exists, though a valid solution is not guaranteed to exist for every given input.
+#definition[Search Problem][
+A problem $L$ is a search problem defined by a relation $R_L subset.eq \{0, 1\}^* times \{0, 1\}^*$ such that $(x,y) in R_L$ iff $y$ is a solution to $x$.
 ]
 
-The length bound is part of the definition: efficient verification alone would not ensure that a solution can even be written in polynomial time. Instances and witnesses here are finite binary strings. When a mathematical solution is a real vector, its required finite representation must be specified.
+We define a _total search problem_ as follows:
+
+#definition[Total search problem][
+A search problem $L$ is _total_ iff $ forall x , exists y "such that" (x, y) in R_L, $ i.e. a solution to $L$ exists for all inputs $x$.
+]
+
+We define the problem class _functional NP_ (FNP) as such:
+#definition[Functional NP problem][
+A search problem $L in "FNP"$ iff there exists a polynomial-time algorithm $A_L$ and a polynomial function $p_L$ such that
+   + $forall x, y:$, $A_L(x, y)=1 <==> (x, y) in R_L$, i.e. a solution $y$ to instance $x$ can be verified in polynomial time;
+   + $forall x, exists y "such that" (x, y) in R_L ==> exists z "with" |z| <= p_L (|x|) "such that" (x,z) in R_L$, i.e. whenever $x$ has a solution, there exists a solution of $x$ with polynomial length.
+]
+
+If a search problem is both total and FNP, we say that it is in the class TFNP (total FNP):
 
 #definition[TFNP][
-  A search problem is in TFNP if it is in FNP and is total:
-  $ forall x, exists y: R(x,y). $
+We say a search problem $L in "TFNP"$ if $L in "FNP"$ and $L$ is total.
 ]
 
-An existence theorem supplies the last condition. Polynomial balance and verification must still be established separately. Ill-formed encodings can be handled by a designated, efficiently recognizable witness; they should not silently become exceptions to totality.
+We now define the notion of FNP completeness:
 
-For a rational finite game and rational $epsilon.alt>0$, an $epsilon.alt$-Nash equilibrium can be represented by a rational profile of polynomial encoding length in the game description and $log(1/epsilon.alt)$. To see the length bound, round an exact equilibrium to a sufficiently fine rational grid: multilinearity and bounded payoffs control the resulting change in every deviation gain. Payoffs and deviations can then be evaluated in polynomial time for an explicitly represented game.
+#definition[FNP-completeness][
+A search problem $L in$ FNP is poly-time (Karp) reducible if there exist efficiently computable functions $f,g$ such that 
++ $f: {0, 1}^* -> {0,1}^*$ maps inputs $x$ into $L$ to inputs $f(x)$ into $L'$
++ $forall x, y: y "solves" f(x) => g(y) "solves" x$
++ $forall x: f(x) "has no solution" => x "has no solution"$
+
+and $L$ is FNP-complete if $L in "FNP"$ and $L'$ is poly-time reducible to $L$ for all $L' in$ FNP.
+]
+
+For example, SAT is an FNP-complete problem. However, we cannot poly-time reduce SAT to Sperner, Brouwer or Nash!
+
+Why? Suppose we have a SAT problem with a formula $x$ that does not have a solution. Now we consider the function $f$ that maps the SAT formula $x$ to a game $f(x)$. By existence of Nash equilibrium, there exists a Nash equilibrium $y$ to the game $f(x)$, which should imply $g(y)$ solves $x$, which cannot be true sine $x$ had no solution.
+
+A more formal set of reasoning is provided in @sec-search-reductions.
+
+Since existence of a solution for the Nash, Brouwer and Sperner problems has been proven, therefore they are total problems. They are also FNP (why?) and hence fall under TFNP.
+
+Further, you will notice that we attempt to solve the _approximate_ Nash problem defined as follows:
+
+#definition[$epsilon$-Nash equilibrium][
+Define an $epsilon$-Nash equilibrium as a strategy profile $arrow(x) = (x_1, ... , x_n)$ such that $ forall i, x'_i : u_i (x_i, x_(-i)) >= u_i (x'_i, x_(-i)) - epsilon . $
+]
+
+Why do we solve this instead of the exact equilibrium?
 
 #remark[Exact and approximate equilibria][
-  Two-player games with rational payoffs have rational equilibria of polynomial encoding length. With three or more players, exact equilibria can require #lecture-link("correlated", <sec-irrational-equilibria>)[irrational probabilities], so one cannot simply use a rational profile as the FNP witness for exact Nash. The algebraic fixed-point class FIXP captures this different issue #citep(<etessami2010fixedpoints>).
+ Two-player games with rational payoffs have rational equilibria of polynomial encoding length. With three or more players, exact equilibria can require #lecture-link("correlated", <sec-irrational-equilibria>)[irrational probabilities], so one cannot simply use a rational profile as the FNP witness for exact Nash. The algebraic fixed-point class FIXP captures this different issue #citep(<etessami2010fixedpoints>).
 ]
+
+We now move to formalising this reasoning.
 
 = Reductions between search problems <sec-search-reductions>
 
 #definition[Search reduction][
-  A polynomial-time reduction from relation $R$ to relation $Q$ consists of polynomial-time functions $f$ and $g$ such that, whenever $R$ has a solution on $x$, the target problem has a solution on $f(x)$ and every such solution satisfies
+  A polynomial-time reduction from relation $R$ to relation $Q$ consists of polynomial-time functions $f$ and $g$ such that, whenever $R$ has a solution on $x$, $Q$ has a solution on $f(x)$ and every such solution satisfies
   $ Q(f(x),y) ==> R(x,g(x,y)). $
-  Thus $f$ constructs the target instance and $g$ converts any of its solutions into a solution of the original instance. For reductions between total problems, the implication holds for every $x$.
+  Thus $f$ constructs the input into $Q$ and $g$ converts a solution of $Q$ with input $f(x)$ to a solution $g(x,y)$ of $R$. For reductions between total problems, the implication holds for every $x$.
 ]
-
-The decoder may use both the original instance and the target witness. It must work for every target solution; it cannot rely on a solver returning a specially chosen one. This matters when a graph has many endpoints or a game has many equilibria.
 
 Totality also explains why the usual SAT decision reduction is not an immediate model of hardness here. A total solver always returns something, including on instances constructed from unsatisfiable formulas. A reduction intended to decide SAT would need to specify how to interpret that answer.
 
