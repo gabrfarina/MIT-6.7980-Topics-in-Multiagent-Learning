@@ -46,7 +46,7 @@ In each round $k >= 2$, the speaker is asked to be unbiased on the days that rea
 Like ordinary calibration, this is a property of a sequence of predictions, not an algorithm. Exact empirical unbiasedness on a finite transcript is an idealization that we adopt only to make the proof transparent; @rem-ca-approximate describes the condition that is actually achievable.
 
 #remark[Approximate conversation calibration][
-  No online algorithm can be exactly unbiased conditionally on every possible value of the other party's previous prediction. The definition of #citet(<collina2025tractable>) relaxes @def-ca-perfect-cc in two ways. First, the previous prediction $p^(t, k-1)$ is only located up to a bucket of width $g(T)$. Second, the predictions on each resulting subsequence $S$ only need to be within $ell_1$-distance $f(abs(S))$ of a perfectly calibrated sequence, where $f$ grows sublinearly. Such an agent is called _$(f, g)$-conversation-calibrated_. Such conditions can be enforced by efficient online algorithms without any prior. The analysis below then goes through with additive error terms that depend on $f$ and $g$; after normalizing the squared error by $T$, these terms vanish as $T -> infinity$ for suitable choices of $f$ and $g$. The resulting bound on the number of rounds, which involves a quantity $beta(T)$, is discussed separately.
+  No online algorithm can be exactly unbiased conditionally on every possible value of the other party's previous prediction. The definition of #citet(<collina2025tractable>) relaxes @def-ca-perfect-cc in two ways. First, the previous prediction $p^(t, k-1)$ is only located up to a bucket of width $g(T)$. Second, the predictions on each resulting subsequence $S$ only need to be within $ell_1$-distance $f(abs(S))$ of a perfectly calibrated sequence, where $f$ grows sublinearly. Such an agent is called _$(f, g)$-conversation-calibrated_. Such conditions can be enforced by efficient online algorithms without any prior. The analysis below then goes through with additive error terms that depend on $f$ and $g$; after normalizing the squared error by $T$, these terms vanish as $T -> infinity$ for suitable choices of $f$ and $g$. The resulting bound on the number of rounds, which involves a quantity $beta(T)$, is discussed in @sec-ca-approx-bound.
 ] <rem-ca-approximate>
 
 // Task 6 (L13): why conversation calibration conditions only on the other party's previous prediction.
@@ -134,6 +134,92 @@ $
 
 Informally, each round in which at least a $delta$ fraction of the days remain in conversation after that round removes at least $eps^2 delta T$ from a potential that starts at most at $T$ and never becomes negative. So there can be at most about $1 \/ (eps^2 delta)$ such rounds.
 
+== Agreement under approximate calibration <sec-ca-approx-bound>
+
+@thm-ca-agreement assumed that both parties are perfectly conversation-calibrated, but no online algorithm can guarantee perfect conversation calibration. As such, we now describe a bound on the number of rounds under the approximate condition described in @rem-ca-approximate. The following result is due to #citet(<collina2025tractable>); we state it for a common $f$ and $g$, with $f$ nondecreasing and concave, which simplifies the $beta(T)$ term in their Theorem 3.1.
+
+#theorem[Agreement under approximate conversation calibration][
+  Suppose that both the human and the model are $(f, g)$-conversation-calibrated, and let
+  $
+    beta(T) := 6 (g(T) + f(g(T) dot T) / (g(T) dot T)).
+  $
+  Then for any $eps, delta in (0, 1]$ with $eps^2 delta > beta(T)$, the protocol achieves $(eps, delta)$-agreement within
+  $
+    K = 1 + ceil(1 / (eps^2 delta - beta(T)))
+  $
+  rounds.
+] <thm-ca-approx-agreement>
+
+We note that the bound of @thm-ca-agreement is just the special case of @thm-ca-approx-agreement when we set $beta(T) = 0$. 
+
+#proofsketch[of @thm-ca-approx-agreement][
+  This proof is the same as the proof of @thm-ca-agreement, except that the per-round guarantee in @lem-ca-one-round becomes weaker. There are two reasons each round now lowers the squared error by less than before:
+  1. The speaker is only calibrated with respect to which bucket of width $g(T)$ the previous prediction falls into, not the exact value, which then reduces the guaranteed drop in squared error by $O(g(T) T)$.
+  2. Within each bucket, the speaker's predictions are only close to calibrated, within distance $f$. Adding up this error over the $1 \/ g(T)$ buckets, and using that $f$ is concave, further reduces the guaranteed drop by $O(f(g(T) T) \/ g(T))$.
+
+  Altogether,
+  $
+    "SQE"_(k-1) - "SQE"_k >= eps^2 abs(cal(T)_(k+1)) - beta(T) T,
+  $
+  and the rest of the argument is the same as in the proof of @thm-ca-agreement.
+]
+
+#paragraph-marker() *How many days are needed.*~~
+Unlike @thm-ca-agreement, this bound depends on $T$: it gives $O(1 \/ (eps^2 delta))$ rounds only once $beta(T) <= eps^2 delta \/ 2$. With the efficient algorithm of #citet(<collina2025tractable>), which achieves $f(tau) = O(sqrt(tau))$ and $g(T) = T^(-1\/3)$, we get $beta(T) = O(T^(-1\/3))$, so $T = O(1 \/ (eps^6 delta^3))$ days suffice.
+
+// Task 10 - Agreement not necessarily as good as seeing all features
+== Agreement is not always as good as seeing all the features
+
+There are problems where agreement based on information other than the
+features themselves provides less information than seeing all the
+features.
+
+For example, suppose the model sees $x_m$ and the human sees $x_h$,
+where both $x_m$ and $x_h$ are independent and identically Bernoulli
+distributed, i.e.:
+$
+x_h, x_m in {0, 1}, qquad 
+x_h ~ "Bernoulli"(1/2), qquad x_m ~ "Bernoulli"(1/2),
+$
+and let the true label be $y = x_h xor x_m in {0, 1}$,
+where $xor$ is xor. 
+
+Suppose the agents can communicate the expected value of $y$ conditioned
+on the feature they can see.
+Without loss of generality, consider the human agent seeing $x_h = 0$. 
+Then,
+$
+  PP(y = 0 | x_h = 0)
+  &= PP(x_m = 0 and x_h = 0 | x_h = 0) + PP(x_m = 1 and x_h = 1 | x_h = 0) \
+  &= PP(x_m = 0 | x_h = 0) + 0 = PP(x_m = 0) = 1/2 \
+  PP(y = 1 | x_h = 0) &= 1/2
+$
+where the first equality uses the definition of xor
+and properties of disjoint events, and the third equality
+is from the independence of the features.
+Similarly, if the human observes $x_h = 0$, we have
+$PP(y = 0 | x_h = 1) = PP(y = 1 | x_h = 1) = 1/2$,
+and the calculations are analogous  for the model. 
+
+The expected value of $y$ conditioned
+on each observed feature individually is the same:
+$
+  EE[bold(y) | x_h = 0] &= PP(y = 1 | x_h = 0) &= 1/2 \
+  EE[bold(y) | x_h = 1] &= PP(y = 1 | x_h = 1) &= 1/2 \
+  EE[bold(y) | x_m = 0] &= PP(y = 1 | x_m = 0) &= 1/2 \
+  EE[bold(y) | x_m = 1] &= PP(y = 1 | x_m = 1) &= 1/2
+$
+Therefore, no matter agent goes first, they will communicate
+that the expected value of $y$ conditioned on the feature they observe is $1/2$.
+No meaningful information is passed because this means that
+$y$ still has an equal probability of being $0$ or $1$.
+
+If an agent could see all the features, 
+they could compute $y$ and always get the correct value.
+In this simple case, each feature is 
+a binary value and easily communicable. However, in the general case,
+the features an agent sees could be infeasible to communicate
+because of the size and number of the features.
 // Task 11 (L13): remark on the collaborative prediction results of
 // Collina, Globus-Harris, Goel, Gupta, Roth and Shi (SODA 2026).
 
@@ -228,4 +314,81 @@ The protocol to sample a conversation transcript $pi$ is as follows:
 ] <algo:sample-transcript>
 
 Here, $circle$ denotes appending a message to a conversation history.
+// Task 15 (L13): traditional vs. market alignment.
+
+= Traditional and market alignment <sec-market-alignment>
+
+Each provider $B_i$ commits to a conversation rule $C_i$ (@sec-alignment-protocol). All that matters about the profile $C = (C_1, dots, C_k)$ is the joint distribution $I^* (C) in Delta(cA times cY)$ of Alice's action and the state that it induces, and every player's payoff is an expected utility under $I^* (C)$. We now make @def-al-aligned precise, and then weaken it to a requirement on the market as a whole.
+
+== Traditional alignment
+
+In terms of utilities, provider $B_i$ is _aligned_ with Alice if $u_(B_i) (a, y) = u_A (a, y)$ for all $a in cA$ and $y in cY$. An aligned provider maximizes exactly Alice's expected utility, and what Alice obtains from it is our benchmark
+
+$ "OPT"_"aligned" := max_C EE_((a, y) ~ I^* (C)) [u_A (a, y)], $
+
+not to be confused with the first-best benchmark $"OPT"_"FB"$, the utility Alice would get if she observed both $x_A$ and $x_B$. Only preferences matter here: if $u_(B_i) = lambda u_A + c$ with $lambda > 0$ and $c in RR$, then $EE_I [u_(B_i)] = lambda EE_I [u_A] + c$ for every distribution $I$, so $B_i$ ranks conversation rules exactly as Alice does. Even so, asking a single provider to be aligned is a strong requirement, and the J&J model of @ex-al-biased-model fails it.
+
+== Market alignment
+
+#definition[Market alignment][
+  Let $eps >= 0$. The providers are _$eps$-market aligned_ with Alice if there exist weights $w_1, dots, w_k >= 0$ and an offset $c in RR$ such that
+
+  $ sup_(a in cA, y in cY) abs(sum_(i=1)^k w_i u_(B_i) (a, y) + c - u_A (a, y)) <= eps. $
+
+  When $eps = 0$, we simply say the providers are _market aligned_.
+] <def-ma-market-alignment>
+
+In words, Alice's utility is (approximately) a non-negative linear combination of the providers' utilities, up to an additive constant; the tolerance $eps$ follows #citet(<collina2025emergent>). This is a property of the market, not of any provider: every provider may be substantially misaligned, as long as their interests _collectively span_ Alice's.
+
+*Geometric view*  View each utility function as a vector in $RR^(cA times cY)$. Traditional alignment asks that $u_A$ equal some $u_(B_i)$. Market alignment asks only that $u_A$ lie (within $eps$ in every coordinate) in the cone spanned by $u_(B_1), dots, u_(B_k)$, shifted along the all-ones direction $vone$, which adds the same constant to every outcome and so does not change preferences. The lecture's picture, with $u_A$ inside the convex hull of the providers' utilities, is the special case $sum_i w_i = 1$.
+
+Traditional alignment is the special case $w_j = 1$, $c = 0$ for an aligned provider $B_j$, and adding providers only enlarges the set of combinations, so market alignment becomes easier to satisfy as the market grows larger and more diverse. The converse fails, as the drug example shows once a second drug maker enters.
+
+#example[Competing drug makers][
+  Extend @ex-al-biased-model to $cA = cY = {upsans(J), upsans(P)}$ (J&J and Pfizer), where $y$ is the better drug for the patient and $u_A (a, y) = bb(1)[a = y]$. Provider $B_1$ is funded by J&J and $B_2$ by Pfizer. Each cares about the patient as Alice does, plus a bonus $beta > 0$ when its sponsor's drug is prescribed:
+
+  $
+    u_(B_1) = u_A + beta dot bb(1)[a = upsans(J)], #h(2em) u_(B_2) = u_A + beta dot bb(1)[a = upsans(P)].
+  $
+
+  (Dividing by $1 + beta$ puts these in $[0, 1]$ without changing any preferences.) Neither provider is aligned, and for $beta > 1$ each prefers its sponsor's drug even when the other is better. But exactly one drug is prescribed, so the biases cancel on average: $1/2 u_(B_1) + 1/2 u_(B_2) = u_A + beta\/2$. The market is market aligned with $w_1 = w_2 = 1\/2$ and $c = -beta\/2$ (@fig-ma-drug-makers). Writing out the four action–state pairs shows that this is the only solution, so the offset must be allowed to be negative, and with only one of the two providers there is no solution at all.
+] <ex-ma-drug-makers>
+
+#figure(
+  image("figures/market_alignment/drug_makers.svg", width: 100%),
+  caption: [Utilities from @ex-ma-drug-makers with $beta = 1.5$, one panel per state $y$, plotted as (utility of prescribing $upsans(J)$, utility of prescribing $upsans(P)$). Points above the dashed diagonal prefer $upsans(P)$. In each state one provider disagrees with Alice, but the providers' midpoint (hollow) is Alice's utility shifted by $beta\/2$ along $(1, 1)$, parallel to the diagonal, so it prefers the same drug as Alice.],
+) <fig-ma-drug-makers>
+
+== Why a non-negative linear combination? <sec-ma-why-linear>
+
+Why aggregate the providers' utilities linearly, and not some other way? Because the providers' incentives are expected utilities under $I^* (C)$, and expectations commute with linear combinations. The next lemma isolates the consequence we need.
+
+#lemma[If no provider gains, neither does Alice][
+  Suppose the providers are $eps$-market aligned with Alice. Let $I$ and $I'$ be two distributions over $cA times cY$ such that no provider prefers $I'$ to $I$:
+
+  $ EE_(I') [u_(B_i)] <= EE_I [u_(B_i)] quad "for all" i = 1, dots, k. $
+
+  Then $EE_(I') [u_A] <= EE_I [u_A] + 2 eps$. In particular, when $eps = 0$, Alice does not prefer $I'$ to $I$ either.
+] <lem-ma-no-gain>
+
+#proof[
+  Multiply the $i$-th inequality by $w_i >= 0$ and sum over $i$. By linearity of expectation,
+
+  $ EE_(I') [sum_i w_i u_(B_i)] <= EE_I [sum_i w_i u_(B_i)]. $
+
+  By market alignment, $u_A - c - eps <= sum_i w_i u_(B_i) <= u_A - c + eps$ pointwise. Applying the lower bound on the left-hand side and the upper bound on the right-hand side gives
+
+  $ EE_(I') [u_A] - c - eps <= EE_I [u_A] - c + eps. $
+
+  The offset $c$ cancels, which proves the claim.
+]
+
+In the contrapositive, any change that makes Alice noticeably better off must make some provider better off. Each ingredient of @def-ma-market-alignment is used once in the proof.
+
+- *Linearity* turns $k$ statements about the providers into one statement about $sum_i w_i u_(B_i)$, and hence about Alice. A nonlinear aggregate breaks this: if three outcomes give $(u_(B_1), u_(B_2)) = (1, 0), (0, 1), (1\/2, 1\/2)$ and $u_A = min(u_(B_1), u_(B_2))$, both providers are indifferent between a fair coin flip over the first two outcomes and the third for sure, but Alice gets $0$ from the flip and $1\/2$ from the third.
+- *Non-negativity* preserves the direction of each inequality. With a negative weight the conclusion can fail completely: if $u_A = -u_(B_1)$, every change the provider dislikes is one Alice prefers.
+- *The offset* cancels because $EE_I [c] = c$ for every $I$, so $c$ may be any real number, as @ex-ma-drug-makers requires.
+
+This is the step that turns equilibrium conditions, which constrain each provider's _own_ utility, into a guarantee for Alice, even though no single provider is on her side.
+
 #lec_bibliography("meta/refs.bib")

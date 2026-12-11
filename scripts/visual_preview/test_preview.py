@@ -1,12 +1,16 @@
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pymupdf
 from PIL import Image
 
+import build
 from diff import Band, compare, contextual_chunks
 from publish import validate_report
 
@@ -39,6 +43,62 @@ def framed_pdf(path, lines, per_page, proof=False):
             page.insert_text((107, 130 + row * 24), text, fontsize=12)
     doc.save(path)
     doc.close()
+
+
+class IntegrationTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.before, self.pr = self.root / "target", self.root / "pr"
+        self.before.mkdir()
+        self.git(self.before, "init", "-b", "main")
+        (self.before / "refs.bib").write_text("duplicate\n")
+        self.commit(self.before)
+        self.git(self.before, "worktree", "add", "-b", "student", str(self.pr))
+        (self.before / "refs.bib").write_text("fixed\n")
+        self.base = self.commit(self.before)
+
+    def git(self, root, *args):
+        return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+
+    def commit(self, root):
+        self.git(root, "add", ".")
+        self.git(root, "-c", "user.name=Test", "-c", "user.email=test@localhost", "commit", "-m", "snapshot")
+        return self.git(root, "rev-parse", "HEAD")
+
+    def preview(self, head):
+        with patch.object(sys, "argv", ["build.py", "--before", str(self.before), "--after", str(self.pr),
+                                       "--base-sha", self.base, "--head-sha", head, "--pr", "1",
+                                       "--output", str(self.root / "preview")]):
+            build.main()
+
+    def test_behind_pr_renders_target_fix_on_both_sides(self):
+        (self.pr / "note.typ").write_text("new note\n")
+        head = self.commit(self.pr)
+
+        def check_inputs(args, merged, changed, report):
+            self.assertEqual((args.before / "refs.bib").read_text(), "fixed\n")
+            self.assertEqual((merged / "refs.bib").read_text(), "fixed\n")
+            self.assertEqual((merged / "note.typ").read_text(), "new note\n")
+            self.assertEqual(changed, ["note.typ"])
+            self.assertEqual((report["base"], report["head"]), (self.base, head))
+
+        with patch.object(build, "render", side_effect=check_inputs) as render:
+            self.preview(head)
+            render.assert_called_once()
+        self.assertEqual(self.git(self.pr, "rev-parse", "HEAD"), head)
+        self.assertEqual((self.pr / "refs.bib").read_text(), "duplicate\n")
+
+    def test_conflict_records_report_and_skips_render(self):
+        (self.pr / "refs.bib").write_text("conflicting edit\n")
+        head = self.commit(self.pr)
+        with patch.object(build, "render") as render, self.assertRaisesRegex(SystemExit, "conflicts"):
+            self.preview(head)
+        render.assert_not_called()
+        report = json.loads((self.root / "preview" / "report.json").read_text())
+        self.assertTrue(report["merge_conflict"])
+        self.assertIn("refs.bib", (self.root / "preview" / "merge.log").read_text())
 
 
 class PreviewTests(unittest.TestCase):
@@ -164,18 +224,16 @@ class PreviewTests(unittest.TestCase):
                     self.assertLess(middle.width, first.width * .6)
 
     def test_publisher_rejects_path_and_stale_report(self):
-        report = {"version": 1, "pr": 3, "base": "a", "head": "b", "notes": [
+        report = {"version": 2, "pr": 3, "base": "a", "head": "b", "notes": [
             {"source": "content/eah.typ", "errors": [], "regions": [
                 {"file": "../secret.png", "before_pages": "1", "after_pages": "1"}]}]}
-        (self.root / "report.json").write_text(json.dumps(report))
         with self.assertRaises(ValueError):
-            validate_report(self.root, 3, "a", "b")
+            validate_report(self.root, report, 3, "a", "b")
         report["notes"][0]["regions"][0]["file"] = "safe.png"
-        (self.root / "report.json").write_text(json.dumps(report))
         Image.new("RGB", (50, 50)).save(self.root / "safe.png")
-        self.assertEqual(len(validate_report(self.root, 3, "a", "b")[1]), 1)
+        self.assertEqual(len(validate_report(self.root, report, 3, "a", "b")[1]), 1)
         with self.assertRaises(ValueError):
-            validate_report(self.root, 3, "a", "new-head")
+            validate_report(self.root, report, 3, "a", "new-head")
 
 
 if __name__ == "__main__":
