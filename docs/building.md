@@ -133,7 +133,11 @@ It recompiles every figure to pick up changes in imported dependencies. See
 The generated website has a schedule, 18 lecture and supplementary pages,
 PDF downloads, links to chapter sources on GitHub, a syllabus, and local browser
 assets. “View source” links to each note's source on the course repository's
-`main` branch. Push source moves before
+`main` branch. During the HTML PR review, `PR_NUMBER` and a full 40-digit
+`HEAD_SHA` instead pin these links to the reviewed revision, so newly added
+sources are reachable before merging (including commits from a fork in the
+same GitHub repository network). This does not change published-site links.
+Push source moves before
 publishing the site. Chapter sources are not copied into the website or ZIP;
 rebuilding removes the retired `html/source/` directory.
 KaTeX 0.16.22 renders supported expressions; unsupported expressions

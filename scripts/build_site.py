@@ -116,9 +116,15 @@ def prepare_html_source(source: Path, chapter: dict) -> Path:
     content = relocate_source_paths(source, content)
     content = content.replace('/content/meta/gabri_notes.typ',
                               '/content/meta/gabri_notes_html.typ')
+    def html_figure_path(match: re.Match) -> str:
+        # These diagrams are SVG exports of the source PDFs, with no Typst
+        # figure source for the exporter to rebuild.
+        if match[1].startswith('mediator-hidden-role/'):
+            return match[0]
+        return '"/' + HTML_FIGURES.as_posix() + '/' + match[1] + '"'
+
     content = re.sub(r'"/content/figures/([^"\n]+\.svg)"',
-                     lambda match: '"/' + HTML_FIGURES.as_posix() + '/' + match[1] + '"',
-                     content)
+                     html_figure_path, content)
     target = ROOT / '.build' / 'html-source' / source.name
     write_if_changed(target, content)
     return target
@@ -173,7 +179,8 @@ def build_chapter(chapter: dict, *, force: bool = False) -> str:
     dependencies = [native_html, RESOLVED_CONFIG, STAGE / 'assets/notes.css']
     signature = dict(builder=fingerprint(Path(__file__)),
                      exporter=fingerprint(ROOT / 'html-exporter/target/release/notes-html-exporter'),
-                     chapter=chapter)
+                     chapter=chapter,
+                     source_preview=(os.environ.get("PR_NUMBER"), os.environ.get("HEAD_SHA")))
     if not force and current(cache, signature):
         shutil.copytree(directory, STAGE, dirs_exist_ok=True)
         return f"Lecture {chapter['number']}: up to date."
