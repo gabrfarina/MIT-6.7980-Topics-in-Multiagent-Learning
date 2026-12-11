@@ -130,17 +130,6 @@ The first inequality limits how far a rule can move any recommendation. The seco
 
 When $r$ puts all its probability on one profile, a rule can prescribe any nearby feasible action at that profile. The local $Phi$ condition then reduces to the local Nash condition.
 
-== The role of smoothness <sec-l17-local-curvature>
-
-On a convex action set, suppose player $i$'s gradient in their own action is $L$-Lipschitz. For a feasible move $h=z-vx_i$ of length at most $delta$, smoothness bounds the error in the gain predicted by the gradient.
-$
-  abs(u_(i)(z,vx_(-i))-u_(i)(vx)-ip(nabla_(vx_i) u_(i)(vx),h))
-    <= L/2 norm(h)^2 <= L delta^2/2.
-$
-The inner product is the payoff gain predicted by the gradient. For any move of length at most $delta$, the actual gain can differ from that prediction by at most $L delta^2/2$. Halving the radius divides this error bound by four.
-
-The same bound holds after averaging over recommendations. If every allowed rule has expected linear gain at most $epsilon.alt - L delta^2/2$, then every rule has expected payoff gain at most $epsilon.alt$. In particular, if all expected linear gains are at most zero, the gradient certifies a tolerance of $L delta^2/2$ #citep(<cai2024tractable>, [Section 4]). Below this $O(L delta^2)$ threshold, however, the problem becomes computationally intractable: finding an $(epsilon.alt, delta)$-local $Phi$-equilibrium is #NP\-hard when $epsilon.alt = o(delta^2)$ #citep(<cai2024tractable>, [Theorem 7]). For local Nash equilibrium, even in smooth two-player zero-sum games with coupled linear constraints, computing an $(epsilon.alt, delta)$-local min-max equilibrium is #PPAD\-complete when $epsilon.alt <= L delta^2$ #citep(<daskalakis2021complexity>, [Theorems 4.3--4.4]).
-
 // Place after the discussion of local Nash and local Phi-equilibria.
 #example[Coordinated deviations at a strict Nash equilibrium][
   Let $x, y in [-1, 1]$ be the actions of two players with a common payoff.
@@ -176,6 +165,17 @@ The same bound holds after averaging over recommendations. If every allowed rule
     the shared score. The diagonal arrow shows a joint move that raises it.
   ],
 ) <fig-l17-coordinated-payoff>
+
+== The role of smoothness <sec-l17-local-curvature>
+
+On a convex action set, suppose player $i$'s gradient in their own action is $L$-Lipschitz. For a feasible move $h=z-vx_i$ of length at most $delta$, smoothness bounds the error in the gain predicted by the gradient.
+$
+  abs(u_(i)(z,vx_(-i))-u_(i)(vx)-ip(nabla_(vx_i) u_(i)(vx),h))
+    <= L/2 norm(h)^2 <= L delta^2/2.
+$
+The inner product is the payoff gain predicted by the gradient. For any move of length at most $delta$, the actual gain can differ from that prediction by at most $L delta^2/2$. Halving the radius divides this error bound by four.
+
+The same bound holds after averaging over recommendations. If every allowed rule has expected linear gain at most $epsilon.alt - L delta^2/2$, then every rule has expected payoff gain at most $epsilon.alt$. In particular, if all expected linear gains are at most zero, the gradient certifies a tolerance of $L delta^2/2$ #citep(<cai2024tractable>, [Section 4]). Below this $O(L delta^2)$ threshold, however, the problem becomes computationally intractable: finding an $(epsilon.alt, delta)$-local $Phi$-equilibrium is #NP\-hard when $epsilon.alt = o(delta^2)$ #citep(<cai2024tractable>, [Theorem 7]). For local Nash equilibrium, even in smooth two-player zero-sum games with coupled linear constraints, computing an $(epsilon.alt, delta)$-local min-max equilibrium is #PPAD\-complete when $epsilon.alt <= L delta^2$ #citep(<daskalakis2021complexity>, [Theorems 4.3--4.4]).
 
 // Task 5
 = From local equilibria to $Phi$-regret minimization <sec-l17-regret-equilibria>
