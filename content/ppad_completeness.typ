@@ -16,7 +16,11 @@
 }
 
 
-We continue the discussion from #lecture-link("tfnp", none)[] by giving a glimpse of how the PPAD-hardness of finding $eps$-approximate Nash equilibria was shown by #citet(<dgp09>).
+We continue the discussion from #lecture-link("tfnp", none)[] by sketching how PPAD-hardness of finding $eps$-approximate Nash equilibria was shown, first for three or more players by #citet(<dgp09>), and then for two players by #citet(<chen2009settling>).
+
+#theorem[PPAD-completeness of Nash equilibrium #citep(<dgp09>, <chen2009settling>)][
+  For every fixed $k >= 2$, the problem of finding an $eps$-approximate Nash equilibrium of a given $k$-player normal-form game with rational payoffs in $[0,1]$, for a given rational $eps > 0$, is PPAD-complete.
+] <thm-nash-ppad-complete>
 
 The proof can be broken down into two main steps:
 - Reduction from #lecture-link("tfnp", <sec-end-of-line>)[End-of-Line] to (approximate) Brouwer.
@@ -91,13 +95,30 @@ The table gives ideal gate relations. To state a finite search problem appropria
   ]
 ]
 
-#theorem[Generalized-circuit hardness #citep(<chen2009settling>)][
-  Approximate generalized circuits always have a solution. For sufficiently small inverse-polynomial tolerance in the circuit encoding size, finding such a solution is PPAD-complete.
+#theorem[Existence of approximate solutions][
+  For every $delta in (0, 1/4)$, every generalized circuit has a $delta$-approximate solution.
+] <thm-gcircuit-existence>
+
+#proof[
+  We prove this theorem by turning the circuit into a continuous function whose fixed points are approximate solutions, and then applying #lecture-link("brouwer", <sec-brouwer-general>)[Brouwer's theorem]. The proof has three steps.
+  + Make the function continuous by replacing each comparison gate with a continuous ramp.
+  + Apply Brouwer's theorem to get a fixed point.
+  + Round the fixed point to a nearby rational point, and check that it is a $delta$-approximate solution.
+
+  _Step 1: making the function continuous._ To apply Brouwer's theorem, the function must be continuous. The assignment, constant, addition, subtraction, and scaling gates are continuous functions of their inputs, so only the comparison gate, which jumps from $0$ to $1$ at $x_1 = x_2$, needs to be made continuous. We replace each comparison gate by the ramp
+  $ r(x_1, x_2) = min{1, max{0, 1/2 + (x_1 - x_2)/delta}}, $
+  which is continuous, equals $0$ when $x_1 - x_2 <= -delta/2$, and equals $1$ when $x_1 - x_2 >= delta/2$.
+
+  _Step 2: applying Brouwer's theorem._ Let $F: [0,1]^n -> [0,1]^n$ be the continuous function from Step 1: it sends $v$ to the vector whose $j$-th coordinate is the output of $v_j$'s incoming gate evaluated at $v$ (with ramps instead of comparisons). This is well defined because each variable has exactly one incoming gate and every gate outputs a value in $[0,1]$. By Brouwer's theorem, $F$ has a fixed point $v^*$. At $v^*$, every non-comparison gate holds exactly, and every comparison gate has output $r(x_1, x_2)$.
+
+  _Step 3: rounding._ The problem asks for a rational assignment, so let $v' in [0,1]^n$ be any rational point with $|v'_j - v^*_j| <= delta/4$ for all $j$. Moving every variable by at most $delta/4$ moves the value of each non-comparison gate by at most $delta/2$, since addition and subtraction depend on two inputs and the other gates on at most one. The gate's output variable also moves by at most $delta/4$, so each non-comparison gate holds within $3delta\/4 < delta$. For a comparison gate, if $x'_1 > x'_2 + delta$, then $x^*_1 - x^*_2 > delta/2$, so the ramp outputs $1$ at $v^*$ and $y' >= 1 - delta/4$. The case $x'_1 < x'_2 - delta$ is symmetric. Hence $v'$ is a $delta$-approximate solution.
 ]
 
-#proofsketch[
-  Replace each comparison by a continuous ramp: output $0$ when $x_1-x_2 <= -delta/2$, output $1$ when $x_1-x_2 >= delta/2$, and interpolate linearly between. All other gates already give continuous maps into $[0,1]$. Updating every output coordinate defines a continuous self-map of $[0,1]^n$, which has a fixed point by #lecture-link("brouwer", <sec-brouwer-general>)[Brouwer's theorem]. Rounding this fixed point to a sufficiently fine rational grid preserves the displayed $delta$ constraints: the arithmetic gates are Lipschitz, and comparisons have a margin between the ramp's transition and the required thresholds. Polynomially many bits suffice. The PPAD reduction and hardness construction are the substantive additional parts of the cited result.
-]
+#theorem[Hardness of generalized circuits #citep(<chen2009settling>)][
+  For a sufficiently small inverse-polynomial tolerance $delta$ in the circuit encoding size, finding a $delta$-approximate solution of a generalized circuit is PPAD-complete.
+] <thm-gcircuit-hardness>
+
+We will not prove this theorem here.
 
 The restriction to rational-constant scaling matters. Allowing arbitrary variable multiplication changes the exact fixed-point problem to an algebraic one; exact multiplayer Nash is associated with FIXP #citep(<etessami2010fixedpoints>). The statement above explicitly concerns approximate solutions.
 
