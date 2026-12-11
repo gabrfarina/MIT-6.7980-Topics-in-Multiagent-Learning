@@ -12,45 +12,78 @@ For general games, however, the picture is less encouraging. Although Nash's the
 
 This distinction between existence and efficient computation is not new: we encountered it in #lecture-link("brouwer", <thm-sperner>)[Sperner's lemma], which guarantees a trichromatic triangle, even though the path certifying its existence can be exponentially long. In this lecture, we investigate why existence does not immediately translate into efficient computation, formalize search problems whose solutions are guaranteed to exist, and isolate the directed parity argument underlying PPAD #citep(<papadimitriou1994parity>).
 
-= From decision to search
+= Initial definitions
 
-A decision problem asks for a yes/no answer. A search problem asks for a witness. For example, satisfiability asks whether a Boolean formula has a satisfying assignment; the corresponding search problem asks us to produce one when it exists.
+Let us define classes of problem we shall call "search problems" as follows:
 
-#definition[Polynomially verifiable search][
-  A relation $R(x,y)$ specifies the valid solutions $y$ to instance $x$. It is polynomially balanced if there is a polynomial $p$ such that
-  $ R(x,y) ==> |y| <= p(|x|). $
-  The class FNP consists of search problems with a polynomially balanced relation decidable in polynomial time. A search algorithm must return a valid witness whenever one exists, though a valid solution is not guaranteed to exist for every given input.
+#definition[Search Problem][
+A problem $L$ is a search problem defined by a relation $R_L subset.eq \{0, 1\}^* times \{0, 1\}^*$ such that $(x,y) in R_L$ iff $y$ is a solution to $x$.
 ]
 
-The length bound is part of the definition: efficient verification alone would not ensure that a solution can even be written in polynomial time. Instances and witnesses here are finite binary strings. When a mathematical solution is a real vector, its required finite representation must be specified.
+We define a _total search problem_ as follows:
+
+#definition[Total search problem][
+A search problem $L$ is _total_ iff $ forall x , exists y "such that" (x, y) in R_L, $ i.e. a solution to $L$ exists for all inputs $x$.
+]
+
+We define the problem class _functional NP_ (FNP) as such:
+#definition[Functional NP problem][
+A search problem $L in "FNP"$ iff there exists a polynomial-time algorithm $A_L$ and a polynomial function $p_L$ such that
+   + $forall x, y:$, $A_L(x, y)=1 <==> (x, y) in R_L$, i.e. a solution $y$ to instance $x$ can be verified in polynomial time;
+   + $forall x, exists y "such that" (x, y) in R_L ==> exists z "with" |z| <= p_L (|x|) "such that" (x,z) in R_L$, i.e. whenever $x$ has a solution, there exists a solution of $x$ with polynomial length.
+]
+
+If a search problem is both total and FNP, we say that it is in the class TFNP (total FNP):
 
 #definition[TFNP][
-  A search problem is in TFNP if it is in FNP and is total:
-  $ forall x, exists y: R(x,y). $
+We say a search problem $L in "TFNP"$ if $L in "FNP"$ and $L$ is total.
 ]
 
-An existence theorem supplies the last condition. Polynomial balance and verification must still be established separately. Ill-formed encodings can be handled by a designated, efficiently recognizable witness; they should not silently become exceptions to totality.
+We now define the notion of FNP completeness:
 
-For a rational finite game and rational $epsilon.alt>0$, an $epsilon.alt$-Nash equilibrium can be represented by a rational profile of polynomial encoding length in the game description and $log(1/epsilon.alt)$. To see the length bound, round an exact equilibrium to a sufficiently fine rational grid: multilinearity and bounded payoffs control the resulting change in every deviation gain. Payoffs and deviations can then be evaluated in polynomial time for an explicitly represented game.
+#definition[FNP-completeness][
+A search problem $L in$ FNP is poly-time (Karp) reducible if there exist efficiently computable functions $f,g$ such that 
++ $f: {0, 1}^* -> {0,1}^*$ maps inputs $x$ into $L$ to inputs $f(x)$ into $L'$
++ $forall x, y: y "solves" f(x) => g(y) "solves" x$
++ $forall x: f(x) "has no solution" => x "has no solution"$
+
+and $L$ is FNP-complete if $L in "FNP"$ and $L'$ is poly-time reducible to $L$ for all $L' in$ FNP.
+]
+
+For example, SAT is an FNP-complete problem. However, we cannot poly-time reduce SAT to Sperner, Brouwer or Nash!
+
+Why? Suppose we have a SAT problem with a formula $x$ that does not have a solution. Now we consider the function $f$ that maps the SAT formula $x$ to a game $f(x)$. By existence of Nash equilibrium, there exists a Nash equilibrium $y$ to the game $f(x)$, which should imply $g(y)$ solves $x$, which cannot be true sine $x$ had no solution.
+
+A more formal set of reasoning is provided in @sec-search-reductions.
+
+Since existence of a solution for the Nash, Brouwer and Sperner problems has been proven, therefore they are total problems. They are also FNP (why?) and hence fall under TFNP.
+
+Further, you will notice that we attempt to solve the _approximate_ Nash problem defined as follows:
+
+#definition[$epsilon$-Nash equilibrium][
+Define an $epsilon$-Nash equilibrium as a strategy profile $arrow(x) = (x_1, ... , x_n)$ such that $ forall i, x'_i : u_i (x_i, x_(-i)) >= u_i (x'_i, x_(-i)) - epsilon . $
+]
+
+Why do we solve this instead of the exact equilibrium?
 
 #remark[Exact and approximate equilibria][
-  Two-player games with rational payoffs have rational equilibria of polynomial encoding length. With three or more players, exact equilibria can require #lecture-link("correlated", <sec-irrational-equilibria>)[irrational probabilities], so one cannot simply use a rational profile as the FNP witness for exact Nash. The algebraic fixed-point class FIXP captures this different issue #citep(<etessami2010fixedpoints>).
+ Two-player games with rational payoffs have rational equilibria of polynomial encoding length. With three or more players, exact equilibria can require #lecture-link("correlated", <sec-irrational-equilibria>)[irrational probabilities], so one cannot simply use a rational profile as the FNP witness for exact Nash. The algebraic fixed-point class FIXP captures this different issue #citep(<etessami2010fixedpoints>).
 ]
+
+We now move to formalising this reasoning.
 
 = Reductions between search problems <sec-search-reductions>
 
 #definition[Search reduction][
-  A polynomial-time reduction from relation $R$ to relation $Q$ consists of polynomial-time functions $f$ and $g$ such that, whenever $R$ has a solution on $x$, the target problem has a solution on $f(x)$ and every such solution satisfies
+  A polynomial-time reduction from relation $R$ to relation $Q$ consists of polynomial-time functions $f$ and $g$ such that, whenever $R$ has a solution on $x$, $Q$ has a solution on $f(x)$ and every such solution satisfies
   $ Q(f(x),y) ==> R(x,g(x,y)). $
-  Thus $f$ constructs the target instance and $g$ converts any of its solutions into a solution of the original instance. For reductions between total problems, the implication holds for every $x$.
+  Thus $f$ constructs the input into $Q$ and $g$ converts a solution of $Q$ with input $f(x)$ to a solution $g(x,y)$ of $R$. For reductions between total problems, the implication holds for every $x$.
 ]
-
-The decoder may use both the original instance and the target witness. It must work for every target solution; it cannot rely on a solver returning a specially chosen one. This matters when a graph has many endpoints or a game has many equilibria.
 
 Totality also explains why the usual SAT decision reduction is not an immediate model of hardness here. A total solver always returns something, including on instances constructed from unsatisfiable formulas. A reduction intended to decide SAT would need to specify how to interpret that answer.
 
 #remark[A useful NP versus coNP argument][
-  Suppose a polynomial construction maps a formula $F$ to an instance of a total polynomially verifiable search problem, and a polynomial decoder labels every valid witness with the correct satisfiable/unsatisfiable answer for $F$. Then unsatisfiability has an NP certificate: provide a valid target witness that the decoder labels unsatisfiable. Totality supplies such a witness, and correctness prevents a false one. Hence such a reduction would imply $"NP"="coNP"$. This statement concerns reductions that recover the decision answer, not just a search reduction required to work on satisfiable formulas.
+  Suppose a polynomial construction maps a formula $F$ to an instance of a total polynomially verifiable search problem, and a polynomial decoder labels every valid witness with the correct satisfiable/unsatisfiable answer for $F$. Then unsatisfiability has an NP certificate: provide a valid target witness that the decoder labels unsatisfiable. Totality supplies such a witness, and correctness prevents a false one. Hence such a reduction would imply $"NP"="coNP"$. For the connection with search reductions, see @ex-totality-condition.
 ] <rem-np-conp>
 
 = The End-of-Line problem <sec-end-of-line>
@@ -160,19 +193,39 @@ Other classes organize total search by different existence principles. PPA uses 
 
   This motivates the subclass TFNP of total problems, whose decision problem $exists y: R(x,y)$ is trivial. As mentioned in @rem-np-conp, TFNP is likely easier than FNP: if a total problem were FNP-complete, then $"NP"="coNP"$. This is the dashed line separating TFNP from the FNP-complete problems in @fig-complexity-classes. Note that FNP also contains non-total problems that are likely not FNP-complete, such as any non-total problem in FP.
 
-  To build a TFNP problem, we can start with an FNP problem that has an efficiently checkable condition on the instance $x$ guaranteeing a solution $y$. For example, in End-of-Line, the FNP problem asks for an unbalanced vertex $y != 0$, and the efficiently checkable condition is that $0$ is unbalanced. The TFNP variant accepts $y=0$ if $0$ is balanced, and any unbalanced $y != 0$. The FNP version can be shown to be FNP-complete, while the TFNP version is, by definition, complete for the subclass $"PPAD" subset.eq "TFNP"$.
+  To build a TFNP problem, we can start with an FNP problem that has an efficiently checkable condition on the instance $x$ guaranteeing a solution $y$. For example, in End-of-Line, the FNP problem asks for an unbalanced vertex $y != 0$, and the efficiently checkable condition is that $0$ is unbalanced. The TFNP variant accepts $y=0$ if $0$ is balanced, and any unbalanced $y != 0$. The FNP version is FNP-complete, as shown in @ex-totality-condition, while the TFNP version is, by definition, complete for the subclass $"PPAD" subset.eq "TFNP"$.
 
   Finding an approximate Nash equilibrium is in PPAD, since the path-following argument proving Sperner's lemma is exactly an End-of-Line search (@sec-ppad-encoding). It is also PPAD-hard, as #lecture-link("ppad_completeness", none)[] shows. If $"PPAD"="FP"$, approximate Nash equilibria and Brouwer fixed points could be computed in polynomial time. This is believed false: approximate Brouwer fixed points require exponentially many queries in the black-box model #citep(<hirsch1989exponential>), and End-of-Line is hard under cryptographic assumptions #citep(<bitansky2015cryptographic>). Still, proving $"PPAD" != "FP"$ would imply $"P" != "NP"$. If $"PPAD"="TFNP"$, finding a Nash equilibrium would be as hard as any total search problem, and every problem in PLS, PPA, and PPP would reduce to End-of-Line; no such reductions are known.
 ] <rem-ppad-context>
 
-= Encoding a PPAD reduction <sec-ppad-encoding>
+= Reducing succinct Sperner to End-of-Line <sec-ppad-encoding>
 
-#lecture-link("brouwer", none)[] established the geometric ingredients: the directed Sperner graph and the conversion from a trichromatic cell to an approximate fixed point. We now use those results to explain what a polynomial-time reduction must actually construct #citep(<papadimitriou1994parity>).
+To show that succinct Sperner is in PPAD, we reduce it to #link(<sec-end-of-line>)[End-of-Line] in polynomial time #citep(<papadimitriou1994parity>).
 
-#paragraph-marker() *Short cell encodings.*~~ Consider the #lecture-link("brouwer", <sec-sperner>)[two-dimensional Sperner grid] with $2^b$ subdivisions per coordinate. Its interior colors are given by a Boolean circuit $C$ on the binary coordinates; the standard boundary colors are imposed by a fixed rule. Thus validity of the boundary does not require checking exponentially many outputs of $C$. Splitting each grid square along a fixed diagonal produces $2^(2b+1)$ triangles, but a triangle is specified by only its two square indices and one bit selecting the half-square. The #lecture-link("brouwer", <sec-sperner-proof>)[boundary padding] adds only a constant number of bits to this $O(b)$-bit encoding.
+#definition[Succinct Sperner][
+  #parbreak()
+  *Input.* A positive integer $b$ and a Boolean circuit $C$. The grid has $2^b$ squares on each side, each split along a fixed diagonal. For an interior vertex with coordinates $(x,y)$, its color is $C(x,y)$. The boundary uses the fixed #lecture-link("brouwer", <sec-sperner-proof>)[standard Sperner coloring]. The grid itself is given implicitly.
 
-#example[How large can the succinct Sperner graph be?][
-  Even before boundary padding, the grid already contains $2^(2b+1)$ triangular cells. An interior cell is named by two $b$-bit square indices and one bit selecting the half-square, so its address uses only $2b+1$ bits:
+  *Output.* A triangle with one corner of each color. Sperner's lemma guarantees that such a triangle exists.
+]
+
+#example[How big can Sperner graphs get?][
+  #parbreak()
+  Take $b=10$. The grid has $2^10 = 1024$ squares per side, so the Sperner graph has $2 dot 1024^2 = 2,097,152$ vertices before padding, one for each triangle. Let's say we define a circuit that reads only the last bit of $x$, and colors every interior vertex red for even $x$ and yellow for odd $x$. Every square with four interior corners then contributes an arrow across its diagonal, so there are already at least $1022^2 = 1,044,484$ arrows for just $b=10$.
+
+  However, we need far fewer bits to encode a specific triangle. We number the squares from zero in each direction and identify each square by the $(x,y)$ coordinates of its lower-left corner. Use $0$ for the triangle below the diagonal and $1$ for the triangle above it.
+  For example, the highlighted triangle in @fig-sperner-grid-size is the upper half of the square at $(187,423)$. Its ID is `0010111011 0110100111 1`, just $21$ bits.
+
+  #figure(
+    image(
+      "figures/tfnp/sperner_grid_size.svg",
+      width: 10cm,
+      alt: "A small schematic of the full grid beside a larger view of a few interior squares. The triangle above the diagonal of the square at (187, 423) is highlighted.",
+    ),
+    caption: [The $1024$-by-$1024$ grid and a magnified view of the square at $(187,423)$ and its neighbors.],
+  ) <fig-sperner-grid-size>
+
+  In general, the grid has $2^(2b+1)$ triangles before padding. Each triangle's ID uses $2b+1$ bits. The table shows how the two quantities grow as we increase $b$.
   #align(center)[
     #table(
       columns: 3,
@@ -185,12 +238,49 @@ Other classes organize total search by different existence principles. PPA uses 
       [$30$], [$2^61 approx 2.3 times 10^18$], [$61$],
     )
   ]
-  Increasing $b$ by $10$ multiplies the number of cells by $2^20$, roughly one million, while adding only $20$ address bits. For $b=30$, even at an enumeration rate of one billion cells per second, listing all cells would take about $73$ years. This exponential gap is why the reduction evaluates the coloring circuit $C$ and computes neighbors locally instead of writing down the Sperner graph.
+  Increasing $b$ by $10$ multiplies the number of triangles by $2^20$, roughly one million, while adding only $20$ bits to each ID. For $b=30$, listing the triangles at one billion per second would take about $73$ years. The reduction below computes a triangle's neighbors directly from its ID and the circuit $C$.
 ]
 
-#paragraph-marker() *Local predecessor and successor circuits.*~~ Given a cell encoding, compute its three corners, evaluate their colors, and apply the #lecture-link("brouwer", <sec-sperner-graph>)[orientation rule for the Sperner graph] to identify its incoming and outgoing neighbors. This uses a constant number of calls to $C$ and arithmetic on $O(b)$-bit coordinates. These local procedures therefore give polynomial-size circuits $P,S$; constructing them never requires listing the grid. A missing neighbor is represented by the cell itself. Relabel the known boundary source as the all-zero vertex, and make unused bit strings isolated vertices by setting $P(v)=S(v)=v$.
+#paragraph-marker() *Checking the colors.*~~ To check whether a triangle has three colors, call $C$ on each interior corner's coordinates and use the fixed coloring for any boundary corners. All three corners of the highlighted triangle in @fig-sperner-circuit are interior, and the three calls return yellow, blue, and red.
 
-#paragraph-marker() *A decoder for every endpoint.*~~ By these Sperner-graph properties, every unbalanced vertex other than the designated boundary source is a trichromatic cell. Decoding its coordinates takes polynomial time. Consequently, _any_ valid End-of-Line answer solves the succinct Sperner instance, including an endpoint on a different path from the one that starts at zero. This is the search-reduction requirement from @sec-search-reductions.
+#figure(
+  image(
+    "figures/tfnp/sperner_circuit.svg",
+    width: 12cm,
+    alt: "A circuit C takes the coordinates of an interior vertex and returns its color. The highlighted triangle has a circled yellow corner at (1, 4), a blue corner at (2, 4), and a red corner at (1, 5).",
+  ),
+  caption: [Three interior color queries for the highlighted triangle in the #lecture-link("brouwer", <sec-sperner>)[example grid coloring].],
+) <fig-sperner-circuit>
+
+The #lecture-link("brouwer", <sec-sperner-proof>)[boundary padding] adds only a constant number of bits to the ID.
+
+#paragraph-marker() *Local predecessor and successor circuits.*~~ Turn the Sperner-colored grid into a directed graph by making each triangle a vertex. When two triangles share a side with one red and one yellow endpoint, draw an arrow across the side in the direction that keeps the red endpoint on your left. This is the #lecture-link("brouwer", <sec-sperner-graph>)[orientation rule].
+
+#figure(
+  image(
+    "figures/tfnp/sperner_arrows.svg",
+    width: 8cm,
+    alt: "Selected Sperner graph arrows on the earlier grid. Black dots mark triangle centers. Near the top left, two arrows lead into the green trichromatic triangle. A second group of arrows appears near the bottom left.",
+  ),
+  caption: [Selected arrows on the grid from @fig-sperner-circuit. The arrow into the green triangle crosses its left side from west to east, keeping the red corner on the left.],
+) <fig-sperner-arrows>
+
+For a triangle ID $t$, define the predecessor and successor circuits as follows.
+
+- $P(t)$ returns the ID of the triangle whose arrow enters $t$.
+- $S(t)$ returns the ID of the triangle whose arrow leaves $t$.
+
+Given $t$, compute its three corner coordinates, look up their colors, and use the rule to tell which sides have arrows and where they point. This takes a constant number of calls to $C$ and arithmetic on $O(b)$-bit coordinates. The circuits therefore have polynomial size and work directly from the implicit grid.
+
+When there is no incoming arrow, set $P(t)=t$. When there is no outgoing arrow, set $S(t)=t$. Relabel the known boundary source as the all-zero vertex, and make unused bit strings isolated by setting $P(v)=S(v)=v$.
+
+#paragraph-marker() *A decoder for every endpoint.*~~ In the padded Sperner graph, the degree of a triangle counts its incoming and outgoing arrows together.
+
+- *Degree 1.* Trichromatic triangles and the designated boundary source.
+- *Degree 2.* The remaining triangles with both red and yellow corners and no blue corner.
+- *Degree 0.* All other triangles.
+
+Each vertex has at most one incoming and one outgoing arrow, so only degree-one vertices are unbalanced. Every unbalanced vertex other than the designated boundary source is therefore a trichromatic cell, and decoding its coordinates takes polynomial time. Consequently, we can use _any_ valid End-of-Line answer to solve a succinct Sperner instance, including an endpoint on a different path from the one that starts at zero. This is the search-reduction requirement from @sec-search-reductions.
 
 The reduction has polynomial cost in the circuit description and $b$, even though the represented graph has exponentially many vertices. End-of-Line is asked to supply an endpoint; the reduction does not find one by tracing a potentially exponential path. This distinction is what makes the Sperner existence argument a PPAD membership argument.
 
@@ -198,7 +288,18 @@ For a fixed-point application, one must additionally derive a suitable polynomia
 
 = The connection to Nash computation
 
-Membership reduces approximate Nash to End-of-Line via a fixed-point construction. Hardness reduces End-of-Line to a game whose every sufficiently accurate equilibrium decodes to a valid endpoint.
+The chain in @fig-nash-reductions shows why approximate Nash is in PPAD. The fixed-point formulation reduces approximate Nash to approximate Brouwer. A Sperner coloring encodes the fixed-point search, and @sec-ppad-encoding reduces succinct Sperner to End-of-Line.
+
+#figure(
+  image(
+    "figures/tfnp/nash_reductions.svg",
+    width: 8cm,
+    alt: "Nash, Brouwer, and Sperner ascend toward a PPAD box labeled via End-of-Line. Dashed arrows show the composed reductions from Nash and Brouwer to End-of-Line. A separate upward arrow marks the inclusion of PPAD in FNP.",
+  ),
+  caption: [Polynomial-time search reductions lead from approximate Nash to PPAD's defining problem, End-of-Line. The dashed arrows compose the reductions. The top arrow shows that PPAD is contained in FNP.],
+) <fig-nash-reductions>
+
+Hardness reduces End-of-Line to a game whose every sufficiently accurate equilibrium decodes to a valid endpoint.
 
 #lecture-link("ppad_completeness", none)[] uses action probabilities as circuit variables and payoff incentives to enforce gate relations #citep(<dgp09>, <chen2009settling>). The gates, payoff normalization, and approximation tolerance must be specified. PPAD-completeness concerns worst-case instances; a long path-following algorithm alone proves no lower bound on all algorithms.
 
@@ -221,6 +322,48 @@ Membership reduces approximate Nash to End-of-Line via a fixed-point constructio
   *(b)* This is wrong because the implication $Q(f(x), y) ==> R(x, g(x, y))$ must hold for every solution $y$ of $f(x)$. Arbitrary values on non-encodings can create endpoints that encode no cell. For example, $S(v) = v + 1$ and $P(v) = v - 1$ make $u$ a source whenever $u$ and $u + 1$ are non-encodings and $u - 1$ is a cell. Setting $P(v) = S(v) = v$ on non-encoding fixes this.
 
   *(c)* This is wrong because the reduction goes in the wrong direction. Mapping End-of-Line instances to Sperner instances shows that Sperner is PPAD-hard. To show membership in PPAD, we require a reduction from Sperner to End-of-Line.
+]
+
+#block(breakable: false)[
+#exercise[Why the totality condition matters][
+  Consider the _non-total endpoint problem_: given circuits $P,S$, find an unbalanced vertex $v != 0$, using the edge rule of @sec-end-of-line. No condition is imposed on the degrees of $0$, and $0$ is never an allowed output.
+
+  A problem is _FNP-complete_ if it is in FNP and every FNP problem reduces to it as in @sec-search-reductions. You may use that search SAT is FNP-complete and that search reductions compose.
+  #enum(
+    numbering: "(a)",
+    [Given a Boolean formula $F$ on $m$ variables, construct circuits on $m+2$ bits whose only edges are $(1,a,0) -> (1,a,1)$ for assignments $a$ satisfying $F$. Prove that the non-total endpoint problem is FNP-complete.],
+    [Apply the total End-of-Line convention to the same circuits. Why does extracting the assignment bits no longer give a valid decoder? What would a polynomial-time decoder for this construction imply?],
+    [Suppose search SAT reduces to some problem $Q$ in TFNP. Show that $"NP"="coNP"$, even though the reduction is only required to decode correctly on satisfiable formulas.],
+  )
+] <ex-totality-condition>
+]
+
+#solution[
+  #parbreak()
+  *(a)* Write each vertex as $v=(b,a,t)$, with $b,t in {0,1}$ and $a in {0,1}^m$. Write $F(a)=1$ when $a$ satisfies $F$. Define the circuits on every input by
+  $
+    S(v) &= cases(
+      (1,a,1) & "if " v=(1,a,0) " and " F(a)=1,
+      v & "otherwise,",
+    ) \
+    P(v) &= cases(
+      (1,a,0) & "if " v=(1,a,1) " and " F(a)=1,
+      v & "otherwise.",
+    )
+  $
+  Both circuits can be constructed in polynomial time using $O(|F|+m)$ gates. They copy $(b,a)$ unchanged. With $z=b and F(a)$, their last output bits are $t or z$ for $S$ and $t and not z$ for $P$.
+
+  An edge requires $S(v)!=v$, which happens only for $v=(1,a,0)$ with $F(a)=1$. Then $S(v)=(1,a,1)$ and $P(S(v))=v$, so these are exactly the specified edges. Each satisfying $a$ gives a source and a sink; all other vertices are isolated. The leading bit keeps $0$ isolated even when the all-zero assignment satisfies $F$.
+
+  Set $f(F)=(P,S)$ and let $g$ return the middle $m$ bits of a vertex. Whenever $F$ is satisfiable, an endpoint exists and every endpoint decodes to a satisfying assignment. This is a search reduction from search SAT, proving FNP-hardness by composition. For arbitrary circuits on $n$ bits, a witness is an $n$-bit vertex, and its degrees can be checked with a constant number of circuit evaluations. Thus the endpoint problem is in FNP.
+
+  *(b)* The vertex $0$ is isolated, hence balanced, so it is now a valid output for every $F$. Its middle bits are the all-zero assignment, which need not satisfy $F$ (for example, take the one-variable formula $F(a)=a_1$). If a polynomial-time decoder $g$ worked for this construction, then for every satisfiable $F$, $g(F,0)$ would have to satisfy $F$. We could decide SAT by computing $g(F,0)$ and checking the assignment, implying $"P"="NP"$.
+
+  *(c)* Let $(f,g)$ be such a reduction. To certify that $F$ is unsatisfiable, provide a valid solution $y$ to $f(F)$ for which $g(F,y)$ is not a satisfying assignment of $F$. An output that is not a valid assignment is also considered not to satisfy $F$.
+
+  If $F$ is unsatisfiable, totality guarantees a valid $y$, and no decoded assignment can satisfy $F$. If $F$ is satisfiable, every valid $y$ must decode to a satisfying assignment. Thus the certificate exists exactly when $F$ is unsatisfiable.
+
+  Since $Q$ is polynomially balanced and $f$ is polynomial-time, the certificate has polynomial length in $|F|$. We can check both $Q(f(F),y)$ and whether $g(F,y)$ satisfies $F$ in polynomial time. Hence unsatisfiability is in NP, so $"NP"="coNP"$. This is the certificate argument of @rem-np-conp.
 ]
 
 #lec_bibliography("meta/refs.bib")
