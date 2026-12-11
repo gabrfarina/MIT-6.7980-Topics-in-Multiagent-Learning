@@ -49,8 +49,6 @@ The paper's extension to $n$ parties follows the same principle: each party is c
 // The protocol and conversation calibration are recalled briefly; trim the recap if the Task 4-6
 // sections already introduce them. Task 9 covers the general bound with the beta(T) term.
 
-#note-status[Draft section for L13 (Tasks 7 and 8) - work in progress.]
-
 = Conversation calibration implies fast agreement <sec-calibrated-agreement>
 
 #citet(<aaronson2005complexity>) showed that two Bayesian agents with a common prior who take turns announcing their posterior estimates of a quantity reach approximate agreement after a number of rounds that does not depend on how much private information they hold. In this section we see that the same kind of guarantee survives when we drop both the prior and Bayesian rationality, and only ask each agent to satisfy a statistical property of its predictions, _conversation calibration_. The result is due to #citet(<collina2025tractable>).
