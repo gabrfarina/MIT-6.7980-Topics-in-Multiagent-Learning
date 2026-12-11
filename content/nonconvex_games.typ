@@ -323,9 +323,6 @@ The definition above gives a way to turn a function $f$ into a strategy modifica
 
 The three cases recover constant deviations, projected translations, and a family of affine deviations. Unlike external regret, the latter two allow the replacement action to depend on the learner's current action. The next section shows that projected gradient descent controls regret against the full class of proximal deviations, not just these examples.
 
-= Bibliography
-#lec_bibliography("meta/refs.bib", title: none)
-
 // Task 9
 #proof[
   #let prox = math.op("prox")
@@ -383,6 +380,9 @@ The three cases recover constant deviations, projected translations, and a famil
 *Implication for local $Phi$-equilibria.* As seen above, for linear $f_(vv)(vy) = ip(vv, vy)$ with $norm(vv) <= delta$, $op("prox")_(f_(vv))(vx) = Pi_(cX)(vx - vv)$,
 which is a deviation that moves $vx$ by at most $delta$ by (@eq-projection). Hence, gradient descent with $eta = D / (G sqrt(T))$
 has regret at most $D G sqrt(T)$ against all such $delta$-local deviations simultaneously.
+
+= Bibliography
+#lec_bibliography("meta/refs.bib", title: none)
 
 #changelog[
   - 2026-11-25: Diego de Lope contributed the recap of regret minimization and equilibrium computation.
