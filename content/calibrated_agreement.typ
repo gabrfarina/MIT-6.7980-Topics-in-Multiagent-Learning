@@ -2,16 +2,52 @@
 #import "meta/note-status.typ": note-status
 #show: gabri_notes.with(
   lec_num: 13,
-  date: [Thu, Oct 29, 2026],
+  date: [Thu, Nov 5, 2026],
   title: "Alignment (part I)",
   instructor: [Natalie Collina],
 )
 
+// Tasks 2 and 3. Introduce Bayesian agreement and motivate calibration.
+= Bayesian Agreement
+
+Suppose Alice and Bob want to estimate the same quantity $f(omega) in [0,1]$, where $omega$ is the unknown state of the world. They share a prior $P$ over states, and each sees a private signal, $S_A$ for Alice and $S_B$ for Bob. Let $H_t$ be the transcript after $t$ messages. At this point Alice's estimate is
+$ p_A^t = bb(E)_P [f(omega) bar.v S_A, H_t] $
+and Bob computes $p_B^t$ by conditioning on $S_B$ and $H_t$.
+
+In the _standard protocol_, Alice and Bob take turns announcing their current estimates (Aaronson, 2005). Each announcement gives the listener evidence about the speaker's private signal. Given his own signal and the transcript, Bob retains the states in which Alice would have made the announcement he just heard, and updates his estimate using the prior conditioned on those states. By exchanging forecasts, each party can learn from the other’s evidence even when the raw evidence is hard to share.
+
+*Example.* Let $X$ and $Y$ be independent fair bits, and let $f = (X + Y) / 2$. Alice sees $X = 1$ and announces $3/4$. Bob sees $Y = 0$. Since Alice would have announced $1/4$ had she seen $X = 0$, Bob infers $X = 1$ and announces $1/2$. Alice can now infer $Y = 0$, so both estimates are $1/2$. In this example the messages reveal the private signals. More generally, several possible signals can lead to the same announcement.
+
+== Communication and computation
+
+Aumann's agreement theorem says that under a common prior, if the two posterior expectations are common knowledge, then they are equal. Aaronson (2005) asks how much communication is needed to get close. For any fixed failure probability, a discretized protocol can bring the estimates within $epsilon.alt$ with $O(1 / epsilon.alt^2)$ bits of communication, independently of how much private information the agents hold. The probability is over the state drawn from the prior.
+
+A short transcript can be expensive to interpret. Bob has to work out what Alice would have announced under the different private signals she could have received. In later rounds, each of those hypothetical announcements depends on how Alice would have interpreted Bob's earlier messages. Aaronson gives a sampling-based simulation of a smoothed protocol under sampling assumptions, with a runtime bound that is independent of the number of bits of private information but exponential in a power of $1 / epsilon.alt$. For a human and an AI model, even specifying a common prior over the outcome and both parties' signals can be difficult.
+
+== From Bayesian forecasts to calibration
+
+The Bayesian protocol gives us a reason to exchange forecasts. Computing exact posteriors can be difficult. If the same human and AI make predictions together repeatedly and eventually see the outcomes, we can ask for a simpler property. When the model says there is a 70% chance of rain, does it rain on roughly 70% of those days? This is the idea of _calibration_. It gives us a way to assess forecasts using the reported probabilities and the observed outcomes, without specifying a shared prior.
+
+Can a calibration condition also give us the fast agreement we saw in the Bayesian protocol? To answer that, we will need to account for what each party hears before making its next forecast.
+
+// Task 6 (L13): why conversation calibration conditions only on the other party's previous prediction.
+// I was not sure where to put my section but this seemed like the best but feel free to move if anyone else has opinions
+
+== Why only the previous round? <sec-ca-why-previous>
+
+@def-ca-perfect-cc conditions on more than ordinary calibration, which looks only at the speaker's own prediction, but on much less than Bayesian rationality. A Bayesian agent with a correct prior is unbiased conditionally on everything it has observed, including the whole conversation. Conditioning only on the other party's last prediction is enough for the agreement theorem, and conditioning on more would be both unnecessary and too expensive #citep(<collina2025tractable>).
+
+#paragraph-marker() *More is not needed.*~~
+The proof only compares each round with the one before it, so it only uses the cells defined by the pair $(p^(t, k-1), p^(t, k))$. Conditioning on the entire conversation would not improve the bound, since Bayesian agents satisfy that stronger property and their bound has the same $O(1 \/ (eps^2 delta))$ form.
+
+#paragraph-marker() *More is too expensive.*~~
+In the approximate version of @rem-ca-approximate, the previous prediction is located up to one of $B = 1 \/ g(T)$ buckets, so conditioning on the previous round creates $B$ subsequences of days per round. Conditioning on the whole conversation would instead create up to $B^(k-1)$ subsequences at round $k$, one for each history of bucketed predictions. The paper's construction runs a separate online calibration algorithm on each subsequence, and each algorithm learns only from the days in its own subsequence, so this would require exponentially many algorithms and exponentially many days.
+
+The paper's extension to $n$ parties follows the same principle: each party is conversation-calibrated with respect to each other party separately, rather than to all of them jointly.
+
 // Tasks 7 and 8 (L13): the agreement theorem for conversation-calibrated agents and its proof sketch.
 // The protocol and conversation calibration are recalled briefly; trim the recap if the Task 4-6
 // sections already introduce them. Task 9 covers the general bound with the beta(T) term.
-
-#note-status[Draft section for L13 (Tasks 7 and 8) - work in progress.]
 
 = Conversation calibration implies fast agreement <sec-calibrated-agreement>
 
@@ -48,21 +84,6 @@ Like ordinary calibration, this is a property of a sequence of predictions, not 
 #remark[Approximate conversation calibration][
   No online algorithm can be exactly unbiased conditionally on every possible value of the other party's previous prediction. The definition of #citet(<collina2025tractable>) relaxes @def-ca-perfect-cc in two ways. First, the previous prediction $p^(t, k-1)$ is only located up to a bucket of width $g(T)$. Second, the predictions on each resulting subsequence $S$ only need to be within $ell_1$-distance $f(abs(S))$ of a perfectly calibrated sequence, where $f$ grows sublinearly. Such an agent is called _$(f, g)$-conversation-calibrated_. Such conditions can be enforced by efficient online algorithms without any prior. The analysis below then goes through with additive error terms that depend on $f$ and $g$; after normalizing the squared error by $T$, these terms vanish as $T -> infinity$ for suitable choices of $f$ and $g$. The resulting bound on the number of rounds, which involves a quantity $beta(T)$, is discussed in @sec-ca-approx-bound.
 ] <rem-ca-approximate>
-
-// Task 6 (L13): why conversation calibration conditions only on the other party's previous prediction.
-// I was not sure where to put my section but this seemed like the best but feel free to move if anyone else has opinions
-
-== Why only the previous round? <sec-ca-why-previous>
-
-@def-ca-perfect-cc conditions on more than ordinary calibration, which looks only at the speaker's own prediction, but on much less than Bayesian rationality. A Bayesian agent with a correct prior is unbiased conditionally on everything it has observed, including the whole conversation. Conditioning only on the other party's last prediction is enough for the agreement theorem, and conditioning on more would be both unnecessary and too expensive #citep(<collina2025tractable>).
-
-#paragraph-marker() *More is not needed.*~~
-The proof only compares each round with the one before it, so it only uses the cells defined by the pair $(p^(t, k-1), p^(t, k))$. Conditioning on the entire conversation would not improve the bound, since Bayesian agents satisfy that stronger property and their bound has the same $O(1 \/ (eps^2 delta))$ form.
-
-#paragraph-marker() *More is too expensive.*~~
-In the approximate version of @rem-ca-approximate, the previous prediction is located up to one of $B = 1 \/ g(T)$ buckets, so conditioning on the previous round creates $B$ subsequences of days per round. Conditioning on the whole conversation would instead create up to $B^(k-1)$ subsequences at round $k$, one for each history of bucketed predictions. The paper's construction runs a separate online calibration algorithm on each subsequence, and each algorithm learns only from the days in its own subsequence, so this would require exponentially many algorithms and exponentially many days.
-
-The paper's extension to $n$ parties follows the same principle: each party is conversation-calibrated with respect to each other party separately, rather than to all of them jointly.
 
 == The agreement theorem
 
@@ -138,6 +159,8 @@ The middle term cancels since $sum_(t in S) (m - y^t) = abs(S) m - sum_(t in S) 
 ]
 
 Informally, each round in which at least a $delta$ fraction of the days remain in conversation after that round removes at least $eps^2 delta T$ from a potential that starts at most at $T$ and never becomes negative. So there can be at most about $1 \/ (eps^2 delta)$ such rounds.
+
+
 
 == Agreement under approximate calibration <sec-ca-approx-bound>
 
