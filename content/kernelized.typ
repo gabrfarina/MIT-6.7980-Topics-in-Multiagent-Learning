@@ -275,6 +275,44 @@ The kernel is $Z_"source"$. The empty path at the destination contributes one; o
 
 Every source-to-destination path has a unique first edge, which proves the recurrence. Evaluating it takes $O(|N|+|E|)$ operations. This is the path-kernel setting studied by #citet(<Takimoto03:Path>); acyclicity is what makes this single backward pass sufficient.
 
+Evaluating this kernel $d+1$ times costs $O(|E|(|N|+|E|))$ per round. One extra pass removes the factor of $|E|$.
+
+#paragraph-marker() *A whole iteration for paths.*~~ Set $vz=vb_t$ and $vw=vone$, so that $q_e=b_(t,e)$. Besides the backward pass above, compute a forward pass in topological order from the source:
+$ W_"source"=1, quad W_v=sum_(e=(u,v)) q_e W_u quad (v != "source"). $
+Then $W_v$ is the total weight of the paths from the source to $v$, just as $Z_v$ is the total weight of the paths from $v$ to the destination. Incoming edges of the source are ignored, mirroring the way the backward pass ignores outgoing edges of the destination. Both passes terminate at the same number, $W_"destination"=Z_"source"$, because each one totals the weight of every source-to-destination path exactly once. An implementation can compare them as a test.
+
+#lemma[Edge marginals from one pair of passes][
+  The mean strategy played by vertex MWU/OMWU has coordinates
+  $ x_(t,e)=frac(W_u q_e Z_v, Z_"source") quad (e=(u,v) in E). $
+  Computing both passes and all $|E|$ marginals takes $O(|N|+|E|)$ arithmetic operations.
+]
+#proof[
+  Fix $e=(u,v)$. Cutting a path at $e$ maps the source-to-destination paths that traverse $e$ to the pairs consisting of a source-to-$u$ path and a $v$-to-destination path. The map is well defined because a path in an acyclic graph repeats no vertex and therefore traverses $e$ at most once. Concatenation inverts it: joining any source-to-$u$ path, the edge $e$, and any $v$-to-destination path yields a walk from the source to the destination, and in an acyclic graph every walk is a path, since a repeated vertex would close a cycle. The map is thus a bijection, and weights multiply along a concatenation, so the paths through $e$ have total weight $W_u q_e Z_v$. By @thm:kernel-mean, $x_(t,e)$ is the probability that a vertex drawn from $vlambda_t$ uses $e$, which is that weight divided by the normalizer $Z_"source"$.
+
+  Each pass processes every edge once. Each of the $|E|$ marginals then costs three multiplications and one division.
+]
+
+#block(breakable: false)[
+  #example[Marginals on a small DAG][
+    Take the graph below, with source $s$, destination $t$, and the edge weights shown. In coordinates $(s u, s v, u t, v t, u v)$ these weights are $(2,3,5,7,1)$. The graph has three paths, $s u t$, $s v t$, and $s u v t$, of weights $2 dot 5=10$, $3 dot 7=21$, and $2 dot 1 dot 7=14$.
+    #figure(
+      caption: [The DAG of @ex:diamond-path, with its edge weights $q_e$.],
+    )[
+      #image(
+        "figures/kernelized/dag_example.svg",
+        width: 6.5cm,
+        alt: "A diamond-shaped DAG with source s and destination t, intermediate nodes u and v, and edges s to u weight 2, s to v weight 3, u to t weight 5, v to t weight 7, and u to v weight 1.",
+      )
+    ]
+
+    The backward pass gives $Z_t=1$, then $Z_v=q_(v t)Z_t=7$, then $Z_u=q_(u t)Z_t+q_(u v)Z_v=5+1 dot 7=12$, and finally $Z_s=q_(s u)Z_u+q_(s v)Z_v=2 dot 12+3 dot 7=45$, which is the total path weight $10+21+14$. The forward pass gives $W_s=1$, then $W_u=q_(s u)W_s=2$, then $W_v=q_(s v)W_s+q_(u v)W_u=3+1 dot 2=5$, and $W_t=q_(u t)W_u+q_(v t)W_v=5 dot 2+7 dot 5=45$, which equals $Z_s$ as it must. The marginals are
+    $ vx=(frac(24,45), frac(21,45), frac(10,45), frac(35,45), frac(14,45))=(frac(8,15),frac(7,15),frac(2,9),frac(7,9),frac(14,45)). $
+    Each one can be read off the three path weights directly. For instance, $s u$ is used by $s u t$ and by $s u v t$, and indeed $(10+14)\/45=24\/45$.
+
+    These marginals satisfy one conservation identity per node. The source has $x_(s u)+x_(s v)=1$. The node $u$, with one incoming and two outgoing edges, has $x_(u t)+x_(u v)=x_(s u)$, and the node $v$, with two incoming and one outgoing, has $x_(s v)+x_(u v)=x_(v t)$. The identities hold in every DAG: a path visits an intermediate node $w$ if and only if it uses exactly one incoming edge of $w$, and if and only if it uses exactly one outgoing edge of $w$, so by @thm:kernel-mean both sums equal the probability that the drawn path visits $w$. They are the path-polytope counterpart of the sequence-form identity $sum_(a in A(I)) x_(t,I a)=x_(t,p(I))$ of @sec-efg-kernel, and they give a second test of an implementation.
+  ] <ex:diamond-path>
+]
+
 == Resource allocations <sec-allocations>
 
 For the one-hot allocation representation, let $F_(j)(r)$ be the total weight of allocations of $r$ units to the first $j$ battlefields. With $q_(j,s)=z_(j,s)w_(j,s)$, the recurrence is
@@ -318,7 +356,7 @@ python3 scripts/blotto/kernelized_mwu.py \
 
 The script reports the average marginals and the value of a best response against both the last and the average strategy. A best response uses the same budget recurrence with a maximum over splits and additive payoffs. This gives the best payoff of any feasible allocation against the chosen strategy.
 
-== Extensive-form games
+== Extensive-form games <sec-efg-kernel>
 
 We finish with the sequence-form polytope. Besides evaluating one kernel in linear time, we will share computation across the $d+1$ evaluations to implement an entire learning round in linear time.
 
@@ -493,5 +531,13 @@ The exact identities above use real arithmetic. In an implementation, logarithms
         [Allocations (@sec-allocations[§])], [$O(B(R+1)^2)$], [$O(B^2(R+1)^3)$], [$O(B(R+1)^2)$],
         [EFGs (@thm:sequence-kernel[Thm.])], [$O(d)$], [$O(d^2)$], [$O(d)$],
       )
+  ]
+
+  #block(breakable: false)[
+    #remark[The paired tables are instances of @thm:mean-gradient][
+    Three of the examples in @sec-kernel-examples already attain the last column, recovering the whole mean from a pair of tables rather than from $d+1$ separate kernel evaluations. In each case one table evaluates $Z(vb)$, its recurrence being the circuit of @thm:mean-gradient with one gate per table entry, and the other table holds the partial derivatives of $Z$ with respect to the first table's entries. Each pair is therefore one forward evaluation and one backpropagation.
+
+    In @sec-dag-paths the backward table evaluates $Z=Z_"source"$, and the forward table is its adjoint, $W_u=partial Z\/partial Z_u$. Both quantities obey the recurrence $f_u=sum_(e=(p,u)) q_e f_p$ away from the source and equal $1$ at it. In @sec-allocations it is the prefix table that evaluates $Z=F_(B)(R)$, and the suffix table is its adjoint, $S_(j+1)(R-r)=partial Z\/partial F_(j)(r)$. The sum over $r$ in that section's marginal formula is the chain rule collecting one term per use of $q_(j,s)$, which enters $F_(j)(r)$ for every $r>=s$. In @sec-efg-kernel the backward pass evaluates $Z$ through $B_(I a)$ and $Z_I$, while the forward pass propagates the rescaled adjoint $x_(t,p(I))=(Z_I\/Z) partial Z\/partial Z_I$, so it delivers the mean coordinates themselves instead of raw derivatives.
+    ]
   ]
 ]
