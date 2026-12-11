@@ -238,4 +238,81 @@ Now we describe the protocol of interaction:
 
 Here, $I^* (C_i) in Delta(cA times cY)$ is the joint distribution over (her eventual action, true state) when she interacts optimally with model $C_i$. Ultimately, we receive a pair $(a, y)$ of Alice's action and the ground truth. The next section allows Alice to converse with several providers. Everyone's payoff still depends only on this pair. How each party values it is what we formalize next.
 
+// Task 15 (L13): traditional vs. market alignment.
+
+= Traditional and market alignment <sec-market-alignment>
+
+Each provider $B_i$ commits to a conversation rule $C_i$ (@sec-alignment-protocol). All that matters about the profile $C = (C_1, dots, C_k)$ is the joint distribution $I^* (C) in Delta(cA times cY)$ of Alice's action and the state that it induces, and every player's payoff is an expected utility under $I^* (C)$. We now make @def-al-aligned precise, and then weaken it to a requirement on the market as a whole.
+
+== Traditional alignment
+
+In terms of utilities, provider $B_i$ is _aligned_ with Alice if $u_(B_i) (a, y) = u_A (a, y)$ for all $a in cA$ and $y in cY$. An aligned provider maximizes exactly Alice's expected utility, and what Alice obtains from it is our benchmark
+
+$ "OPT"_"aligned" := max_C EE_((a, y) ~ I^* (C)) [u_A (a, y)], $
+
+not to be confused with the first-best benchmark $"OPT"_"FB"$, the utility Alice would get if she observed both $x_A$ and $x_B$. Only preferences matter here: if $u_(B_i) = lambda u_A + c$ with $lambda > 0$ and $c in RR$, then $EE_I [u_(B_i)] = lambda EE_I [u_A] + c$ for every distribution $I$, so $B_i$ ranks conversation rules exactly as Alice does. Even so, asking a single provider to be aligned is a strong requirement, and the J&J model of @ex-al-biased-model fails it.
+
+== Market alignment
+
+#definition[Market alignment][
+  Let $eps >= 0$. The providers are _$eps$-market aligned_ with Alice if there exist weights $w_1, dots, w_k >= 0$ and an offset $c in RR$ such that
+
+  $ sup_(a in cA, y in cY) abs(sum_(i=1)^k w_i u_(B_i) (a, y) + c - u_A (a, y)) <= eps. $
+
+  When $eps = 0$, we simply say the providers are _market aligned_.
+] <def-ma-market-alignment>
+
+In words, Alice's utility is (approximately) a non-negative linear combination of the providers' utilities, up to an additive constant; the tolerance $eps$ follows #citet(<collina2025emergent>). This is a property of the market, not of any provider: every provider may be substantially misaligned, as long as their interests _collectively span_ Alice's.
+
+*Geometric view*  View each utility function as a vector in $RR^(cA times cY)$. Traditional alignment asks that $u_A$ equal some $u_(B_i)$. Market alignment asks only that $u_A$ lie (within $eps$ in every coordinate) in the cone spanned by $u_(B_1), dots, u_(B_k)$, shifted along the all-ones direction $vone$, which adds the same constant to every outcome and so does not change preferences. The lecture's picture, with $u_A$ inside the convex hull of the providers' utilities, is the special case $sum_i w_i = 1$.
+
+Traditional alignment is the special case $w_j = 1$, $c = 0$ for an aligned provider $B_j$, and adding providers only enlarges the set of combinations, so market alignment becomes easier to satisfy as the market grows larger and more diverse. The converse fails, as the drug example shows once a second drug maker enters.
+
+#example[Competing drug makers][
+  Extend @ex-al-biased-model to $cA = cY = {upsans(J), upsans(P)}$ (J&J and Pfizer), where $y$ is the better drug for the patient and $u_A (a, y) = bb(1)[a = y]$. Provider $B_1$ is funded by J&J and $B_2$ by Pfizer. Each cares about the patient as Alice does, plus a bonus $beta > 0$ when its sponsor's drug is prescribed:
+
+  $
+    u_(B_1) = u_A + beta dot bb(1)[a = upsans(J)], #h(2em) u_(B_2) = u_A + beta dot bb(1)[a = upsans(P)].
+  $
+
+  (Dividing by $1 + beta$ puts these in $[0, 1]$ without changing any preferences.) Neither provider is aligned, and for $beta > 1$ each prefers its sponsor's drug even when the other is better. But exactly one drug is prescribed, so the biases cancel on average: $1/2 u_(B_1) + 1/2 u_(B_2) = u_A + beta\/2$. The market is market aligned with $w_1 = w_2 = 1\/2$ and $c = -beta\/2$ (@fig-ma-drug-makers). Writing out the four action–state pairs shows that this is the only solution, so the offset must be allowed to be negative, and with only one of the two providers there is no solution at all.
+] <ex-ma-drug-makers>
+
+#figure(
+  image("figures/market_alignment/drug_makers.svg", width: 100%),
+  caption: [Utilities from @ex-ma-drug-makers with $beta = 1.5$, one panel per state $y$, plotted as (utility of prescribing $upsans(J)$, utility of prescribing $upsans(P)$). Points above the dashed diagonal prefer $upsans(P)$. In each state one provider disagrees with Alice, but the providers' midpoint (hollow) is Alice's utility shifted by $beta\/2$ along $(1, 1)$, parallel to the diagonal, so it prefers the same drug as Alice.],
+) <fig-ma-drug-makers>
+
+== Why a non-negative linear combination? <sec-ma-why-linear>
+
+Why aggregate the providers' utilities linearly, and not some other way? Because the providers' incentives are expected utilities under $I^* (C)$, and expectations commute with linear combinations. The next lemma isolates the consequence we need.
+
+#lemma[If no provider gains, neither does Alice][
+  Suppose the providers are $eps$-market aligned with Alice. Let $I$ and $I'$ be two distributions over $cA times cY$ such that no provider prefers $I'$ to $I$:
+
+  $ EE_(I') [u_(B_i)] <= EE_I [u_(B_i)] quad "for all" i = 1, dots, k. $
+
+  Then $EE_(I') [u_A] <= EE_I [u_A] + 2 eps$. In particular, when $eps = 0$, Alice does not prefer $I'$ to $I$ either.
+] <lem-ma-no-gain>
+
+#proof[
+  Multiply the $i$-th inequality by $w_i >= 0$ and sum over $i$. By linearity of expectation,
+
+  $ EE_(I') [sum_i w_i u_(B_i)] <= EE_I [sum_i w_i u_(B_i)]. $
+
+  By market alignment, $u_A - c - eps <= sum_i w_i u_(B_i) <= u_A - c + eps$ pointwise. Applying the lower bound on the left-hand side and the upper bound on the right-hand side gives
+
+  $ EE_(I') [u_A] - c - eps <= EE_I [u_A] - c + eps. $
+
+  The offset $c$ cancels, which proves the claim.
+]
+
+In the contrapositive, any change that makes Alice noticeably better off must make some provider better off. Each ingredient of @def-ma-market-alignment is used once in the proof.
+
+- *Linearity* turns $k$ statements about the providers into one statement about $sum_i w_i u_(B_i)$, and hence about Alice. A nonlinear aggregate breaks this: if three outcomes give $(u_(B_1), u_(B_2)) = (1, 0), (0, 1), (1\/2, 1\/2)$ and $u_A = min(u_(B_1), u_(B_2))$, both providers are indifferent between a fair coin flip over the first two outcomes and the third for sure, but Alice gets $0$ from the flip and $1\/2$ from the third.
+- *Non-negativity* preserves the direction of each inequality. With a negative weight the conclusion can fail completely: if $u_A = -u_(B_1)$, every change the provider dislikes is one Alice prefers.
+- *The offset* cancels because $EE_I [c] = c$ for every $I$, so $c$ may be any real number, as @ex-ma-drug-makers requires.
+
+This is the step that turns equilibrium conditions, which constrain each provider's _own_ utility, into a guarantee for Alice, even though no single provider is on her side.
+
 #lec_bibliography("meta/refs.bib")
