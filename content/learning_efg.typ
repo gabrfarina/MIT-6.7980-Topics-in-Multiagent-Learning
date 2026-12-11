@@ -199,71 +199,92 @@ Pseudocode for CFR is given in @algo:cfr. Note that the implementation is parame
 
 == Learning using self-play
 
-The CFR algorithm can be used to learn a Nash equilibrium in a two-player zero-sum game by letting two regret minimizers play against each other. The two regret minimizers exchange their sequence-form strategies at every iteration according to the #lecture-link("learning_intro", <sec-learning-zero-sum>)[canonical self-play setup].
+The CFR algorithm can be used to learn a Nash equilibrium in a two-player zero-sum game by letting two regret minimizers play against each other. The two regret minimizers exchange their sequence-form strategies at every iteration according to the #lecture-link("learning_intro", <sec-learning-zero-sum>)[canonical self-play setup]. When a full traversal of the tree on every iteration is too expensive, sampling-based variants of CFR can be used instead; see #ref(<sec-mccfr>, supplement: [Appendix]).
 
 = Bibliography for this lecture
 
 #lec_bibliography("meta/refs.bib", title: none)
 
-= Appendix: Solution to @ex:cfr-regret-small <sec-cfr-proof-small>
+#appendix[
+  = Appendix: Solution to @ex:cfr-regret-small <sec-cfr-proof-small>
 
   #solution[
     #set math.equation(numbering: "(1)")
 
-    On the Jack branch of Player~1's TFDP in Kuhn poker (@ex:cfr-kuhn and @ex:cfr-kuhn-notation), Player~1 first acts at $j_1$, choosing between $sans("check")$ and $sans("raise")$. Raising ends Player~1's decision branch (after Player~2 folds or calls, the hand ends). Checking leads to the observation point $k_2$, where the opponent either checks (the hand ends) or raises; in the latter case Player~1 acts again at $j_4$, choosing between $sans("fold")$ and $sans("call")$. So $p_(j_4) = (j_1 \, sans("check"))$, and the branch has four sequences in total. (We can ignore the Queen and King branches: the root observation point $k_1$ just adds up the values of its three independent children, so the regret bounds add.)
+    Each $R_j$ minimizes its own regret without knowing what the other regret minimizers are doing, so it is worth seeing why their regrets add up to a bound for the whole tree. Let us do this on the smallest example where something interesting happens: one decision point sitting below another. We take the Jack branch of the TFDP of Player~1 in Kuhn poker (@ex:cfr-kuhn), using the names from @ex:cfr-kuhn-notation. The player first acts at $j_1$, choosing between $sans("check")$ and $sans("raise")$. Raising ends the branch. Checking leads to the observation point $k_2$, where the opponent either checks (the hand ends) or raises; in the latter case the player acts again at $j_4$, choosing between $sans("fold")$ and $sans("call")$. So $p_(j_4) = (j_1 \, sans("check"))$, and the branch has four sequences in total. We can ignore the Queen and King branches: the root observation point $k_1$ just adds up the values of its three children, so whatever we prove for one branch holds for the others, and the regret bounds add.
 
-    Two local regret minimizers are at work, $R_(j_1)$ and $R_(j_4)$. At time $t$ they output $vb_(j_1)^((t))$ and $vb_(j_4)^((t))$, and @algo:cfr turns these into a sequence-form strategy by multiplying action probabilities along each path:
+    Two local regret minimizers are at work, $R_(j_1)$ and $R_(j_4)$. At time $t$ they output $vb_(j_1)^((t))$ and $vb_(j_4)^((t))$, and @algo:cfr turns these into a sequence-form strategy in the obvious way, the probability of a sequence being the product of the probabilities of the actions along it:
     $
       vx^((t))[j_1 a] = vb_(j_1)^((t))[a] \, quad
       vx^((t))[j_4 a] = vb_(j_1)^((t))[sans("check")] thin vb_(j_4)^((t))[a] .
     $ <eq:small-sf>
 
-    Write $vg^((t))[j]$ for the two-entry slice of $vg^((t))$ at decision point $j$ (and similarly $vx^*[j]$). Nothing happens after $j_4$, so $R_(j_4)$ sees $vg_(j_4)^((t)) = vg^((t))[j_4]$, and its expected value is $V^((t))[j_4] = ip(vg^((t))[j_4], vb_(j_4)^((t)))$. (The observation point $k_2$ passes this value up unchanged, since its other child is $tack.t$.) At $j_1$, $R_(j_1)$ sees the immediate utility plus the continuation value $V^((t))[j_4]$ below $sans("check")$:
+    What does each regret minimizer get to see? Write $vg^((t))[j]$ for the two entries of the utility vector $vg^((t))$ at decision point $j$. Nothing happens after $j_4$, so $R_(j_4)$ simply sees those two entries, $vg_(j_4)^((t)) = vg^((t))[j_4]$, and its expected value is $V^((t))[j_4] = ip(vg^((t))[j_4], vb_(j_4)^((t)))$. (The observation point $k_2$ passes this value up unchanged, since its other child is $bot$.) $R_(j_1)$ sees something richer. For $sans("raise")$ it sees the utility of that sequence. For $sans("check")$ it sees the utility of that sequence _plus_ the value $V^((t))[j_4]$ the player expects to collect further down:
     $
       vg_(j_1)^((t)) = vec(
         vg^((t))[j_1 sans("check")] + V^((t))[j_4],
         vg^((t))[j_1 sans("raise")]
       ) .
     $ <eq:small-cf>
-    This is what makes the utility _counterfactual_: $vb_(j_1)^((t))[sans("check")]$ does not appear.
+    This is what makes the utility _counterfactual_: the entry for $sans("check")$ is computed as if the player had checked for sure. The probability $vb_(j_1)^((t))[sans("check")]$ with which they actually check does not appear.
 
-    Two facts do the work. First, $V^((t))[j_1]$ equals the utility earned by the sequence-form strategy: multiplying (@eq:small-cf) against $vb_(j_1)^((t))$ and comparing with (@eq:small-sf),
+    Why does this lead to small regret on the whole branch? Two facts do the work. The first is that the value $V^((t))[j_1]$ computed at the root is exactly the utility that the sequence-form strategy earned. Indeed, multiplying out (@eq:small-cf) against $vb_(j_1)^((t))$ and comparing with (@eq:small-sf),
     $
       V^((t))[j_1]
       = vb_(j_1)^((t))[sans("check")] (vg^((t))[j_1 sans("check")] + V^((t))[j_4]) + vb_(j_1)^((t))[sans("raise")] thin vg^((t))[j_1 sans("raise")]
       = ip(vg^((t)), vx^((t))) .
     $ <eq:small-root>
-    Second, since $V^((t))[j] = ip(vg_j^((t)), vb_j^((t)))$, rearranging $upright("Reg")_j^((T)) = max_(vb_j^*) sum_t ip(vg_j^((t)), vb_j^* - vb_j^((t)))$ shows that against any fixed $vb_j^* in Delta(A_j)$,
+    The second is what each local regret minimizer guarantees: its regret $upright("Reg")_j^((T)) = max_(vb_j^*) sum_t ip(vg_j^((t)), vb_j^* - vb_j^((t)))$ is small. Rearranged, this says that against any fixed $vb_j^* in Delta(A_j)$,
     $
       sum_(t=1)^T V^((t))[j] >= sum_(t=1)^T ip(vg_j^((t)), vb_j^*) - upright("Reg")_j^((T)) .
     $ <eq:small-local>
 
-    Now pick any strategy $vx^* in cal(Q)$ to compare against, and let $vb^*$ be a behavioral strategy that induces it. (If $vx^*$ never checks, $vb_(j_4)^*$ can be anything.) Summing (@eq:small-root) over $t$, applying (@eq:small-local) to $R_(j_1)$ with comparator $vb_(j_1)^*$, and expanding $vg_(j_1)^((t))$ via (@eq:small-cf),
+    Now pick any strategy $vx^* in cal(Q)$ to compare against, and let $vb^*$ be a behavioral strategy that induces it. (If $vx^*$ never checks, $vb_(j_4)^*$ can be anything; it will get multiplied by zero.) Start at the root. Summing (@eq:small-root) over $t$ and using the guarantee (@eq:small-local) of $R_(j_1)$ with comparator $vb_(j_1)^*$, then expanding $vg_(j_1)^((t))$ with (@eq:small-cf),
     $
       sum_(t=1)^T ip(vg^((t)), vx^((t)))
       >= sum_(t=1)^T ip(vg^((t))[j_1], vb_(j_1)^*)
       + vb_(j_1)^*[sans("check")] sum_(t=1)^T V^((t))[j_4]
       - upright("Reg")_(j_1)^((T)) .
     $ <eq:small-step1>
-    Because $vb_(j_1)^*[sans("check")] in [0 \, 1]$ is a fixed nonnegative constant, we can multiply (@eq:small-local) for $R_(j_4)$ (with comparator $vb_(j_4)^*$) by $vb_(j_1)^*[sans("check")]$ and use $vb_(j_1)^*[sans("check")] thin vb_(j_4)^*[a] = vx^*[j_4 a]$:
+    The sum of the values at $j_4$ has shown up, multiplied by $vb_(j_1)^*[sans("check")]$. This is the comparator's probability of checking, a fixed number between $0$ and $1$, not the probability $vb_(j_1)^((t))[sans("check")]$ that CFR plays at time $t$; this is where the counterfactual utility pays off. A fixed nonnegative multiplier can be pulled through an inequality, so we can use the guarantee (@eq:small-local) of $R_(j_4)$ as well, with comparator $vb_(j_4)^*$. Since $vb_(j_1)^*[sans("check")] thin vb_(j_4)^*[a] = vx^*[j_4 a]$ by (@eq:small-sf), this reads
     $
       vb_(j_1)^*[sans("check")] sum_(t=1)^T V^((t))[j_4]
       >= sum_(t=1)^T ip(vg^((t))[j_4], vx^*[j_4]) - vx^*[j_1 sans("check")] thin upright("Reg")_(j_4)^((T)) .
     $ <eq:small-step2>
-    Substituting (@eq:small-step2) into (@eq:small-step1) and combining $ip(vg^((t))[j_1], vx^*[j_1]) + ip(vg^((t))[j_4], vx^*[j_4]) = ip(vg^((t)), vx^*)$ gives
+    Put (@eq:small-step2) into (@eq:small-step1). The two inner products that remain, $ip(vg^((t))[j_1], vx^*[j_1])$ and $ip(vg^((t))[j_4], vx^*[j_4])$, are the two halves of $ip(vg^((t)), vx^*)$, so
     $
       sum_(t=1)^T ip(vg^((t)), vx^((t)))
       >= sum_(t=1)^T ip(vg^((t)), vx^*)
       - upright("Reg")_(j_1)^((T)) - vx^*[p_(j_4)] thin upright("Reg")_(j_4)^((T)) .
     $
-    Since $vx^*[p_(j_4)] in [0 \, 1]$, we have $vx^*[p_(j_4)] thin upright("Reg")_(j_4)^((T)) <= max{0 \, upright("Reg")_(j_4)^((T))}$ (the $max$ is needed because a local regret can be negative, and scaling a negative number down by a factor in $[0 \, 1]$ makes it larger). Maximizing over $vx^* in cal(Q)$ yields
+    In words: compared to any fixed strategy, CFR lost at most the regret of $R_(j_1)$ plus the regret of $R_(j_4)$ scaled by how often the comparator reaches $j_4$. That scaling factor is in $[0 \, 1]$, so $vx^*[p_(j_4)] thin upright("Reg")_(j_4)^((T)) <= max{0 \, upright("Reg")_(j_4)^((T))}$. (The $max$ is needed: a local regret can be negative, and scaling a negative number down by a factor in $[0 \, 1]$ makes it larger.) Maximizing over $vx^*$,
     $
       upright("Reg")^((T)) <= max{0 \, upright("Reg")_(j_1)^((T))} + max{0 \, upright("Reg")_(j_4)^((T))} ,
     $
-    which is @thm:cfr-regret for this branch. The same step extends directly to deeper trees and observation points with multiple decision-point children, leaving each $upright("Reg")_j^((T))$ multiplied by $vx^*[p_j] in [0 \, 1]$.
+    which is @thm:cfr-regret for this branch.
+
+    Nothing in this computation is special to the example. If several decision points hang below the same observation point, all of their values show up in (@eq:small-step1) with the same multiplier and are handled like (@eq:small-step2). If the tree is deeper, we repeat the step one level at a time, and the multiplier in front of $upright("Reg")_j^((T))$ ends up being $vx^*[p_j]$, again a number in $[0 \, 1]$. One thing to keep in mind: since $vg_(j_1)^((t))$ contains $V^((t))[j_4]$, the utilities seen near the root have a larger range than the entries of $vg^((t))$, and the $O(sqrt(T))$ regret of regret matching comes with a constant that grows with the size of the subtree.
 
     #set math.equation(numbering: none)
   ]
+
+  = Appendix: Monte Carlo CFR <sec-mccfr>
+
+  Each iteration of @algo:cfr traverses the entire tree-form decision process. While this is linear in the size of the tree, the tree itself can grow exponentially with its depth, and a full traversal on every iteration can be prohibitively expensive. _Monte Carlo CFR (MCCFR)_ #citep(<lanctot2009monte>) avoids full traversals by only considering a sampled portion of the game tree on each iteration, while keeping the counterfactual values, and hence the regret updates, unchanged in expectation. As in #citet(<lanctot2009monte>), we consider two-player zero-sum games with perfect recall, with each local regret minimizer $R_j$ running #lecture-link("learning1", <sec-rm>)[regret matching].
+
+  *Sampled counterfactual values* On each iteration $t$, MCCFR samples a random set $Z^((t))$ of terminal nodes of the game tree, including each terminal node $z$ with some probability $q(z) > 0$. For a sequence $j a in Sigma$ of player $i$, let $Z_(j a)$ be the set of terminal nodes reached through $j a$. For $z in Z_(j a)$, let $u_(i)(z)$ be player $i$'s payoff at $z$, $w_(-i)(z)$ the external reach probability of $z$ (defined as for $w_(-i)(j)$ in @sec-cfr-values), and $w_(i)(j a, z)$ the probability that player $i$ plays their remaining actions from $j a$ to $z$. The counterfactual value of @sec-cfr-values is then
+  $ v_(i)^("cf")(j, a) = sum_(z in Z_(j a)) w_(-i)(z) dot w_(i)(j a, z) dot u_(i)(z). $
+  MCCFR replaces it with the _sampled counterfactual value_, which sums only over the sampled terminal nodes and divides each term by its sampling probability:
+  $ tilde(v)_(i)^("cf")(j, a) := sum_(z in Z^((t)) inter Z_(j a)) 1 / q(z) dot w_(-i)(z) dot w_(i)(j a, z) dot u_(i)(z). $
+  Since each term is included with probability $q(z)$, the sampled counterfactual value equals $v_(i)^("cf")(j, a)$ in expectation #citep(<lanctot2009monte>). Each $R_j$ observes the sampled values in place of the exact ones, and only the decision points on paths to sampled terminal nodes are updated. Taking $q(z) = 1$ for every terminal node recovers CFR. #citet(<lanctot2009monte>) introduce two sampling schemes:
+
+  + *Outcome sampling* samples a single terminal node per iteration, by simulating one play of the game in which each player follows a _sampling strategy_ (a strategy used only to choose the path) and chance follows its usual probabilities. Only the decision points on that one path are updated, so each iteration is very cheap. To ensure every terminal node can be sampled, player $i$'s sampling strategy gives every action some positive probability, for example by occasionally playing uniformly random actions. The drawback is that unlikely terminal nodes receive large weights $1 \/ q(z)$. If the opponent's sampling strategy is their actual strategy, the update needs only player $i$'s own strategy and the observed payoff, so outcome sampling can also be used for _online_ regret minimization, where player $i$ learns while playing an opponent whose strategy is unknown.
+
+  + *External sampling* samples only the actions _external_ to player $i$: at every opponent decision point and chance node, it samples a single action according to the opponent's current strategy or chance's probabilities, while at player $i$'s decision points it explores every action. Each terminal node is then sampled with probability exactly equal to its external reach probability, $q(z) = w_(-i)(z)$, so $w_(-i)(z) \/ q(z) = 1$ in the sampled counterfactual value and no term is divided by a small probability.
+
+  With high probability, the average regret of both schemes still decreases as $O(1 \/ sqrt(T))$, so they still compute an approximate equilibrium in self-play. Their bounds require more iterations than CFR, but each iteration is much cheaper. For outcome sampling, the bound is larger than that of external sampling by a factor of $1 \/ delta$, where $delta > 0$ is a lower bound on the sampling probabilities $q(z)$ of the terminal nodes that the opponent and chance can reach. For external sampling, the number of iterations grows by only a constant factor that depends on the desired confidence, while in balanced games (where the players make roughly equal numbers of decisions) each iteration costs $O(sqrt(abs(H)))$ instead of $O(abs(H))$, with $abs(H)$ the number of nodes in the game tree. Hence external sampling computes an approximate equilibrium in asymptotically less time than CFR #citep(<lanctot2009monte>).
+
+]
 
 #changelog[
   - 2025-10-09: Fixed typos (thanks Josh Rountree!).

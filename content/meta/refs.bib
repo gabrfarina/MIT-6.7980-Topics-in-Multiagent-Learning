@@ -1,5 +1,16 @@
 @string{IJCAI   = "International Joint Conference on Artificial Intelligence (IJCAI)"}
 
+@article{maskin2001markov,
+  title={Markov Perfect Equilibrium: I. Observable Actions},
+  author={Maskin, Eric and Tirole, Jean},
+  journal={Journal of Economic Theory},
+  volume={100},
+  number={2},
+  pages={191--219},
+  year={2001},
+  doi={10.1006/jeth.2000.2785}
+}
+
 @article{Wilson71,
   title={Computing equilibria of n-person games},
   author={Wilson, Robert},
@@ -321,14 +332,14 @@
   publisher = {Elsevier}
 }
 
-@article{Cai2024Jun,
-  author  = {Cai, Yang and Farina, Gabriele and Grand-Cl\'{e}ment, Julien and Kroer, Christian and Lee, Chung-Wei and Luo, Haipeng and Zheng, Weiqiang},
-  title   = {{Fast Last-Iterate Convergence of Learning in Games Requires Forgetful Algorithms}},
-  journal = {arXiv},
-  year    = {2024},
-  month   = jun,
-  eprint  = {2406.10631},
-  doi     = {10.48550/arXiv.2406.10631}
+@inproceedings{Cai2024Jun,
+  author    = {Cai, Yang and Farina, Gabriele and Grand-Cl\'{e}ment, Julien and Kroer, Christian and Lee, Chung-Wei and Luo, Haipeng and Zheng, Weiqiang},
+  title     = {{Fast Last-Iterate Convergence of Learning in Games Requires Forgetful Algorithms}},
+  booktitle = {Advances in Neural Information Processing Systems ({NeurIPS})},
+  volume    = {37},
+  year      = {2024},
+  eprint    = {2406.10631},
+  doi       = {10.48550/arXiv.2406.10631}
 }
 
 
@@ -337,7 +348,8 @@
   booktitle = {Advances in Neural Information Processing Systems ({NeurIPS})},
   title     = {Finite-Time Last-Iterate Convergence for Learning in Multi-Player Games},
   volume    = {35},
-  year      = {2022}
+  year      = {2022},
+  note      = {Extended version: arXiv:2204.09228, \emph{Tight Last-Iterate Convergence of the Extragradient and the Optimistic Gradient Descent-Ascent Algorithm for Constrained Monotone Variational Inequalities}}
 }
 
 @inproceedings{Anagnostides22:Last-Iterate,
@@ -435,6 +447,14 @@
   journal = {Advances in Neural Information Processing Systems ({NeurIPS})},
   volume  = {28},
   year    = {2015}
+}
+
+@inproceedings{rakhlin2013optimization,
+  title     = {Optimization, Learning, and Games with Predictable Sequences},
+  author    = {Rakhlin, Alexander and Sridharan, Karthik},
+  booktitle = {Advances in Neural Information Processing Systems ({NeurIPS})},
+  volume    = {26},
+  year      = {2013}
 }
 
 @article{chen2020hedging,
@@ -540,8 +560,11 @@
 @article{Selten75:Reexamination,
   author    = {Selten, Reinhard},
   journal   = {International journal of game theory},
+  number    = {1},
+  pages     = {25--55},
   publisher = {Springer},
   title     = {Reexamination of the perfectness concept for equilibrium points in extensive games},
+  volume    = {4},
   year      = {1975}
 }
 
@@ -558,9 +581,63 @@
 @article{vanDamme84:relation,
   author    = {{van Damme}, Eric},
   journal   = {International Journal of Game Theory},
+  number    = {1},
+  pages     = {1--13},
   publisher = {Springer},
   title     = {A relation between perfect equilibria in extensive form games and proper equilibria in normal form games},
+  volume    = {13},
   year      = {1984}
+}
+
+@book{vanDamme91:Stability,
+  author    = {{van Damme}, Eric},
+  title     = {Stability and Perfection of {N}ash Equilibria},
+  edition   = {2},
+  publisher = {Springer},
+  address   = {Berlin},
+  year      = {1991}
+}
+
+@incollection{Hillas02:Foundations,
+  author    = {Hillas, John and Kohlberg, Elon},
+  title     = {Foundations of Strategic Equilibrium},
+  booktitle = {Handbook of Game Theory with Economic Applications},
+  editor    = {Aumann, Robert J. and Hart, Sergiu},
+  volume    = {3},
+  chapter   = {42},
+  pages     = {1597--1663},
+  publisher = {Elsevier},
+  year      = {2002}
+}
+
+@article{Myerson78:Refinements,
+  author  = {Myerson, Roger B.},
+  journal = {International Journal of Game Theory},
+  number  = {2},
+  pages   = {73--80},
+  title   = {Refinements of the {N}ash Equilibrium Concept},
+  volume  = {7},
+  year    = {1978}
+}
+
+@article{Pimienta14:Equivalence,
+  author  = {Pimienta, Carlos and Shen, Jianfei},
+  journal = {International Journal of Game Theory},
+  number  = {2},
+  pages   = {395--402},
+  title   = {On the Equivalence between (Quasi-)Perfect and Sequential Equilibria},
+  volume  = {43},
+  year    = {2014}
+}
+
+@article{Blume94:Algebraic,
+  author  = {Blume, Lawrence E. and Zame, William R.},
+  journal = {Econometrica},
+  number  = {4},
+  pages   = {783--794},
+  title   = {The Algebraic Geometry of Perfect and Sequential Equilibrium},
+  volume  = {62},
+  year    = {1994}
 }
 
 @article{Mertens95:Two,
@@ -642,6 +719,32 @@
   year         = {2003}
 }
 
+@article{Silver18:AlphaZero,
+  author  = {Silver, David and Hubert, Thomas and Schrittwieser, Julian and Antonoglou, Ioannis and Lai, Matthew and Guez, Arthur and Lanctot, Marc and Sifre, Laurent and Kumaran, Dharshan and Graepel, Thore and Lillicrap, Timothy and Simonyan, Karen and Hassabis, Demis},
+  title   = {A general reinforcement learning algorithm that masters chess, shogi, and {G}o through self-play},
+  journal = {Science},
+  volume  = {362},
+  number  = {6419},
+  pages   = {1140--1144},
+  year    = {2018}
+}
+
+@article{Wu19:KataGo,
+  author  = {Wu, David J.},
+  title   = {Accelerating Self-Play Learning in {G}o},
+  journal = {arXiv},
+  url     = {https://arxiv.org/abs/1902.10565},
+  year    = {2019}
+}
+
+@inproceedings{Wang23:Adversarial,
+  author    = {Wang, Tony T. and Gleave, Adam and Tseng, Tom and Pelrine, Kellin and Belrose, Nora and Miller, Joseph and Dennis, Michael D. and Duan, Yawen and Pogrebniak, Viktor and Levine, Sergey and Russell, Stuart},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  pages     = {35655--35739},
+  title     = {Adversarial Policies Beat Superhuman {G}o {AI}s},
+  year      = {2023}
+}
+
 @article{Bertsimas97:Introduction,
   author    = {Bertsimas, D. and Tsitsiklis, J.N.},
   publisher = {Athena Scientific Belmont, MA},
@@ -672,6 +775,20 @@
   title     = {A Simplified Two-Person Poker},
   volume    = {1},
   year      = {1950}
+}
+
+@incollection{Kuhn53:Extensive,
+  address   = {Princeton, New Jersey},
+  author    = {H. W. Kuhn},
+  booktitle = {Contributions to the Theory of Games},
+  editor    = {H. W. Kuhn and A. W. Tucker},
+  pages     = {193--216},
+  publisher = {Princeton University Press},
+  series    = {Annals of Mathematics Studies, 28},
+  title     = {Extensive Games and the Problem of Information},
+  url       = {https://www.jstor.org/stable/j.ctt1b9x1zv.17},
+  volume    = {2},
+  year      = {1953}
 }
 
 @article{papadimitriou2008computing,
@@ -824,6 +941,212 @@
   doi = {10.1016/0890-5401(92)90048-K}
 }
 
+@inproceedings{chiang2012gradual,
+  title     = {Online Optimization with Gradual Variations},
+  author    = {Chiang, Chao-Kai and Yang, Tianbao and Lee, Chia-Jung and Mahdavi, Mehrdad and Lu, Chi-Jen and Jin, Rong and Zhu, Shenghuo},
+  booktitle = {Proceedings of the 25th Annual Conference on Learning Theory},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {23},
+  pages     = {6.1--6.20},
+  year      = {2012}
+}
+
+@inproceedings{daskalakis2018training,
+  title     = {Training {GANs} with Optimism},
+  author    = {Daskalakis, Constantinos and Ilyas, Andrew and Syrgkanis, Vasilis and Zeng, Haoyang},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2018}
+}
+
+@inproceedings{gidel2019negative,
+  title     = {Negative Momentum for Improved Game Dynamics},
+  author    = {Gidel, Gauthier and Hemmat, Reyhane Askari and Pezeshki, Mohammad and Le Priol, R{\'e}mi and Huang, Gabriel and Lacoste-Julien, Simon and Mitliagkas, Ioannis},
+  booktitle = {Proceedings of the Twenty-Second International Conference on Artificial Intelligence and Statistics},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {89},
+  pages     = {1802--1811},
+  year      = {2019}
+}
+
+@inproceedings{rakhlin2013online,
+  title     = {Online Learning with Predictable Sequences},
+  author    = {Rakhlin, Alexander and Sridharan, Karthik},
+  booktitle = {Proceedings of the 26th Annual Conference on Learning Theory},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {30},
+  pages     = {993--1019},
+  year      = {2013}
+}
+
+@article{hazan2010extracting,
+  title   = {Extracting Certainty from Uncertainty: Regret Bounded by Variation in Costs},
+  author  = {Hazan, Elad and Kale, Satyen},
+  journal = {Machine Learning},
+  volume  = {80},
+  number  = {2--3},
+  pages   = {165--188},
+  year    = {2010}
+}
+
+@article{korpelevich1976extragradient,
+  title   = {The Extragradient Method for Finding Saddle Points and Other Problems},
+  author  = {Korpelevich, G. M.},
+  journal = {Ekonomika i Matematicheskie Metody},
+  volume  = {12},
+  number  = {4},
+  pages   = {747--756},
+  year    = {1976}
+}
+
+@article{popov1980modification,
+  title   = {A Modification of the {Arrow}--{Hurwicz} Method for Search of Saddle Points},
+  author  = {Popov, L. D.},
+  journal = {Mathematical Notes of the Academy of Sciences of the USSR},
+  volume  = {28},
+  number  = {5},
+  pages   = {845--848},
+  year    = {1980},
+  doi     = {10.1007/BF01141092}
+}
+
+@inproceedings{mokhtari2020unified,
+  title     = {A Unified Analysis of Extra-gradient and Optimistic Gradient Methods for Saddle Point Problems: Proximal Point Approach},
+  author    = {Mokhtari, Aryan and Ozdaglar, Asuman and Pattathil, Sarath},
+  booktitle = {Proceedings of the Twenty Third International Conference on Artificial Intelligence and Statistics},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {108},
+  pages     = {1497--1507},
+  year      = {2020}
+}
+
+@inproceedings{farina2021faster,
+  title     = {Faster Game Solving via Predictive {Blackwell} Approachability: Connecting Regret Matching and Mirror Descent},
+  author    = {Farina, Gabriele and Kroer, Christian and Sandholm, Tuomas},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume    = {35},
+  number    = {6},
+  pages     = {5363--5371},
+  year      = {2021}
+}
+
+@inproceedings{bailey2018multiplicative,
+  title     = {Multiplicative Weights Update in Zero-Sum Games},
+  author    = {Bailey, James P. and Piliouras, Georgios},
+  booktitle = {Proceedings of the 2018 ACM Conference on Economics and Computation},
+  pages     = {321--338},
+  year      = {2018},
+  doi       = {10.1145/3219166.3219235}
+}
+
+@inproceedings{soleymani2025cautious,
+  title     = {Cautious Optimism: A Meta-Algorithm for Near-Constant Regret in General Games},
+  author    = {Soleymani, Ashkan and Piliouras, Georgios and Farina, Gabriele},
+  booktitle = {Proceedings of the 57th Annual ACM Symposium on Theory of Computing ({STOC})},
+  year      = {2025},
+  note      = {Full version: arXiv:2506.05005}
+}
+
+@misc{liu2026constant,
+  title         = {Constant Individual Regret in General Games},
+  author        = {Liu, Mingyang and Farina, Gabriele and Ozdaglar, Asuman},
+  year          = {2026},
+  eprint        = {2608.31166},
+  archiveprefix = {arXiv},
+  doi           = {10.48550/arXiv.2608.31166}
+}
+
+@misc{abbadi2026constant,
+  title         = {Constant Regret in General Games via Higher-Order Optimism},
+  author        = {Abbadi, Omar and Laraki, Rida and Mertikopoulos, Panayotis},
+  year          = {2026},
+  eprint        = {2609.04113},
+  archiveprefix = {arXiv},
+  doi           = {10.48550/arXiv.2609.04113}
+}
+
+@misc{soleymani2026multiplicative,
+  title         = {Multiplicative Optimism for Constant Regret in Games},
+  author        = {Soleymani, Ashkan and Piliouras, Georgios},
+  year          = {2026},
+  eprint        = {2609.21976},
+  archiveprefix = {arXiv},
+  doi           = {10.48550/arXiv.2609.21976}
+}
+
+@inproceedings{piliouras2022beyond,
+  title     = {Beyond Time-Average Convergence: Near-Optimal Uncoupled Online Learning via Clairvoyant Multiplicative Weights Update},
+  author    = {Piliouras, Georgios and Sim, Ryann and Skoulakis, Stratis},
+  booktitle = {Advances in Neural Information Processing Systems ({NeurIPS})},
+  volume    = {35},
+  year      = {2022}
+}
+
+@inproceedings{anagnostides2022nearoptimal,
+  title     = {Near-Optimal No-Regret Learning for Correlated Equilibria in Multi-Player General-Sum Games},
+  author    = {Anagnostides, Ioannis and Daskalakis, Constantinos and Farina, Gabriele and Fishelson, Maxwell and Golowich, Noah and Sandholm, Tuomas},
+  booktitle = {Proceedings of the 54th Annual ACM Symposium on Theory of Computing ({STOC})},
+  pages     = {736--749},
+  year      = {2022}
+}
+
+@inproceedings{anagnostides2022uncoupled,
+  title     = {Uncoupled Learning Dynamics with {O(log T)} Swap Regret in Multiplayer Games},
+  author    = {Anagnostides, Ioannis and Farina, Gabriele and Kroer, Christian and Lee, Chung-Wei and Luo, Haipeng and Sandholm, Tuomas},
+  booktitle = {Advances in Neural Information Processing Systems ({NeurIPS})},
+  volume    = {35},
+  year      = {2022}
+}
+
+@inproceedings{daskalakis2019last,
+  title     = {Last-Iterate Convergence: Zero-Sum Games and Constrained Min-Max Optimization},
+  author    = {Daskalakis, Constantinos and Panageas, Ioannis},
+  booktitle = {10th Innovations in Theoretical Computer Science Conference ({ITCS})},
+  series    = {LIPIcs},
+  volume    = {124},
+  pages     = {27:1--27:18},
+  year      = {2019}
+}
+
+@inproceedings{wei2021linear,
+  title     = {Linear Last-Iterate Convergence in Constrained Saddle-Point Optimization},
+  author    = {Wei, Chen-Yu and Lee, Chung-Wei and Zhang, Mengxiao and Luo, Haipeng},
+  booktitle = {International Conference on Learning Representations ({ICLR})},
+  year      = {2021}
+}
+
+@inproceedings{golowich2020last,
+  title     = {Last Iterate is Slower than Averaged Iterate in Smooth Convex-Concave Saddle Point Problems},
+  author    = {Golowich, Noah and Pattathil, Sarath and Daskalakis, Constantinos and Ozdaglar, Asuman},
+  booktitle = {Proceedings of the Thirty Third Conference on Learning Theory},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {125},
+  pages     = {1758--1784},
+  year      = {2020}
+}
+
+@inproceedings{golowich2020tight,
+  title     = {Tight Last-Iterate Convergence Rates for No-Regret Learning in Multi-Player Games},
+  author    = {Golowich, Noah and Pattathil, Sarath and Daskalakis, Constantinos},
+  booktitle = {Advances in Neural Information Processing Systems ({NeurIPS})},
+  volume    = {33},
+  year      = {2020}
+}
+
+@inproceedings{gorbunov2022last,
+  title     = {Last-Iterate Convergence of Optimistic Gradient Method for Monotone Variational Inequalities},
+  author    = {Gorbunov, Eduard and Taylor, Adrien and Gidel, Gauthier},
+  booktitle = {Advances in Neural Information Processing Systems ({NeurIPS})},
+  volume    = {35},
+  year      = {2022}
+}
+
+@inproceedings{cai2025last,
+  title     = {Last-Iterate Convergence Properties of Regret-Matching Algorithms in Games},
+  author    = {Cai, Yang and Farina, Gabriele and Grand-Cl{\'e}ment, Julien and Kroer, Christian and Lee, Chung-Wei and Luo, Haipeng and Zheng, Weiqiang},
+  booktitle = {International Conference on Learning Representations ({ICLR})},
+  year      = {2025}
+}
+
 @article{DaskalakisMP09:Note,
   author  = {Daskalakis, Constantinos and Mehta, Aranyak and Papadimitriou, Christos},
   title   = {A note on approximate {Nash} equilibria},
@@ -862,6 +1185,64 @@
   volume  = {47},
   number  = {3},
   pages   = {917--959},
+  year    = {2018},
+  doi     = {10.1137/15M1039274}
+}
+
+@article{hart2003uncoupled,
+  title   = {Uncoupled Dynamics Do Not Lead to {Nash} Equilibrium},
+  author  = {Hart, Sergiu and Mas-Colell, Andreu},
+  journal = {American Economic Review},
+  volume  = {93},
+  number  = {5},
+  pages   = {1830--1836},
+  year    = {2003}
+}
+
+@misc{orabona2026last,
+  title         = {Last-Iterate Convergence of Optimistic Multiplicative Weight Update},
+  author        = {Orabona, Francesco},
+  year          = {2026},
+  eprint        = {2606.11773},
+  archiveprefix = {arXiv},
+  doi           = {10.48550/arXiv.2606.11773}
+}
+
+@misc{lazarsfeld2026when,
+  title         = {When and Why is Optimistic Multiplicative Weights Slow? {T}he Geometry of Energy Dissipation},
+  author        = {Lazarsfeld, John and Barakat, Anas and Piliouras, Georgios and Varvitsiotis, Antonios and Wibisono, Andre},
+  year          = {2026},
+  eprint        = {2605.13242},
+  archiveprefix = {arXiv},
+  doi           = {10.48550/arXiv.2605.13242}
+}
+
+@misc{ha2026horizon,
+  title         = {A Horizon-Independent Regret Bound for Optimistic Hedge in General-Sum Games},
+  author        = {Ha, Junsoo},
+  year          = {2026},
+  eprint        = {2609.22839},
+  archiveprefix = {arXiv},
+  doi           = {10.48550/arXiv.2609.22839}
+}
+
+@misc{ha2026logarithmic,
+  title         = {A Logarithmic Regret Bound for Optimistic Hedge in General-Sum Games},
+  author        = {Ha, Junsoo},
+  year          = {2026},
+  eprint        = {2609.19677},
+  archiveprefix = {arXiv},
+  doi           = {10.48550/arXiv.2609.19677}
+}
+
+@misc{mai2026constant,
+  title         = {Constant Swap Regret in General-Sum Games via Two-Scale Higher-Order Optimism},
+  author        = {Mai, Tung},
+  year          = {2026},
+  eprint        = {2609.16751},
+  archiveprefix = {arXiv},
+  doi           = {10.48550/arXiv.2609.16751}
+}
   year    = {2018},
   doi     = {10.1137/15M1039274}
 }
@@ -1015,6 +1396,28 @@
   year = {1997}
 }
 
+@article{murphy1977reliability,
+  author = {Murphy, Allan H. and Winkler, Robert L.},
+  title = {Reliability of Subjective Probability Forecasts of Precipitation and Temperature},
+  journal = {Journal of the Royal Statistical Society: Series C (Applied Statistics)},
+  volume = {26},
+  number = {1},
+  pages = {41--47},
+  year = {1977},
+  doi = {10.2307/2346866}
+}
+
+@article{dawid1982well,
+  author = {Dawid, A. P.},
+  title = {The Well-Calibrated {B}ayesian},
+  journal = {Journal of the American Statistical Association},
+  volume = {77},
+  number = {379},
+  pages = {605--610},
+  year = {1982},
+  doi = {10.1080/01621459.1982.10477856}
+}
+
 @article{savage1951theory,
   author = {Savage, L. J.},
   title = {The Theory of Statistical Decision},
@@ -1024,4 +1427,437 @@
   pages = {55--67},
   year = {1951},
   doi = {10.1080/01621459.1951.10500768}
+}
+
+@article{Perolat22:Mastering,
+  author  = {Perolat, Julien and De Vylder, Bart and Hennes, Daniel and Tarassov, Eugene and Strub, Florian and de Boer, Vincent and Muller, Paul and Connor, Jerome T. and Burch, Neil and Anthony, Thomas and McAleer, Stephen and Elie, Romuald and Cen, Sarah H. and Wang, Zhe and Gruslys, Audrunas and Malysheva, Aleksandra and Khan, Mina and Ozair, Sherjil and Timbers, Finbarr and Pohlen, Toby and Eccles, Tom and Rowland, Mark and Lanctot, Marc and Lespiau, Jean-Baptiste and Piot, Bilal and Omidshafiei, Shayegan and Lockhart, Edward and Sifre, Laurent and Beauguerlange, Nathalie and Munos, Remi and Silver, David and Singh, Satinder and Hassabis, Demis and Tuyls, Karl},
+  title   = {Mastering the game of {S}tratego with model-free multiagent reinforcement learning},
+  journal = {Science},
+  volume  = {378},
+  number  = {6623},
+  pages   = {990--996},
+  year    = {2022},
+  doi     = {10.1126/science.add4679}
+}
+
+@article{Sokota26:Scalable,
+  author  = {Sokota, Samuel and Vinitsky, Eugene and Hu, Hengyuan and Fan, Zhiyuan and Kolter, J. Zico and Farina, Gabriele},
+  title   = {Scalable decision-making for games of imperfect information},
+  journal = {Nature},
+  volume  = {658},
+  number  = {8134},
+  pages   = {55--59},
+  year    = {2026},
+  doi     = {10.1038/s41586-026-11036-y}
+}
+
+@inproceedings{McMahan03:Planning,
+  title     = {Planning in the Presence of Cost Functions Controlled by an Adversary},
+  author    = {McMahan, H. Brendan and Gordon, Geoffrey J. and Blum, Avrim},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  pages     = {536--543},
+  year      = {2003}
+}
+
+@inproceedings{Brown19:Discounted,
+  title     = {Solving Imperfect-Information Games via Discounted Regret Minimization},
+  author    = {Brown, Noam and Sandholm, Tuomas},
+  booktitle = {AAAI Conference on Artificial Intelligence},
+  pages     = {1829--1836},
+  year      = {2019}
+}
+
+@article{Steinberger20:DREAM,
+  title   = {{DREAM}: Deep Regret Minimization with Advantage Baselines and Model-free Learning},
+  author  = {Steinberger, Eric and Lerer, Adam and Brown, Noam},
+  journal = {arXiv preprint arXiv:2006.10410},
+  url     = {https://arxiv.org/abs/2006.10410},
+  year    = {2020}
+}
+
+@inproceedings{Heinrich15:Fictitious,
+  title     = {Fictitious Self-Play in Extensive-Form Games},
+  author    = {Heinrich, Johannes and Lanctot, Marc and Silver, David},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  pages     = {805--813},
+  year      = {2015}
+}
+
+@article{Heinrich16:Deep,
+  title   = {Deep Reinforcement Learning from Self-Play in Imperfect-Information Games},
+  author  = {Heinrich, Johannes and Silver, David},
+  journal = {arXiv preprint arXiv:1603.01121},
+  url     = {https://arxiv.org/abs/1603.01121},
+  year    = {2016}
+}
+
+@inproceedings{Lanctot17:Unified,
+  title     = {A Unified Game-Theoretic Approach to Multiagent Reinforcement Learning},
+  author    = {Lanctot, Marc and Zambaldi, Vinicius and Gruslys, Audrunas and Lazaridou, Angeliki and Tuyls, Karl and P{\'e}rolat, Julien and Silver, David and Graepel, Thore},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2017}
+}
+
+@inproceedings{Lanctot09:Monte,
+  title     = {Monte {C}arlo Sampling for Regret Minimization in Extensive Games},
+  author    = {Lanctot, Marc and Waugh, Kevin and Zinkevich, Martin and Bowling, Michael},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2009}
+}
+
+@inproceedings{Waugh15:Solving,
+  title     = {Solving Games with Functional Regret Estimation},
+  author    = {Waugh, Kevin and Morrill, Dustin and Bagnell, J. Andrew and Bowling, Michael},
+  booktitle = {AAAI Conference on Artificial Intelligence},
+  year      = {2015}
+}
+
+@inproceedings{Brown19:Deep,
+  title     = {Deep Counterfactual Regret Minimization},
+  author    = {Brown, Noam and Lerer, Adam and Gross, Sam and Sandholm, Tuomas},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  pages     = {793--802},
+  year      = {2019}
+}
+
+@inproceedings{McAleer23:ESCHER,
+  title     = {{ESCHER}: Eschewing Importance Sampling in Games by Computing a History Value Function to Estimate Regret},
+  author    = {McAleer, Stephen and Farina, Gabriele and Lanctot, Marc and Sandholm, Tuomas},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2023}
+}
+
+@article{Wang25:Tie,
+  title   = {Tie-breaking Agnostic Lower Bound for Fictitious Play},
+  author  = {Wang, Yuanhao},
+  journal = {arXiv preprint arXiv:2507.09902},
+  url     = {https://arxiv.org/abs/2507.09902},
+  year    = {2025}
+}
+
+@inproceedings{Zhang24:Exponential,
+  title     = {Exponential Lower Bounds on the Double Oracle Algorithm in Zero-Sum Games},
+  author    = {Zhang, Brian Hu and Sandholm, Tuomas},
+  booktitle = IJCAI,
+  year      = {2024}
+}
+
+@inproceedings{pmlr-v80-hebert-johnson18a,
+  title = {Multicalibration: Calibration for the (Computationally-Identifiable) Masses},
+  author = {H{\'e}bert-Johnson, Ursula and Kim, Michael and Reingold, Omer and Rothblum, Guy},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {80},
+  pages = {1939--1948},
+  year = {2018},
+  publisher = {PMLR},
+  url = {https://proceedings.mlr.press/v80/hebert-johnson18a.html}
+}
+
+
+@misc{Farina2026CalibrationSlides,
+  author = {Farina, Gabriele},
+  title = {Forecasting and Calibration},
+  year = {2026},
+  note = {MIT 6.7980, Lecture 15. Calibration and Gordon's reduction. Lecture slides},
+  url = {https://web.mit.edu/~6.7980/www/slides/L15_calibration_gordon.html}
+}
+
+@article{FosterVohra1998Calibration,
+  author = {Foster, Dean P. and Vohra, Rakesh V.},
+  title = {Asymptotic Calibration},
+  journal = {Biometrika},
+  volume = {85},
+  number = {2},
+  pages = {379--390},
+  year = {1998},
+  doi = {10.1093/biomet/85.2.379},
+  url = {https://www.deanfoster.net/research/calibration.pdf}
+}
+
+@article{FosterHart2021Hedging,
+  author = {Foster, Dean P. and Hart, Sergiu},
+  title = {Forecast Hedging and Calibration},
+  journal = {Journal of Political Economy},
+  volume = {129},
+  number = {12},
+  pages = {3447--3490},
+  year = {2021},
+  doi = {10.1086/716559},
+  url = {https://math.huji.ac.il/hart/papers/calib-int.pdf}
+}
+
+@inproceedings{GuptaRamdas2022Calibration,
+  author = {Gupta, Chirag and Ramdas, Aaditya},
+  title = {Faster Online Calibration without Randomization: Interval Forecasts and the Power of Two Choices},
+  booktitle = {Proceedings of the 35th Conference on Learning Theory},
+  series = {Proceedings of Machine Learning Research},
+  volume = {178},
+  pages = {4283--4309},
+  year = {2022},
+  url = {https://proceedings.mlr.press/v178/gupta22b.html}
+}
+
+@article{Oakes1985SelfCalibrating,
+  author = {Oakes, David},
+  title = {Self-Calibrating Priors Do Not Exist},
+  journal = {Journal of the American Statistical Association},
+  volume = {80},
+  number = {390},
+  pages = {339},
+  year = {1985},
+  doi = {10.1080/01621459.1985.10478117}
+}
+
+@article{Dawid1985CalibrationComment,
+  author = {Dawid, A. P.},
+  title = {Self-Calibrating Priors Do Not Exist: Comment},
+  journal = {Journal of the American Statistical Association},
+  volume = {80},
+  number = {390},
+  pages = {340--341},
+  year = {1985},
+  doi = {10.2307/2287892}
+}
+
+@article{lanctot2009monte,
+  title={Monte Carlo sampling for regret minimization in extensive games},
+  author={Lanctot, Marc and Waugh, Kevin and Zinkevich, Martin and Bowling, Michael},
+  journal={Advances in neural information processing systems},
+  volume={22},
+  year={2009}
+}
+@article{kontorovich2024tensorization,
+  title={On the tensorization of the variational distance},
+  author={Kontorovich, Aryeh},
+  journal={arXiv preprint arXiv:2409.10368},
+  year={2024},
+  url={https://arxiv.org/abs/2409.10368v1}
+}
+
+@inproceedings{aaronson2005complexity,
+  title     = {The complexity of agreement},
+  author    = {Aaronson, Scott},
+  booktitle = {Proceedings of the Thirty-Seventh Annual ACM Symposium on Theory of Computing (STOC)},
+  pages     = {634--643},
+  year      = {2005},
+  doi       = {10.1145/1060590.1060686}
+}
+
+@inproceedings{collina2025tractable,
+  title     = {Tractable agreement protocols},
+  author    = {Collina, Natalie and Goel, Surbhi and Gupta, Varun and Roth, Aaron},
+  booktitle = {Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC)},
+  pages     = {1532--1543},
+  year      = {2025},
+  doi       = {10.1145/3717823.3718222}
+}
+
+@inproceedings{collina2026collaborative,
+  title     = {Collaborative Prediction: Tractable Information Aggregation via Agreement},
+  author    = {Collina, Natalie and Globus-Harris, Ira and Goel, Surbhi and Gupta, Varun and Roth, Aaron and Shi, Mirah},
+  booktitle = {Proceedings of the 2026 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2504.06075}
+}
+
+@article{Baur83:Partial,
+  title = {The complexity of partial derivatives},
+  journal = {Theoretical Computer Science},
+  volume = {22},
+  number = {3},
+  pages = {317-330},
+  year = {1983},
+  issn = {0304-3975},
+  author = {Walter Baur and Volker Strassen},
+  abstract = {Let L denote the nonscalar complexity in k(x1,…, xn). We prove L(ƒ,∂ƒ/∂x1,…,∂ƒ/∂xn)⩽3L(ƒ). Using this we determine the complexity of single power sums, single elementary symmetric functions, the resultant and the discriminant as root functions, up to order of magnitude. Also we linearly reduce matrix inversion to computing the determinant.}
+}
+
+@inproceedings{collina2026emergent,
+  title     = {Emergent alignment via competition},
+  author    = {Collina, Natalie and Goel, Surbhi and Roth, Aaron and Ryu, Emily and Shi, Mirah},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning (ICML)},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2509.15090}
+}
+
+@misc{collina2026delegating,
+  title         = {Delegating authorization to misaligned agents: Coalitional alignment and safe control},
+  author        = {Collina, Natalie and Goel, Surbhi and Roth, Aaron and Sengupta, Sikata},
+  year          = {2026},
+  eprint        = {2609.15803},
+  archiveprefix = {arXiv},
+  url           = {https://arxiv.org/abs/2609.15803}
+}
+
+@misc{collina2026personalization,
+  title         = {Personalization aids pluralistic alignment under competition},
+  author        = {Collina, Natalie and Goel, Surbhi and Roth, Aaron and Shi, Mirah},
+  year          = {2026},
+  eprint        = {2602.13451},
+  archiveprefix = {arXiv},
+  url           = {https://arxiv.org/abs/2602.13451}
+}
+
+@inproceedings{eaton2026anchoring,
+  title     = {Model agreement via anchoring},
+  author    = {Eaton, Eric and Goel, Surbhi and Hussing, Marcel and Kearns, Michael and Roth, Aaron and Sengupta, Sikata Bela and Sorrell, Jessica},
+  booktitle = {Proceedings of the Thirty Ninth Conference on Learning Theory (COLT)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {336},
+  pages     = {5625--5661},
+  year      = {2026}
+}
+
+@inproceedings{greenblatt2024control,
+  title     = {{AI} control: Improving safety despite intentional subversion},
+  author    = {Greenblatt, Ryan and Shlegeris, Buck and Sachan, Kshitij and Roger, Fabien},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML)},
+  year      = {2024},
+  url       = {https://arxiv.org/abs/2312.06942}
+}
+
+@misc{bhatt2025ctrlz,
+  title         = {Ctrl-{Z}: Controlling {AI} agents via resampling},
+  author        = {Bhatt, Aryan and Rushing, Cody and Kaufman, Adam and Tracy, Tyler and Georgiev, Vasil and Matolcsi, David and Khan, Akbir and Shlegeris, Buck},
+  year          = {2025},
+  eprint        = {2504.10374},
+  archiveprefix = {arXiv},
+  url           = {https://arxiv.org/abs/2504.10374}
+}
+
+@inproceedings{Sokota23:MMD,
+  author = {Sokota, Samuel and D'Orazio, Ryan and Kolter, J. Zico and Loizou, Nicolas and Lanctot, Marc and Mitliagkas, Ioannis and Brown, Noam and Kroer, Christian},
+  title = {A Unified Approach to Reinforcement Learning, Quantal Response Equilibria, and Two-Player Zero-Sum Games},
+  booktitle = {International Conference on Learning Representations},
+  year = {2023},
+  url = {https://arxiv.org/abs/2206.05825}
+}
+
+@inproceedings{Rudolph26:Reevaluating,
+  title     = {Reevaluating Policy Gradient Methods for Imperfect-Information Games},
+  author    = {Rudolph, Max and Lichtl{\'e}, Nathan and Mohammadpour, Sobhan and Bayen, Alexandre M. and Kolter, J. Zico and Zhang, Amy and Farina, Gabriele and Vinitsky, Eugene and Sokota, Samuel},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2502.08938v4}
+}
+
+@inproceedings{Daskalakis14:Counter,
+  author    = {Daskalakis, Constantinos and Pan, Qinxuan},
+  title     = {A Counter-Example to {Karlin's} Strong Conjecture for Fictitious Play},
+  booktitle = {55th IEEE Symposium on Foundations of Computer Science (FOCS)},
+  year      = {2014},
+  url       = {https://arxiv.org/abs/1412.4840}
+}
+
+@misc{Wang25:Tiebreaking,
+  author       = {Wang, Yuanhao},
+  title        = {Tie-breaking Agnostic Lower Bound for Fictitious Play},
+  year         = {2025},
+  eprint       = {2507.09902},
+  archivePrefix = {arXiv},
+  url          = {https://arxiv.org/abs/2507.09902}
+}
+
+@article{williams1992simple,
+  title   = {Simple statistical gradient-following algorithms for connectionist reinforcement learning},
+  author  = {Williams, Ronald J.},
+  journal = {Machine Learning},
+  volume  = {8},
+  number  = {3--4},
+  pages   = {229--256},
+  year    = {1992}
+}
+
+@inproceedings{sutton2000policy,
+  title     = {Policy gradient methods for reinforcement learning with function approximation},
+  author    = {Sutton, Richard S. and McAllester, David and Singh, Satinder and Mansour, Yishay},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {12},
+  pages     = {1057--1063},
+  year      = {2000}
+}
+
+@book{sutton2018reinforcement,
+  title     = {Reinforcement Learning: An Introduction},
+  author    = {Sutton, Richard S. and Barto, Andrew G.},
+  edition   = {2},
+  year      = {2018},
+  publisher = {MIT Press}
+}
+
+@inproceedings{konda2000actor,
+  title     = {Actor-critic algorithms},
+  author    = {Konda, Vijay R. and Tsitsiklis, John N.},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {12},
+  pages     = {1008--1014},
+  year      = {2000}
+}
+
+@inproceedings{schulman2016high,
+  title     = {High-dimensional continuous control using generalized advantage estimation},
+  author    = {Schulman, John and Moritz, Philipp and Levine, Sergey and Jordan, Michael I. and Abbeel, Pieter},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2016}
+}
+
+@article{schulman2017proximal,
+  title   = {Proximal policy optimization algorithms},
+  author  = {Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg},
+  journal = {arXiv preprint arXiv:1707.06347},
+  year    = {2017}
+}
+
+@inproceedings{srinivasan2018actor,
+  title     = {Actor-critic policy optimization in partially observable multiagent environments},
+  author    = {Srinivasan, Sriram and Lanctot, Marc and Zambaldi, Vinicius and P{\'e}rolat, Julien and Tuyls, Karl and Munos, R{\'e}mi and Bowling, Michael},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {31},
+  year      = {2018}
+}
+
+@article{fan2026gae,
+  title   = {{GAE} Falls Short in Imperfect-Information Self-Play Reinforcement Learning},
+  author  = {Fan, Zhiyuan and Farina, Gabriele},
+  journal = {arXiv preprint arXiv:2605.19235},
+  year    = {2026}
+}
+
+@article{sokota2026scalable,
+  title   = {Scalable decision-making for games of imperfect information},
+  author  = {Sokota, Samuel and Vinitsky, Eugene and Hu, Hengyuan and Fan, Zhiyuan and Kolter, J. Zico and Farina, Gabriele},
+  journal = {Nature},
+  volume  = {658},
+  number  = {8134},
+  pages   = {55--59},
+  year    = {2026},
+  doi     = {10.1038/s41586-026-11036-y}
+}
+
+@article{polyak1992acceleration,
+  title   = {Acceleration of stochastic approximation by averaging},
+  author  = {Polyak, Boris T. and Juditsky, Anatoli B.},
+  journal = {SIAM Journal on Control and Optimization},
+  volume  = {30},
+  number  = {4},
+  pages   = {838--855},
+  year    = {1992}
+}
+
+@inproceedings{bitansky2015cryptographic,
+  author    = {Bitansky, Nir and Paneth, Omer and Rosen, Alon},
+  title     = {On the Cryptographic Hardness of Finding a {Nash} Equilibrium},
+  booktitle = {2015 IEEE 56th Annual Symposium on Foundations of Computer Science (FOCS)},
+  pages     = {1480--1498},
+  year      = {2015},
+  doi       = {10.1109/FOCS.2015.94}
+}
+
+@inproceedings{kakade2002approximately,
+  title     = {Approximately optimal approximate reinforcement learning},
+  author    = {Kakade, Sham and Langford, John},
+  booktitle = {Proceedings of the Nineteenth International Conference on Machine Learning (ICML)},
+  pages     = {267--274},
+  year      = {2002}
 }
