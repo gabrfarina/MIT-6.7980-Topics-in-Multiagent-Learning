@@ -145,7 +145,7 @@ The same bound holds after averaging over recommendations. If every allowed rule
 
 Having reduced the computation of local equilibria to controlling linearized deviation gains, we are interested in which families of transformations $Phi$ admit efficient learning in online convex optimization.
 
-Recall from #lecture-link("learning_intro")[] that minimizing $Phi$-regret allows us to compute $Phi$-equilibria. Richer families of transformations yield stronger equilibrium guarantees, but may come at a greater computational cost. Let us examine whether three regret minimization algorithms we've covered so far can reconcile these two objectives.
+Recall from ("learning_intro", <sec-phi-regret>)[Lecture 4] that minimizing $Phi$-regret allows us to compute $Phi$-equilibria. Richer families of transformations yield stronger equilibrium guarantees, but may come at a greater computational cost. Let us examine whether three regret minimization algorithms we've covered so far can reconcile these two objectives.
 
 #paragraph-marker() *Setting.*~~
 Consider a convex and compact strategy set $X subset.eq RR^d$ of diameter $D$. At each time $t$, the learner plays a strategy $x^((t)) in X$ and observes a differentiable convex loss function $ell^((t)): X -> RR$, with bounded gradients $norm(nabla ell^((t))(x)) <= G$ for all $x in X$.
@@ -223,7 +223,7 @@ This motivates the search for a useful middle ground: a richer family of transfo
 #lec_bibliography("meta/refs.bib", title: none)
 
 #changelog[
-  - 2026-11-25: Diego de Lope contributed the recap of regret minimization and equilibrium computation.]
+  - 2026-11-25: Diego de Lope contributed the recap of regret minimization and equilibrium computation.
   - 2026-11-30: Garrett Campagna wrote the introduction to non-concave games, the setting, the no-equilibrium example, and the summary table.
   - 2026-12-03: Added Jerry Liu's section on $Phi$-equilibrium and $Phi$-regret.
   - 2026-12-03: Alfredo Celedon contributed to “Local Nash equilibrium,” “Local $Phi$-equilibrium,” and “The role of smoothness.” ChatGPT assisted with drafting the structure, checking the calculations and references, and preparing the Typst source.
