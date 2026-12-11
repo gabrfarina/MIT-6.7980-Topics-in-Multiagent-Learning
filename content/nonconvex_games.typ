@@ -1,4 +1,5 @@
 #import "meta/gabri_notes.typ": *
+#let cF = $cal(F)$
 #show: gabri_notes.with(
   lec_num: 17,
   date: [Thu, Nov 12, 2026],
@@ -96,7 +97,7 @@ $
 If every player has $R_i^((T)) <= epsilon.alt T$, then the empirical distribution $mu_T = 1/T sum_(t=1)^T delta_(vx^((t)))$ is an $epsilon.alt$-$Phi$-equilibrium, since no permitted deviation improves expected utility by more than $epsilon.alt$. In particular, sublinear $Phi$-regret implies convergence to $Phi$-equilibrium.
 = Local Nash and local $Phi$-equilibria <sec-l17-local-definitions>
 
-An _action profile_ $vx=(vx_1,...,vx_n)$ records one feasible action for each of the $n$ players. In a _unilateral deviation_, player $i$ changes their own action while the other players keep theirs fixed. Write $cX_i$ for player $i$'s feasible actions, $vx_(-i)$ for the other players' actions, and $u_i(vx)$ for player $i$'s payoff.
+An _action profile_ $vx=(vx_1,...,vx_n)$ records one feasible action for each of the $n$ players. In a _unilateral deviation_, player $i$ changes their own action while the other players keep theirs fixed. Write $cX_i$ for player $i$'s feasible actions, $vx_(-i)$ for the other players' actions, and $u_(i)(vx)$ for player $i$'s payoff.
 
 == Local Nash equilibrium <sec-l17-local-nash-definition>
 
@@ -141,6 +142,130 @@ The inner product is the payoff gain predicted by the gradient. For any move of 
 
 The same bound holds after averaging over recommendations. If every allowed rule has expected linear gain at most $epsilon.alt - L delta^2/2$, then every rule has expected payoff gain at most $epsilon.alt$. In particular, if all expected linear gains are at most zero, the gradient certifies a tolerance of $L delta^2/2$ #citep(<cai2024tractable>, [Section 4]). Below this $O(L delta^2)$ threshold, however, the problem becomes computationally intractable: finding an $(epsilon.alt, delta)$-local $Phi$-equilibrium is #NP\-hard when $epsilon.alt = o(delta^2)$ #citep(<cai2024tractable>, [Theorem 7]). For local Nash equilibrium, even in smooth two-player zero-sum games with coupled linear constraints, computing an $(epsilon.alt, delta)$-local min-max equilibrium is #PPAD\-complete when $epsilon.alt <= L delta^2$ #citep(<daskalakis2021complexity>, [Theorems 4.3--4.4]).
 
+// Task 5
+= From local equilibria to $Phi$-regret minimization <sec-l17-regret-equilibria>
+
+Having reduced the computation of local equilibria to controlling linearized deviation gains, we are interested in which families of transformations $Phi$ admit efficient learning in online convex optimization.
+
+Recall from #lecture-link("learning_intro", <sec-phi-regret>)[Lecture 4] that minimizing $Phi$-regret allows us to compute $Phi$-equilibria. Richer families of transformations yield stronger equilibrium guarantees, but may come at a greater computational cost. Let us examine whether three regret minimization algorithms we've covered so far can reconcile these two objectives.
+
+#paragraph-marker() *Setting.*~~
+Consider a convex and compact strategy set $X subset.eq RR^d$ of diameter $D$. At each time $t$, the learner plays a strategy $x^((t)) in X$ and observes a differentiable convex loss function $ell^((t)): X -> RR$, with bounded gradients $norm(nabla ell^((t))(x)) <= G$ for all $x in X$.
+
+We work with losses to be minimized rather than utilities to be maximized. Setting $ell^((t)) = -u^((t))$, the cumulative $Phi$-regret is
+$ Phi"-Reg"^((T)) := sum_(t=1)^T ell^((t))(x^((t))) - min_(phi.alt in Phi) sum_(t=1)^T ell^((t))(phi.alt(x^((t)))). $
+
+The goal is to guarantee sublinear regret, so that the average regret $(Phi"-Reg"^((T))) / T$ vanishes as $T -> infinity$. By #lecture-link("learning_intro", <thmce-formal>)[the regret-to-equilibrium theorem], average regret controls the equilibrium approximation error, making the rate of regret minimization particularly important.
+
+#paragraph-marker() *External regret.*~~
+Let $Phi$ consist of all constant transformations $phi.alt(x) = a$, where $a in X$. Minimizing external regret leads to coarse correlated equilibria (CCE), since players cannot benefit from switching to a fixed alternative strategy independently of their recommendation.
+
+#block(breakable: false)[
+An important algorithm for minimizing external regret in online convex optimization is projected gradient descent (GD). Recall that the update rule
+$ x^((t+1)) = op("proj")_X [x^((t)) - eta nabla ell^((t))(x^((t)))], $
+guarantees $O(sqrt(T))$ regret with a suitable step size, as established in #lecture-link("learning1", <sec-ogd>)[the projected gradient regret bound]. The update can be implemented efficiently when projection onto $X$ is efficient.
+]
+
+#paragraph-marker() *Swap regret.*~~
+At the other extreme, let $Phi$ consist of all transformations $phi.alt: X -> X$. Minimizing swap regret leads to correlated equilibria (CE), since players cannot benefit from deviations that depend arbitrarily on their recommended strategy.
+
+To minimize this richer notion of regret, the #lecture-link("phi_regret", <sec-treeswap>)[TreeSwap reduction] and related work #citep(<dagan2024external>)#citep(<peng2023fast>) achieve a schematic regret rate of order $T / (log T)$ using distributional play. Under this bound, exponentially many rounds in $1 / epsilon$ suffice to achieve $epsilon$-average regret. Furthermore, Daskalakis et al. #citep(<daskalakis2024lower>) rule out a general guarantee polynomial in both the game-tree size and $1 / epsilon$ for swap regret in extensive-form games.
+
+#paragraph-marker() *Linear swap regret.*~~
+To recover faster convergence while retaining more expressive deviations than external regret, we can restrict $Phi$ to affine transformations $phi.alt(x) = A x + b$ mapping $X$ into itself. This gives rise to linear correlated equilibrium, an intermediate solution concept between CCE and CE.
+
+Daskalakis et al. #citep(<daskalakis2025linear>) show that $O(sqrt(T))$ regret is achievable for this family of transformations, although their algorithm requires the ellipsoid method as a subroutine, with suitable oracle access to $X$. This subroutine handles optimization over transformations, making the algorithm more involved than a single projected gradient update.
+
+// Web: collapsible explorer. PDF: static chart.
+#context if target() == "html" {
+  html.elem("details", {
+    html.elem("summary", attrs: (style: "cursor: pointer; padding: 0.75em 0;"))[Illustrative example]
+    [Play with the toggles to compare the three deviation families.]
+    // The explorer stacks below 560px, so its frame needs more height there.
+    html.elem("style", ".deviation-frame{container-type:inline-size}.deviation-frame iframe{display:block;width:100%;height:370px;border:0}@container (max-width:559px){.deviation-frame iframe{height:600px}}")
+    html.elem("div", attrs: (class: "deviation-frame"), html.elem("iframe", attrs: (
+      src: "interactive/deviation_families.html",
+      title: "Deviation families",
+      loading: "lazy",
+    )))
+  })
+} else {
+  figure(
+    image("figures/l17_regret_equilibria/deviation_families.svg", width: 100%,
+      alt: "Three maps on identical unit-square axes: the constant map 0.65, the affine map 0.2 + 0.6x, and the nonlinear example x squared."),
+    caption: [The graphs above show one example from each deviation family. Dots mark $x = 0.2, 0.5, 0.8$.],
+  )
+}
+
+#figure(
+  {
+    set text(size: 9pt)
+    set par(justify: false)
+    table(
+      columns: (0.9fr, 1.2fr, 0.9fr, 1fr, 1.15fr),
+      align: (left, center, center, center, center),
+      inset: 5pt,
+      stroke: 0.4pt + luma(180),
+      table.header([*Regret notion*], [*Transformations* $phi.alt(x)$], [*Equilibrium*], [*Cumulative regret*], [*Algorithm*]),
+      [External], [Constant $a$], [CCE], [$O(sqrt(T))$], [Gradient descent],
+      [Linear swap], [Affine $A x + b$], [Linear CE], [$O(sqrt(T))$], [Ellipsoid-based],
+      [Swap], [Arbitrary], [CE], [$O(T / (log T))$], [TreeSwap],
+    )
+  },
+  kind: table,
+  caption: [The table above compares the three regret notions across transformations, equilibrium, cumulative regret, and algorithm.],
+) <tab-l17-regret-comparison>
+
+External regret admits a simple and efficient algorithm, but restricts the player to constant deviations. Richer deviation families come at the expense of either convergence speed, as in swap regret, or algorithmic simplicity, as in linear swap regret.
+
+This motivates the search for a useful middle ground: a richer family of transformations than constant deviations for which gradient descent retains its $O(sqrt(T))$ regret guarantee.
+
+// Task 6
+= Proximal regret <sec-proximal-regret>
+
+The previous section asks which useful deviation rules can be handled by simple learning algorithms. _Proximal regret_, introduced by #citet(<cai2025proximal>), uses rules with a simple idea: move toward actions we prefer, while paying a penalty for moving farther.
+
+The _proximal operator_ balances two goals: choosing a strategy with a smaller value of $f$, and staying close to the original strategy $x$. A replacement $y$ is worth a larger move only if the decrease in $f(y)$ offsets the larger distance penalty. Small improvements therefore justify only small changes, while larger improvements can justify moving farther. Proximal regret asks whether using this same replacement rule on every round would have reduced our total loss.
+
+== The proximal operator
+
+Let $X subset.eq RR^d$ be the nonempty compact convex action set from the previous section. Take a proper, lower semicontinuous function $f: X -> RR union {+infinity}$. Here _proper_ means that $f$ is finite somewhere; the value $+infinity$ can exclude an action.
+
+#definition[Proximal operator][
+  The _proximal operator_ of $f$ maps an action $x$ to
+  $
+    op("prox")_f (x) := argmin_(y in X) { f(y) + 1/2 norm(y - x)_2^2 }.
+  $
+] <def-proximal-operator>
+
+The term $f(y)$ favors strategies with smaller values of $f$, while the squared-distance term discourages large changes from $x$. Under the assumptions above, a minimizer exists. If there is more than one, fix a choice to define the rule. When $f$ is convex, the minimizer is unique. The same $f$ can give different replacements for different starting actions.
+
+The function $f$ defines the replacement rule. We judge that rule using the actual round losses $ell^((t))$; the distance penalty is not added to those losses.
+
+== Defining proximal regret
+
+#definition[Proximal regret][
+  For one fixed function $f$ and its chosen proximal operator, define
+  $
+    "Reg"_f^((T)) := sum_(t=1)^T lr( ell^((t))(x^((t))) - ell^((t))(op("prox")_f (x^((t)))) ).
+  $
+  To compare against a nonempty class $cF$ of such functions, take the supremum:
+  $
+    "Reg"_cF^((T)) := sup_(f in cF) "Reg"_f^((T)).
+  $
+] <def-proximal-regret>
+
+The first expression is actual loss minus the loss of the replacement actions. Positive regret means the replacements would have performed better. The second expression takes the largest improvement over all functions in $cF$. This is $Phi$-regret with the deviation family $Phi_cF := {op("prox")_f : f in cF}$.
+
+One function $f$ is used across all rounds. Its replacement can depend on the action played, but we cannot pick a new $f$ each round. This is why the supremum sits outside the sum.
+
+Sublinear proximal regret means that no allowed rule offers a positive average improvement that stays bounded away from zero as $T$ grows. The total loss we could have saved may still grow, but it grows more slowly than the number of rounds. For example, a bound of $sqrt(T)$ on total regret gives an average improvement of at most $1/sqrt(T)$ per round, which goes to zero. If $cF$ contains $f equiv 0$, leaving every action unchanged is an allowed rule, so the regret is nonnegative.
+
+The next section gives examples of these rules and connects them to familiar regret notions.
+= Bibliography
+#lec_bibliography("meta/refs.bib", title: none)
+
+// Task 9
 #proof[
   #let prox = math.op("prox")
   #set math.equation(numbering: "(1)")
@@ -198,10 +323,8 @@ The same bound holds after averaging over recommendations. If every allowed rule
 which is a deviation that moves $vx$ by at most $delta$ by (@eq-projection). Hence, gradient descent with $eta = D / (G sqrt(T))$
 has regret at most $D G sqrt(T)$ against all such $delta$-local deviations simultaneously.
 
-= Bibliography
-#lec_bibliography("meta/refs.bib", title: none)
-
 #changelog[
+  - 2026-11-25: Diego de Lope contributed the recap of regret minimization and equilibrium computation.
   - 2026-11-30: Garrett Campagna wrote the introduction to non-concave games, the setting, the no-equilibrium example, and the summary table.
   - 2026-12-03: Added Jerry Liu's section on $Phi$-equilibrium and $Phi$-regret.
   - 2026-12-03: Alfredo Celedon contributed to “Local Nash equilibrium,” “Local $Phi$-equilibrium,” and “The role of smoothness.” ChatGPT assisted with drafting the structure, checking the calculations and references, and preparing the Typst source.

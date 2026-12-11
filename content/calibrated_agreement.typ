@@ -98,6 +98,11 @@ The following elementary identity makes the idea precise. For any finite set of 
 $
   sum_(t in S) (c - y^t)^2 = sum_(t in S) (m - y^t)^2 + abs(S) (c - m)^2.
 $
+This can be shown by writing $c - y^t = (c - m) + (m - y^t)$, which gives us:
+$
+  sum_(t in S) (c - y^t)^2 = abs(S) (c - m)^2 + 2 (c - m) sum_(t in S) (m - y^t) + sum_(t in S) (m - y^t)^2
+$
+The middle term cancels since $sum_(t in S) (m - y^t) = abs(S) m - sum_(t in S) y^t = 0$.
 
 #block(breakable: false)[
 #lemma[Each round reduces squared error][
