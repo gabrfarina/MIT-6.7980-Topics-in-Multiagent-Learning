@@ -546,3 +546,46 @@ Note that @thmce-formal holds for any set $Phi$. The approximate equilibria foun
 = Bibliography for this lecture
 
 #lec_bibliography("meta/refs.bib", title: none)
+
+#appendix[
+  = Appendix: Additional exercises on swap regret <sec-swap-regret-appendix>
+
+  #exercise[How much can a permutation miss?][
+    Suppose a learner plays each of two actions with probability $1/2$ on every round over $T$ rounds. Action 1 always pays 1 and action 2 always pays 0. In hindsight, how much could the learner gain by exchanging the two action labels? How much could the learner gain by redirecting both labels to action 1?
+
+    More generally, let $n = |A| >= 2$. The learner compares its play to a single matrix $Q$ used on every round, where column $a$ specifies what to play in place of $a$. Write $R_C = "SwapReg"^((T))$, $R_B$, and $R_P$ for cumulative regret over column-stochastic matrices, bistochastic matrices, and permutation matrices, respectively. A stochastic column has nonnegative entries summing to one. A bistochastic matrix also has every row sum to one.
+    + Use the gains $G_(a -> b)$ from @ex-regret-comparison to express $R_C$ and $R_P$. When do they coincide?
+    + Prove $R_B = R_P$. You may use the Birkhoff–von Neumann theorem: every bistochastic matrix is a convex combination of permutation matrices #cite(<birkhoff1946tres>).
+    + Suppose all pure-action payoffs lie in $[0,1]$. Find the largest possible gap $R_C - R_B$ over $T$ rounds. Give a history attaining your bound.
+  ] <ex-permutation-regret>
+
+  #solution[
+    In the two-action example, the learner's expected payoff is $1/2$ each round. Exchanging the labels leaves the uniform distribution unchanged. Sending both labels to action 1 earns 1 per round, a total gain of $T/2$.
+
+    + For any $Q$, the cumulative gain is $sum_(a,b) Q_(b a) G_(a -> b)$. For an unrestricted stochastic column, we can choose its best destination independently. A permutation must use each destination exactly once. Consequently,
+      $
+        R_C &= sum_(a in A) max_(b in A) G_(a -> b), \
+        R_P &= max_(pi " a permutation of " A) sum_(a in A) G_(a -> pi(a)).
+      $
+      Thus $R_P <= R_C$, with equality exactly when it is possible to give every source a distinct maximizing destination, allowing for ties. To check this on a gain table, connect each source to all of its best destinations and look for a perfect matching. This is the distinction between a relabeling and the unrestricted swap comparator in #cite(<blum2007external>, form: "prose").
+    + Fix the history before choosing the comparator. Its gain is linear in $Q$, so the gain of a convex combination of permutations is their weighted average and cannot exceed the largest constituent gain. Every permutation is itself bistochastic. The two maxima therefore agree for every history.
+    + Both regrets subtract the same realized strategy payoff, so it suffices to compare the two comparators' cumulative payoffs. On round $t$ write $m_t = max_(b in A) u^((t))(b)$. Even the best unrestricted comparator earns at most $sum_t m_t$. For a lower bound on the best permutation, choose one uniformly at random *once* and keep it for all $T$ rounds. Each source has a uniform destination. Its expected comparator payoff on round $t$ is therefore the mean of the $n$ payoffs, at least $m_t/n$ by nonnegativity. Some fixed permutation earns at least this expectation summed over all rounds. Hence
+      $
+        0 <= R_C - R_B <= (1 - 1/n) sum_t m_t <= T (1 - 1/n).
+      $
+      To attain equality (generalizing the two-action example above), let the learner's strategy be uniform every round and give action 1 payoff 1 and every other action payoff 0. Every permutation preserves the uniform strategy, giving $R_B = R_P = 0$. The fixed map that sends every source to action 1 earns 1 each round, giving $R_C = T(1-1/n)$. Even perfect performance against all relabelings can leave linear swap regret.
+  ]
+
+  #exercise[Can a predictable opponent hide swap regret?][
+    In @ex-external-implies-swap the opponent draws independently from the same distribution each round. What happens if its distribution can depend on the round? Use the Rock–Paper–Scissors payoffs $+1, 0, -1$ for a win, tie, and loss.
+    + Before play begins, the opponent writes down Rock, Paper, Scissors, Rock, Paper, Scissors, and so on. The player knows the schedule. Find a strategy with external regret at most 1 at every horizon and swap regret exactly $T$. Explain how a *single fixed map* can exploit the whole schedule.
+    + Now the opponent makes a fresh independent draw each round. With probability $1/2$ it plays the scheduled action and otherwise it chooses uniformly among all three. Keep the same strategy from part 1. Find the almost-sure limits of external and swap regret divided by $T$.
+  ] <ex-changing-opponent-regret>
+
+  #solution[
+    + The player plays the scheduled action on every round, so every round is a tie. Over each complete three-round block, any fixed action wins once, loses once, and ties once. Its cumulative payoff is zero. With one or two rounds left over, the best fixed action gains exactly 1. Thus the player's external regret is zero for $T$ divisible by three and 1 otherwise. Now fix the map Rock $->$ Paper, Paper $->$ Scissors, Scissors $->$ Rock. Applied to the player's actions, it earns 1 on every round. Since the player's payoff is zero and no rule can earn more than 1 per round, swap regret is exactly $T$. The player's action identifies the phase of the cycle, so the map can use that information without taking time as an input.
+    + The player still plays the schedule, even on rounds when the opponent's draw differs from it. Against the uniform part, every pure action earns zero in expectation. Against the scheduled part, the player's action ties, while the cyclic map wins. Over a complete block the player's expected payoff is zero, each fixed action's expected payoff sums to zero, and the cyclic map earns $3/2$ in expectation. No map can earn more in expectation on a block: in each phase the best response earns $1/2$.
+
+      To pass from these expectations to realized regret, group rounds by phase. Within each phase the opponent's draws are i.i.d., so the strong law gives convergence of the average payoff of every replacement action to its phase expectation. There are only three phases and three replacement actions, so all nine averages converge simultaneously almost surely. Each phase occupies asymptotically one third of the rounds. We may therefore maximize the limiting gains over the finitely many fixed actions or deterministic maps (randomized maps add nothing by linearity). External regret divided by $T$ tends to zero and swap regret divided by $T$ tends to $1/2$. Independence survives this example. The common distribution assumed in @ex-external-implies-swap is the hypothesis we changed.
+  ]
+]
