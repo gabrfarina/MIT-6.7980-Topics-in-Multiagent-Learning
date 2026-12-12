@@ -30,20 +30,20 @@ The Bayesian protocol gives us a reason to exchange forecasts. Computing exact p
 
 Can a calibration condition also give us the fast agreement we saw in the Bayesian protocol? To answer that, we will need to account for what each party hears before making its next forecast.
 
-// Task 6 (L13): why conversation calibration conditions only on the other party's previous prediction.
-// I was not sure where to put my section but this seemed like the best but feel free to move if anyone else has opinions
+== Calibration <sec-cc-calibration>
 
-== Why only the previous round? <sec-ca-why-previous>
+#citet(<collina2025tractable>) don't assume the parties are Bayesian. Instead, they ask that each party's predictions satisfy a stronger form of calibration, which they call conversation calibration. When we say calibration, we are not referring to an algorithm, but to a statistical property of a sequence of predictions and the outcomes that followed them. We can check whether it holds just by looking at the transcript after the fact, without any reference to a distribution over outcomes, and predictions produced in both Bayesian and non-Bayesian ways may all satisfy it. Online algorithms such as the one of #citet(<FosterVohra1998Calibration>) are tools we can use to achieve calibration, and we should be careful not to confuse them with the property itself. The same applies to conversation calibration.
 
-@def-ca-perfect-cc conditions on more than ordinary calibration, which looks only at the speaker's own prediction, but on much less than Bayesian rationality. A Bayesian agent with a correct prior is unbiased conditionally on everything it has observed, including the whole conversation. Conditioning only on the other party's last prediction is enough for the agreement theorem, and conditioning on more would be both unnecessary and too expensive #citep(<collina2025tractable>).
+Let's start with a single forecaster that, on each day $t = 1, ..., T$, predicts $p^t in [0, 1]$ and then observes the outcome $y^t in [0, 1]$. We assume that the predictions take only finitely many values, and we call the set of days $t$ on which $p^t = v$ the level set of $v$.
 
-#paragraph-marker() *More is not needed.*~~
-The proof only compares each round with the one before it, so it only uses the cells defined by the pair $(p^(t, k-1), p^(t, k))$. Conditioning on the entire conversation would not improve the bound, since Bayesian agents satisfy that stronger property and their bound has the same $O(1 \/ (eps^2 delta))$ form.
+#definition[Perfect calibration][
+  The predictions $p^1, ..., p^T$ are perfectly calibrated with respect to the outcomes $y^1, ..., y^T$ if, for every $v in [0, 1]$,
+  $
+    sum_(t = 1)^T bb(1)[p^t = v] dot (p^t - y^t) = 0.
+  $
+] <def-cc-calibration>
 
-#paragraph-marker() *More is too expensive.*~~
-In the approximate version of @rem-ca-approximate, the previous prediction is located up to one of $B = 1 \/ g(T)$ buckets, so conditioning on the previous round creates $B$ subsequences of days per round. Conditioning on the whole conversation would instead create up to $B^(k-1)$ subsequences at round $k$, one for each history of bucketed predictions. The paper's construction runs a separate online calibration algorithm on each subsequence, and each algorithm learns only from the days in its own subsequence, so this would require exponentially many algorithms and exponentially many days.
-
-The paper's extension to $n$ parties follows the same principle: each party is conversation-calibrated with respect to each other party separately, rather than to all of them jointly.
+If we divide by the size of the level set of $v$, the condition reads that on the days on which the forecaster predicted $v$, the average outcome was exactly $v$. In other words, the predictions are unbiased on their own level sets. This idea goes back to #citet(<dawid1982well>). Following #citet(<collina2025tractable>), we wrote the condition as a sum of signed errors $p^t - y^t$ rather than in terms of a conditional probability or expectation, since all we have is a fixed transcript. In practice, exact equality is too much to ask for: the paper measures how far a sequence is from being calibrated by its distance to calibration, the $ell_1$ distance from $(p^1, ..., p^T)$ to the closest perfectly calibrated sequence, and asks that it grow sublinearly in $T$.
 
 // Tasks 7 and 8 (L13): the agreement theorem for conversation-calibrated agents and its proof sketch.
 // The protocol and conversation calibration are recalled briefly; trim the recap if the Task 4-6
@@ -84,6 +84,30 @@ Like ordinary calibration, this is a property of a sequence of predictions, not 
 #remark[Approximate conversation calibration][
   No online algorithm can be exactly unbiased conditionally on every possible value of the other party's previous prediction. The definition of #citet(<collina2025tractable>) relaxes @def-ca-perfect-cc in two ways. First, the previous prediction $p^(t, k-1)$ is only located up to a bucket of width $g(T)$. Second, the predictions on each resulting subsequence $S$ only need to be within $ell_1$-distance $f(abs(S))$ of a perfectly calibrated sequence, where $f$ grows sublinearly. Such an agent is called _$(f, g)$-conversation-calibrated_. Such conditions can be enforced by efficient online algorithms without any prior. The analysis below then goes through with additive error terms that depend on $f$ and $g$; after normalizing the squared error by $T$, these terms vanish as $T -> infinity$ for suitable choices of $f$ and $g$. The resulting bound on the number of rounds, which involves a quantity $beta(T)$, is discussed in @sec-ca-approx-bound.
 ] <rem-ca-approximate>
+
+// Tasks 4 and 5 (L13) continued
+
+#paragraph-marker() *Comparison with calibration.*~~
+@def-ca-perfect-cc has the same shape as @def-cc-calibration, but the condition is now imposed round by round, and only on the days that reach that round. More importantly, we take each level set of the speaker's own prediction and split it further according to what the other party said in the previous round, and we ask the speaker to be unbiased on every piece. Since every level set is a union of these pieces, conversation calibration imposes more constraints, and it is a strictly narrower property than calibration (@exe-cc-narrower). We only look at the previous round rather than the whole conversation; @sec-ca-why-previous explains why.
+
+#example[Round 2 of the protocol][
+  Suppose that on some days the model opens with $0.2$ and the human replies $0.1$, while on other days the model opens with $0.5$ and the human again replies $0.1$. For the human's round-2 predictions to be calibrated, it is enough that the average outcome over all of these days is $0.1$. Conversation calibration asks for more: the average outcome must be $0.1$ on the days on which the model said $0.2$, and also on the days on which the model said $0.5$. In other words, the human's reply must be a correct refinement of whatever the model said.
+] <ex-cc-round-two>
+
+// Task 6 (L13): why conversation calibration conditions only on the other party's previous prediction.
+// I was not sure where to put my section but this seemed like the best but feel free to move if anyone else has opinions
+
+== Why only the previous round? <sec-ca-why-previous>
+
+@def-ca-perfect-cc conditions on more than ordinary calibration, which looks only at the speaker's own prediction, but on much less than Bayesian rationality. A Bayesian agent with a correct prior is unbiased conditionally on everything it has observed, including the whole conversation. Conditioning only on the other party's last prediction is enough for the agreement theorem, and conditioning on more would be both unnecessary and too expensive #citep(<collina2025tractable>).
+
+#paragraph-marker() *More is not needed.*~~
+The proof only compares each round with the one before it, so it only uses the cells defined by the pair $(p^(t, k-1), p^(t, k))$. Conditioning on the entire conversation would not improve the bound, since Bayesian agents satisfy that stronger property and their bound has the same $O(1 \/ (eps^2 delta))$ form.
+
+#paragraph-marker() *More is too expensive.*~~
+In the approximate version of @rem-ca-approximate, the previous prediction is located up to one of $B = 1 \/ g(T)$ buckets, so conditioning on the previous round creates $B$ subsequences of days per round. Conditioning on the whole conversation would instead create up to $B^(k-1)$ subsequences at round $k$, one for each history of bucketed predictions. The paper's construction runs a separate online calibration algorithm on each subsequence, and each algorithm learns only from the days in its own subsequence, so this would require exponentially many algorithms and exponentially many days.
+
+The paper's extension to $n$ parties follows the same principle: each party is conversation-calibrated with respect to each other party separately, rather than to all of them jointly.
 
 == The agreement theorem
 
@@ -374,5 +398,22 @@ In the contrapositive, any change that makes Alice noticeably better off must ma
 - *The offset* cancels because $EE_I [c] = c$ for every $I$, so $c$ may be any real number, as @ex-ma-drug-makers requires.
 
 This is the step that turns equilibrium conditions, which constrain each provider's _own_ utility, into a guarantee for Alice, even though no single provider is on her side.
+
+= Problems <sec-ca-problems>
+
+#exercise[Conversation calibration is strictly narrower than calibration][
+  + Show that if the speaker of round $k >= 2$ is perfectly conversation-calibrated at round $k$, then its round-$k$ predictions are perfectly calibrated on the days in $cal(T)_k$, that is, for every $v in [0, 1]$,
+    $
+      sum_(t in cal(T)_k) bb(1)[p^(t, k) = v] dot (p^(t, k) - y^t) = 0.
+    $
+  + Give an example of round-$k$ predictions that are perfectly calibrated on $cal(T)_k$ but not perfectly conversation-calibrated.
+] <exe-cc-narrower>
+
+#solution[
+  + Fix $v$ and sum the identity in @def-ca-perfect-cc over the finitely many values $v'$ taken by the previous predictions. On each day $t$, exactly one of the indicators $bb(1)[p^(t, k-1) = v']$ equals $1$, so summing over $v'$ removes them, and on the days with $p^(t, k) = v$ we have $v = p^(t, k)$. What remains is exactly the claimed identity.
+  + Consider two days, both of which reach round $k$, with outcomes $y^1 = 0$ and $y^2 = 1$. In round $k - 1$ the other party announces $p^(1, k-1) = 0$ and $p^(2, k-1) = 1$, and in round $k$ the speaker announces $1 \/ 2$ on both days. The round-$k$ predictions are perfectly calibrated, since their only level set is ${1, 2}$ and the average outcome on it is $1 \/ 2$. They are not conversation-calibrated: the only day on which the previous message was $v' = 0$ is day $1$, and on that day the speaker said $1 \/ 2$ while the outcome was $0$.
+
+  Here the speaker ignored the information in the other party's message. Calibration cannot detect this, because it only looks at the speaker's own level sets. Conversation calibration catches it immediately, and in fact forces the speaker to predict $0$ on day $1$ and $1$ on day $2$.
+]
 
 #lec_bibliography("meta/refs.bib")
