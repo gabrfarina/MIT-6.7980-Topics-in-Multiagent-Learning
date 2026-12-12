@@ -100,12 +100,12 @@ An _action profile_ $vx=(vx_1,...,vx_n)$ records one feasible action for each of
 
 == Local Nash equilibrium <sec-l17-local-nash-definition>
 
-Fix a profile $vx^star$. The local Nash condition asks how much each player could gain by switching to a nearby feasible action on their own.
+Fix a profile $vx^*$. The local Nash condition asks how much each player could gain by switching to a nearby feasible action on their own.
 
 #definition[Local Nash equilibrium][
-  Fix a radius $delta>0$ and a payoff tolerance $epsilon.alt>=0$. A profile $vx^star$ is an _$(epsilon.alt,delta)$-local Nash equilibrium_ if, for every player $i$ and every $z in cX_i$ with $norm(z-vx_i^star)<=delta$,
+  Fix a radius $delta>0$ and a payoff tolerance $epsilon.alt>=0$. A profile $vx^*$ is an _$(epsilon.alt,delta)$-local Nash equilibrium_ if, for every player $i$ and every $z in cX_i$ with $norm(z-vx_i^*)<=delta$,
   $
-    u_(i)(z,vx_(-i)^star) - u_(i)(vx^star) <= epsilon.alt.
+    u_(i)(z,vx_(-i)^*) - u_(i)(vx^*) <= epsilon.alt.
   $
 ] <def-l17-local-nash>
 
@@ -224,13 +224,12 @@ Daskalakis et al. #citep(<daskalakis2025linear>) show that $O(sqrt(T))$ regret i
       loading: "lazy",
     )))
   })
-} else {
-  figure(
-    image("figures/l17_regret_equilibria/deviation_families.svg", width: 100%,
-      alt: "Three maps on identical unit-square axes: the constant map 0.65, the affine map 0.2 + 0.6x, and the nonlinear example x squared."),
-    caption: [The graphs above show one example from each deviation family. Dots mark $x = 0.2, 0.5, 0.8$.],
-  )
-}
+} 
+#figure(
+  image("figures/l17_regret_equilibria/deviation_families.svg", width: 100%,
+    alt: "Three maps on identical unit-square axes: the constant map 0.65, the affine map 0.2 + 0.6x, and the nonlinear example x squared."),
+  caption: [The graphs above show one example from each deviation family. Dots mark $x = 0.2, 0.5, 0.8$.],
+)
 
 #figure(
   {
