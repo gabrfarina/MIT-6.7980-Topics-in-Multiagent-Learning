@@ -13,7 +13,7 @@ This is a very strong assumption, and in many cases, the decision maker only rec
 
 = Setup and general considerations
 
-Like in our prior lectures, we will study _linear_ settings, where our sequential decision maker chooses a strategy $vx^((t)) in cX$ in some $n$-dimensional strategy set $cX subset.eq RR^n$. In the full-information setting that we have already studied, the feedback that our decision maker receives, at every round $t$, is a utility function $u^((t)): vx |-> ip(vg^((t)), vx)$, from which she can compute her realized utility, $w^((t)) := ip(vg^((t)), vx^((t)))$, for the strategy she played as well as the counterfactual utility she would have received from any strategy she could have played. In the _bandit_ setting, the decision maker only receives as feedback her realized utility $w^((t))$ as opposed to her complete utility function $u^((t))$.
+Like in our prior lectures, we will study _linear_ settings, where our sequential decision maker chooses a strategy $vx^((t)) in cX$ from some strategy set $cX subset.eq RR^n$ lying in an $n$-dimensional ambient space. In the full-information setting that we have already studied, the feedback that our decision maker receives, at every round $t$, is a utility function $u^((t)): vx |-> ip(vg^((t)), vx)$, from which she can compute her realized utility, $w^((t)) := ip(vg^((t)), vx^((t)))$, for the strategy she played as well as the counterfactual utility she would have received from any strategy she could have played. In the _bandit_ setting, the decision maker only receives as feedback her realized utility $w^((t))$ as opposed to her complete utility function $u^((t))$.
 
 As a general principle, we construct algorithms for the _bandit_ setting from regret minimizers for the full-information setting. Indeed, the key idea is to construct an _estimator_ $tilde(vg)^((t))$ of the (unobserved) utility gradient $vg^((t))$, and feed that into a full-information regret minimizer. We'll construct the estimator from the observed utility $w^((t))$ and the chosen strategy $vx^((t))$.
 
@@ -76,7 +76,7 @@ Pseudoregret bounds alone do not control $hat(mu)$.
 #v(-1mm)
 = Adversarial bandit learning in normal-form games
 
-Let's start from the case of normal-form games, in which our decision maker faces the choice of picking an action out of a finite set $A$. The setting in this case is also known as _adversarial multi-armed bandit problem_. We have $cX = Delta(A) subset RR^A$, so the dimensionality is $n = |A|$.
+Let's start from the case of normal-form games, in which our decision maker faces the choice of picking an action out of a finite set $A$. The setting in this case is also known as _adversarial multi-armed bandit problem_. We have $cX = Delta(A) subset RR^A$, so the ambient dimensionality is $n = |A|$.
 
 #paragraph-marker() *Strategy sampler.*~~
 In this setting, most algorithms use the natural strategy sampler: given a distribution $vy^((t)) in Delta(A)$, the decision maker samples an action $a^((t)) in A$ according to the probabilities in $vy^((t))$. The vector $vx^((t))$ is then set to the deterministic distribution $ve_(a^((t)))$. Clearly,
