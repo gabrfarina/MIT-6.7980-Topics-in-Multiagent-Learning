@@ -45,21 +45,6 @@ Let's start with a single forecaster that, on each day $t = 1, ..., T$, predicts
 
 If we divide by the size of the level set of $v$, the condition reads that on the days on which the forecaster predicted $v$, the average outcome was exactly $v$. In other words, the predictions are unbiased on their own level sets. This idea goes back to #citet(<dawid1982well>). Following #citet(<collina2025tractable>), we wrote the condition as a sum of signed errors $p^t - y^t$ rather than in terms of a conditional probability or expectation, since all we have is a fixed transcript. In practice, exact equality is too much to ask for: the paper measures how far a sequence is from being calibrated by its distance to calibration, the $ell_1$ distance from $(p^1, ..., p^T)$ to the closest perfectly calibrated sequence, and asks that it grow sublinearly in $T$.
 
-// Task 6 (L13): why conversation calibration conditions only on the other party's previous prediction.
-// I was not sure where to put my section but this seemed like the best but feel free to move if anyone else has opinions
-
-== Why only the previous round? <sec-ca-why-previous>
-
-@def-ca-perfect-cc conditions on more than ordinary calibration, which looks only at the speaker's own prediction, but on much less than Bayesian rationality. A Bayesian agent with a correct prior is unbiased conditionally on everything it has observed, including the whole conversation. Conditioning only on the other party's last prediction is enough for the agreement theorem, and conditioning on more would be both unnecessary and too expensive #citep(<collina2025tractable>).
-
-#paragraph-marker() *More is not needed.*~~
-The proof only compares each round with the one before it, so it only uses the cells defined by the pair $(p^(t, k-1), p^(t, k))$. Conditioning on the entire conversation would not improve the bound, since Bayesian agents satisfy that stronger property and their bound has the same $O(1 \/ (eps^2 delta))$ form.
-
-#paragraph-marker() *More is too expensive.*~~
-In the approximate version of @rem-ca-approximate, the previous prediction is located up to one of $B = 1 \/ g(T)$ buckets, so conditioning on the previous round creates $B$ subsequences of days per round. Conditioning on the whole conversation would instead create up to $B^(k-1)$ subsequences at round $k$, one for each history of bucketed predictions. The paper's construction runs a separate online calibration algorithm on each subsequence, and each algorithm learns only from the days in its own subsequence, so this would require exponentially many algorithms and exponentially many days.
-
-The paper's extension to $n$ parties follows the same principle: each party is conversation-calibrated with respect to each other party separately, rather than to all of them jointly.
-
 // Tasks 7 and 8 (L13): the agreement theorem for conversation-calibrated agents and its proof sketch.
 // The protocol and conversation calibration are recalled briefly; trim the recap if the Task 4-6
 // sections already introduce them. Task 9 covers the general bound with the beta(T) term.
@@ -108,6 +93,21 @@ Like ordinary calibration, this is a property of a sequence of predictions, not 
 #example[Round 2 of the protocol][
   Suppose that on some days the model opens with $0.2$ and the human replies $0.1$, while on other days the model opens with $0.5$ and the human again replies $0.1$. For the human's round-2 predictions to be calibrated, it is enough that the average outcome over all of these days is $0.1$. Conversation calibration asks for more: the average outcome must be $0.1$ on the days on which the model said $0.2$, and also on the days on which the model said $0.5$. In other words, the human's reply must be a correct refinement of whatever the model said.
 ] <ex-cc-round-two>
+
+// Task 6 (L13): why conversation calibration conditions only on the other party's previous prediction.
+// I was not sure where to put my section but this seemed like the best but feel free to move if anyone else has opinions
+
+== Why only the previous round? <sec-ca-why-previous>
+
+@def-ca-perfect-cc conditions on more than ordinary calibration, which looks only at the speaker's own prediction, but on much less than Bayesian rationality. A Bayesian agent with a correct prior is unbiased conditionally on everything it has observed, including the whole conversation. Conditioning only on the other party's last prediction is enough for the agreement theorem, and conditioning on more would be both unnecessary and too expensive #citep(<collina2025tractable>).
+
+#paragraph-marker() *More is not needed.*~~
+The proof only compares each round with the one before it, so it only uses the cells defined by the pair $(p^(t, k-1), p^(t, k))$. Conditioning on the entire conversation would not improve the bound, since Bayesian agents satisfy that stronger property and their bound has the same $O(1 \/ (eps^2 delta))$ form.
+
+#paragraph-marker() *More is too expensive.*~~
+In the approximate version of @rem-ca-approximate, the previous prediction is located up to one of $B = 1 \/ g(T)$ buckets, so conditioning on the previous round creates $B$ subsequences of days per round. Conditioning on the whole conversation would instead create up to $B^(k-1)$ subsequences at round $k$, one for each history of bucketed predictions. The paper's construction runs a separate online calibration algorithm on each subsequence, and each algorithm learns only from the days in its own subsequence, so this would require exponentially many algorithms and exponentially many days.
+
+The paper's extension to $n$ parties follows the same principle: each party is conversation-calibrated with respect to each other party separately, rather than to all of them jointly.
 
 == The agreement theorem
 
