@@ -100,12 +100,12 @@ An _action profile_ $vx=(vx_1,...,vx_n)$ records one feasible action for each of
 
 == Local Nash equilibrium <sec-l17-local-nash-definition>
 
-Fix a profile $vx^star$. The local Nash condition asks how much each player could gain by switching to a nearby feasible action on their own.
+Fix a profile $vx^*$. The local Nash condition asks how much each player could gain by switching to a nearby feasible action on their own.
 
 #definition[Local Nash equilibrium][
-  Fix a radius $delta>0$ and a payoff tolerance $epsilon.alt>=0$. A profile $vx^star$ is an _$(epsilon.alt,delta)$-local Nash equilibrium_ if, for every player $i$ and every $z in cX_i$ with $norm(z-vx_i^star)<=delta$,
+  Fix a radius $delta>0$ and a payoff tolerance $epsilon.alt>=0$. A profile $vx^*$ is an _$(epsilon.alt,delta)$-local Nash equilibrium_ if, for every player $i$ and every $z in cX_i$ with $norm(z-vx_i^*)<=delta$,
   $
-    u_(i)(z,vx_(-i)^star) - u_(i)(vx^star) <= epsilon.alt.
+    u_(i)(z,vx_(-i)^*) - u_(i)(vx^*) <= epsilon.alt.
   $
 ] <def-l17-local-nash>
 
@@ -129,6 +129,42 @@ Now suppose a profile is drawn from a joint distribution $r$, and each player pr
 The first inequality limits how far a rule can move any recommendation. The second compares two payoffs on the _same draw_. In the first, player $i$ uses the rule. In the second, they follow their recommendation. Everyone else follows theirs in both cases. The difference is the gain from the rule. No allowed rule may gain more than $epsilon.alt$ on average, even if it gains more on some draws #citep(<cai2024tractable>, [Definitions 1 and 3]).
 
 When $r$ puts all its probability on one profile, a rule can prescribe any nearby feasible action at that profile. The local $Phi$ condition then reduces to the local Nash condition.
+
+// Place after the discussion of local Nash and local Phi-equilibria.
+#example[Coordinated deviations at a strict Nash equilibrium][
+  Let $x, y in [-1, 1]$ be the actions of two players with a common payoff.
+  We plot the score
+  $
+    u(x, y) = 3 x y - x^2 - y^2 + (x^4 + y^4) / 2.
+  $
+  Since $-4 <= u(x, y) <= 2$, the normalized payoff $(u(x, y) + 4) / 6$
+  lies in $[0, 1]$ and preserves the comparisons below. The score is
+  smooth and symmetric. Its second derivative in $x$, $-2 + 6 x^2$,
+  is positive near $x = 1$, so it is nonconcave in each player's action.
+
+  *One player moves.* At $(0, 0)$, the score is zero. If either player
+  moves alone to $t != 0$, the score changes by
+  $-t^2 + t^4 / 2 <= -t^2 / 2 < 0$. Thus $(0, 0)$ is a strict Nash
+  equilibrium. The point mass at this profile is also an exact local
+  $Phi$-equilibrium for every deviation radius, since each rule changes
+  only one player's action.
+
+  *Both players move.* At $(t, t)$, the score is $t^2 + t^4 > 0$ for
+  any nonzero $t in [-1, 1]$. Every neighborhood of $(0, 0)$ therefore
+  contains an outcome that both players strictly prefer.
+] <sec-l17-coordinated-deviations>
+
+#figure(
+  image(
+    "figures/l17_coordinated_deviations/payoff_contours.svg",
+    width: 240pt,
+    alt: "Shared score contours with two axis arrows from the origin showing losses and a diagonal arrow showing a gain.",
+  ),
+  caption: [
+    The dashed arrows show unilateral moves from the equilibrium that lower
+    the shared score. The diagonal arrow shows a joint move that raises it.
+  ],
+) <fig-l17-coordinated-payoff>
 
 == The role of smoothness <sec-l17-local-curvature>
 
@@ -188,13 +224,12 @@ Daskalakis et al. #citep(<daskalakis2025linear>) show that $O(sqrt(T))$ regret i
       loading: "lazy",
     )))
   })
-} else {
-  figure(
-    image("figures/l17_regret_equilibria/deviation_families.svg", width: 100%,
-      alt: "Three maps on identical unit-square axes: the constant map 0.65, the affine map 0.2 + 0.6x, and the nonlinear example x squared."),
-    caption: [The graphs above show one example from each deviation family. Dots mark $x = 0.2, 0.5, 0.8$.],
-  )
-}
+} 
+#figure(
+  image("figures/l17_regret_equilibria/deviation_families.svg", width: 100%,
+    alt: "Three maps on identical unit-square axes: the constant map 0.65, the affine map 0.2 + 0.6x, and the nonlinear example x squared."),
+  caption: [The graphs above show one example from each deviation family. Dots mark $x = 0.2, 0.5, 0.8$.],
+)
 
 #figure(
   {
@@ -261,6 +296,125 @@ One function $f$ is used across all rounds. Its replacement can depend on the ac
 Sublinear proximal regret means that no allowed rule offers a positive average improvement that stays bounded away from zero as $T$ grows. The total loss we could have saved may still grow, but it grows more slowly than the number of rounds. For example, a bound of $sqrt(T)$ on total regret gives an average improvement of at most $1/sqrt(T)$ per round, which goes to zero. If $cF$ contains $f equiv 0$, leaving every action unchanged is an allowed rule, so the regret is nonnegative.
 
 The next section gives examples of these rules and connects them to familiar regret notions.
+
+// Task 7
+
+= Examples of proximal regret <sec-l17-proximal-examples>
+
+The definition above gives a way to turn a function $f$ into a strategy modification. We now look at three choices of $f$ that recover familiar classes of deviations. These examples follow #citet(<cai2026proximal>).
+
+== Singleton indicators: external regret
+
+#example[Constant deviations][
+  Fix a comparison strategy $va in cX$ and let
+  $
+    f_va(vy) = cases(0 & "if" vy = va, +infinity & "otherwise").
+  $
+  The only point where $f_va$ is finite is $va$, so its proximal operator is constant:
+  $
+    op("prox")_(f_va)(vx) = va quad "for all" vx in cX.
+  $
+  Hence regret against these proximal deviations is precisely external regret:
+  $
+    sup_(va in cX) sum_(t=1)^T lr(ell^((t))(vx^((t))) - ell^((t))(va))
+    = sum_(t=1)^T ell^((t))(vx^((t))) - inf_(va in cX) sum_(t=1)^T ell^((t))(va).
+  $
+  In particular, full proximal regret is at least external regret.
+]
+
+== Linear functions: projected translations
+
+#example[Projected translations][
+  For a vector $vv in RR^d$, choose $f_v(vy) = ip(vv, vy)$. Completing the square gives
+  $
+    ip(vv, vy) + 1/2 norm(vy-vx)^2
+    = 1/2 norm(vy-(vx-vv))^2 + ip(vv,vx) - 1/2 norm(vv)^2.
+  $
+  The terms after the squared norm do not depend on $vy$, so
+  $
+    op("prox")_(f_v)(vx) = Pi_cX(vx-vv).
+  $
+  Thus the same vector $vv$ determines a projected step at each round, while the replacement action depends on the current $vx$. For example, on $cX=[0,1]$ with $v=-0.3$, the actions $0.4$ and $0.9$ are sent to $0.7$ and $1$, respectively.
+]
+
+== Quadratic functions: affine deviations
+
+#example[An affine proximal map][
+  Let $A in RR^(d times d)$ be symmetric positive definite and let $vb in RR^d$. Assume that $A vx+vb in cX$ for every $vx in cX$. Set
+  $
+    f(vy) = 1/2 vy^top (A^(-1)-I)vy - ip(A^(-1)vb,vy).
+  $
+  Up to terms independent of $vy$, the proximal objective becomes
+  $
+    1/2 vy^top A^(-1)vy - ip(A^(-1)vb+vx,vy).
+  $
+  Its gradient vanishes at $vy=A vx+vb$, and its Hessian $A^(-1)$ is positive definite. Since this minimizer lies in $cX$ by assumption,
+  $
+    op("prox")_f(vx)=A vx+vb.
+  $
+  For instance, on $cX=[0,1]$, take $A=1/2$ and $b=1/4$. Then $f(y)=1/2 y^2-1/2 y$ and $op("prox")_f(x)=x/2+1/4$.
+]
+
+The three cases recover constant deviations, projected translations, and a family of affine deviations. Unlike external regret, the latter two allow the replacement action to depend on the learner's current action. The next section shows that projected gradient descent controls regret against the full class of proximal deviations, not just these examples.
+
+// Task 9
+#proof[
+  #let prox = math.op("prox")
+  #set math.equation(numbering: "(1)")
+
+  We set $vg^((t)):= gradient ell^((t))(vx^((t))), vp^((t)):= prox_(f)(vx^((t)))$. For any function $f$ that satisfies the properties in the theorem statement, we define the Moreau-envelope potential $M_(f): cX -> RR$ by
+
+  $ M_(f)(vx) = min_(vy in cX) {f(vy) + 1/2 norm(vx - vy)^2} qquad forall vx in cX $ <moreau-envelope-def>
+
+  so that $M_(f)(vx)$ is the optimal value of the same objective that defines $prox_(f)(vx)$. We recall that the gradient update is $vx^((t+1)) = Pi_(cX)(vx^((t)) - eta vg^((t)))$.
+
+  // We had used proj_(cX) in class at some points; however, other materials here use the Pi notation above.
+
+  Since each $ell^((t))$ is convex, the first-order condition for convexity gives $forall vx, vp in cX$,
+  $ ell^((t))(vx) - ell^((t))(vp) <= ip(gradient ell^((t))(vx), vx - vp). $ <eq-convex-loss>
+
+  Using this inequality, we can bound the regret for any $f$:
+
+  $ "Reg"^((T))_(f) &= sum_(t=1)^(T) ell^((t))(vx^((t))) - sum_(t=1)^(T) ell^((t))(vp^((t))) = sum_(t=1)^(T) (ell^((t))(vx^((t))) - ell^((t))(vp^((t)))) \
+  &limits(<=)^((#[@eq-convex-loss])) sum_(t=1)^(T) ip(vg^((t)), vx^((t)) - vp^((t))). $ <eq-regret>
+
+  Next, we analyze $M_(f)(vx^((t+1)))$ for any $f$. We first bound $M_(f)(vx)$ loosely. Let $vm in argmin_(vy in cX) f(vy)$. Then, for any $vx in cX$,
+
+  $ f(vm) <= M_(f)(vx) limits(=)^((#[@moreau-envelope-def])) min_(vy in cX) {f(vy) + 1/2 norm(vx - vy)^2} <= f(vm) + 1/2 D^2. $ <eq-global-mf-bound>
+
+  We now bound $M_(f)(vx^((t+1)))$ more tightly and in terms of $vx^((t))$ and our parameters. We know that for any closed convex set $cS$, as shown in #citep(<ryu2016primer>, [Section 3, pages 7-8]), $forall va, vb in RR^d$
+
+  $ norm(Pi_(cS) (va) - Pi_(cS) (vb)) <= norm(va - vb). $ <eq-projection>
+
+  By the fact that $vp^((t))$ is already in $cX$, $forall t = 1,...,T$,
+  $ M_(f)(vx^((t+1))) &limits(=)^((#[@moreau-envelope-def])) min_(vy in cX) {f(vy) + 1/2 norm(vx^((t+1)) - vy)^2} <= f(vp^((t))) + 1/2 norm(vx^((t+1)) - vp^((t)))^2\
+  &= f(vp^((t))) + 1/2 norm(Pi_(cX)(vx^((t)) - eta vg^((t))) - Pi_(cX)(vp^((t))))^2 \
+  &limits(<=)^((#[@eq-projection])) f(vp^((t))) + 1/2 norm(vx^((t)) - eta vg^((t)) - vp^((t)))^2 \
+  &= (f(vp^((t))) + 1/2 norm(vx^((t)) - vp^((t)))^2) + 1/2 norm(eta vg^((t)))^2 - ip(vx^((t)) - vp^((t)), eta vg^((t))) \
+  &= M_(f)(vx^((t))) + 1/2 eta^2 norm(vg^((t)))^2 - eta ip(vx^((t)) - vp^((t)), vg^((t))) \
+  &<= M_(f)(vx^((t))) + 1/2 eta^2 G^2 - eta ip(vx^((t)) - vp^((t)), vg^((t))).
+  $
+  Rearranging,
+  $
+    ip(vx^((t)) - vp^((t)), vg^((t))) <= frac(M_(f)(vx^((t))) - M_(f)(vx^((t+1))), eta) + 1/2 eta G^2
+  $ <eq-ip-upper-bound>
+  which, combined with (@eq-regret) and (@eq-global-mf-bound), implies
+  $
+    "Reg"_(f)^((T)) &limits(<=)^((#[@eq-regret])) sum_(t=1)^(T) ip(vg^((t)), vx^((t)) - vp^((t))) \
+    &limits(<=)^((#[@eq-ip-upper-bound])) sum_(t=1)^(T) (frac(M_(f)(vx^((t))) - M_(f)(vx^((t+1))), eta) + 1/2 eta G^2) \
+    &= frac(sum_(t=1)^(T) (M_(f)(vx^((t))) - M_(f)(vx^((t+1)))), eta) + 1/2 eta G^2T \
+    &= frac(M_(f)(vx^((1))) - M_(f)(vx^((T+1))), eta) + 1/2 eta G^2T \
+    &limits(<=)^((#[@eq-global-mf-bound])) frac((f(vm) + 1/2 D^2) - f(vm), eta) + 1/2 eta G^2T \
+    &= frac(D^2, 2 eta) + frac(eta, 2) G^2T.
+  $
+]
+
+#remark[Since this upper bound does not depend on $f$, it holds for all admissible $f$ simultaneously.]
+
+*Implication for local $Phi$-equilibria.* As seen above, for linear $f_(vv)(vy) = ip(vv, vy)$ with $norm(vv) <= delta$, $op("prox")_(f_(vv))(vx) = Pi_(cX)(vx - vv)$,
+which is a deviation that moves $vx$ by at most $delta$ by (@eq-projection). Hence, gradient descent with $eta = D / (G sqrt(T))$
+has regret at most $D G sqrt(T)$ against all such $delta$-local deviations simultaneously.
+
 = Bibliography
 #lec_bibliography("meta/refs.bib", title: none)
 
