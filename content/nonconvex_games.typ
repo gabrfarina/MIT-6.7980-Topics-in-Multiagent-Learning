@@ -94,6 +94,21 @@ $
   ).
 $
 If every player has $R_i^((T)) <= epsilon.alt T$, then the empirical distribution $mu_T = 1/T sum_(t=1)^T delta_(vx^((t)))$ is an $epsilon.alt$-$Phi$-equilibrium, since no permitted deviation improves expected utility by more than $epsilon.alt$. In particular, sublinear $Phi$-regret implies convergence to $Phi$-equilibrium.
+
+= Why consider local solutions? <sec-l17-local-motivation>
+
+The computational obstacles above motivate weakening the deviations an equilibrium must withstand. A global guarantee compares against every feasible unilateral deviation, including distant strategies. A _local_ guarantee instead asks whether a player can gain substantially through a small feasible change, keeping the opponents fixed. This matches the local information available to gradient-based learning, although locality alone does not ensure tractability.
+
+For concave utilities, exact local best responses are already global best responses: if a better strategy existed, concavity would make any positive step along the segment toward it profitable, however small. Nonconcavity breaks this implication.
+
+#example[A profitable deviation outside the neighborhood][
+  Fix the opponents' strategies and consider the utility $u(x)=(2+x^3-x^2)/6$ on $[-1,2]$. At $x=0$, every feasible deviation of distance at most $1$ satisfies
+  $ u(x)-u(0)=frac(x^2(x-1),6)<=0 quad "for" abs(x)<=1. $
+  Nevertheless, moving to $x=2$ raises utility from $1/3$ to $1$. Thus stability against nearby deviations can coexist with a substantial gain from a distant strategy.
+] <ex-l17-local-global-gap>
+
+Local solution concepts therefore provide a weaker incentive guarantee: they describe resistance to nearby unilateral changes, not the absence of all profitable deviations. The next section specifies the allowed deviations and approximation error, and explains when these guarantees can be computed efficiently.
+
 = Local Nash and local $Phi$-equilibria <sec-l17-local-definitions>
 
 An _action profile_ $vx=(vx_1,...,vx_n)$ records one feasible action for each of the $n$ players. In a _unilateral deviation_, player $i$ changes their own action while the other players keep theirs fixed. Write $cX_i$ for player $i$'s feasible actions, $vx_(-i)$ for the other players' actions, and $u_(i)(vx)$ for player $i$'s payoff.
@@ -458,4 +473,5 @@ has regret at most $D G sqrt(T)$ against all such $delta$-local deviations simul
   - 2026-12-03: Added Jerry Liu's section on $Phi$-equilibrium and $Phi$-regret.
   - 2026-12-03: Alfredo Celedon contributed to “Local Nash equilibrium,” “Local $Phi$-equilibrium,” and “The role of smoothness.” ChatGPT assisted with drafting the structure, checking the calculations and references, and preparing the Typst source.
   - 2026-12-12: Mehmet Can Bastemir stated the theorem that projected gradient descent minimizes proximal regret.
+  - 2026-12-13: Michael Zhang contributed “Why consider local solutions?” (Task 3), with AI assistance for drafting and validation.
 ]
