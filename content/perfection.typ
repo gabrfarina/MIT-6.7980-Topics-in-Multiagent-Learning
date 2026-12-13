@@ -43,15 +43,15 @@ One might believe that the problem of sequential irrationality is that of pickin
 
 
 
-_Remark (Why the support definition is ambiguous for behavioral strategy):_ A behavioral strategy $b_i$ specifies an independent distribution $ p (dot | I)$ at each information set. The mixed strategies equivalent to $b_i$ (Kuhn’s Theorem) may be made up of different supports. If one equivalent strategy has no weakly dominated strategies in its supports, but another does, it is unclear whether $b_i$ contains a no weakly dominated strategy in its support. Moreover, a mixture of non-dominated strategies can itself be dominated. For example, consider a coin-flipping game where you can accept \$6 or guess H vs. T to win \$10. Each option is the best to some belief (Fair; Heads; Tails), so none is weakly dominated. Yet a mixed strategy of $1/2-1/2$ between H and T is dominated by taking \$6 because \$5 < \$6.
+#remark[Why the support definition is ambiguous for behavioral strategies][A behavioral strategy $b_i$ specifies an independent distribution $ p (dot | I)$ at each information set. The mixed strategies equivalent to $b_i$ (Kuhn’s Theorem) may be made up of different supports. If one equivalent strategy has no weakly dominated strategies in its supports, but another does, it is unclear whether $b_i$ contains a no weakly dominated strategy in its support. Moreover, a mixture of non-dominated strategies can itself be dominated. For example, consider a coin-flipping game where you can accept \$6 or guess H vs. T to win \$10. Each option is the best to some belief (Fair; Heads; Tails), so none is weakly dominated. Yet a mixed strategy of $1/2-1/2$ between H and T is dominated by taking \$6 because \$5 < \$6.]
 
-*Definition (Undominated Nash equilibrium):* A strategy $sigma_i$ of Player $i$ is weakly dominated if there exists a $sigma'_i$ such that
+#definition[Undominated Nash equilibrium][ A strategy $sigma_i$ of Player $i$ is weakly dominated if there exists a $sigma'_i$ such that
 
 $
 u_(i)(sigma'_i, s_(-i)) >= u_(i)(sigma_i, s_(-i)) quad forall s_(-i) in S_(-i)
 $
 
-with the strict inequality holding for at least one $s_(-i)$. A strategy profile $sigma = (sigma_1, ..., sigma_n)$ is a _undominated Nash equilibrium_ if it is a Nash equilibrium and has no $sigma_i$ that is weakly dominated.
+with the strict inequality holding for at least one $s_(-i)$. A strategy profile $sigma = (sigma_1, ..., sigma_n)$ is an _undominated Nash equilibrium_ if it is a Nash equilibrium and has no $sigma_i$ that is weakly dominated.]
 
 Unfortunately, domination of strategies is not the root cause of sequential irrationality, and therefore undomination is not its solution. Indeed, as much as undomination _does_ get rid of the undesirable behavior of @ex:guess-the-ace (Right), since action \`A$suit.spade.filled$' is strictly dominated by action \`$not$A$suit.spade.filled$', it does not prevent sequential irrationality in more complex settings, such as @ex:guess-the-ace-x.
 
@@ -66,18 +66,18 @@ Unfortunately, domination of strategies is not the root cause of sequential irra
   )
 ] <ex:guess-the-ace-x>
 
-== Sequentially rational and irrational Nash equilibria in Guess-the-Ace
-<sec:une-equilibria>
-Player 1's choice to gift at nodes $C, D$ does not affect the Nash Equilibria because optimal players would never reach that part of the game tree. Consequently, Nash Equilibria depend only on Player 1 choosing to quit. The general set of Nash equilibria are:
+
+#example[Equilibria of the Guess-the-Ace variant][
+We work with the Guess-the-Ace variant of @ex:guess-the-ace-x, not the original game of @ex:guess-the-ace. Player 1's choice to gift at nodes $C, D$ does not affect the Nash Equilibria because optimal players would never reach that part of the game tree. Consequently, Nash Equilibria depend only on Player 1 choosing to quit. The general set of Nash equilibria are:
 
 $
 {(o, q, g_C, g_D) : o=0, q, g_C, g_D in [0, 1]}
 
 $ 
-where $o$ is the probability that Player 1 offers (entering Player 2's information set $A$), $q$ is the probability that Player 2 guesses no ace, and $g_k$ is the probability that Player 1 gives the gift at decision point $k in \{C, D\}$. 
+where $o$ is the probability that Player 1 offers (entering Player 2's information set $B$), $q$ is the probability that Player 2 guesses no ace, and $g_k$ is the probability that Player 1 gives the gift at decision point $k in \{C, D\}$. 
 
 The sequentially rational equilibrium is ${(0, 1, 0, 0)}$, while ${(0, q, g_C, g_D): q != 1 or g_C != 0 or g_D != 0}$ are sequentially irrational equilibria. 
-
+] <ex:une-equilibria>
 
 = Trembling-hand refinements
 
@@ -241,11 +241,11 @@ The practical algorithm is 3-4 orders of magnitude faster than the conceptual al
 
 #appendix[
   = Sequentially rational Nash equilibrium in @ex:guess-the-ace-x
-  Recall the set of Nash equilibria and the sequentially rational equilibrium $(0, 1, 0, 0)$ from @sec:une-equilibria.
+  Recall the set of Nash equilibria and the sequentially rational equilibrium $(0, 1, 0, 0)$ from @ex:une-equilibria.
 
   == Lemma: Player 1 incentives
   <sec:player1-incentives>
-  The game states are defined sequentially as follows: $x_O$ is the probability that Player 1 offers, $x_Q$ is the probability that Player 1 does not offer, $x_"OG"_k$ is the probability that Player 1 gifts and $x_"OK"_k$ is the probability that Player 1 keeps for $k in {C, D}$, lastly, $y_A$ is probability that Player 2 guesses the ace, and $y_(not A)$ is the probability that Player 2 guesses not the ace.
+  The variables are sequence-form probabilities: $x_O$ is the probability that Player 1 offers, $x_Q$ is the probability that Player 1 does not offer, $x_"OG"_k$ is the probability that Player 1 offers and then gifts at $k$ and $x_"OK"_k$ is the probability that Player 1 offers and then keeps at k for $k in {C, D}$, lastly, $y_A$ is probability that Player 2 guesses the ace, and $y_(not A)$ is the probability that Player 2 guesses not the ace.
 
   $
   u_1(x, y) = -y_(not A suit.spade.filled)(frac(51, 52) x_O + frac(1, 52) x_"OG"_C) - y_(A suit.spade.filled) (frac(1, 52) x_O + frac(51, 52) x_"OG"_D)
@@ -326,7 +326,7 @@ Our lower bounds become
   x_"OG"_k, x_"OK"_k >= epsilon.alt^2 wide x_O, x_Q >= epsilon.alt wide y_(not A suit.spade.filled), y_(A suit.spade.filled) >= epsilon.alt
   $
 
-  In addition there exists a flow constraint $x_"OG"_k + x_"OK"_k = x_O$. We know both $x_"OG"_k$ and $x_"OK"_k$ are lower bounded by $epsilon.alt^2$, so $x_O >= 2 epsilon.alt^2$. Consequently $x_O >= max(2 epsilon.alt^2, epsilon.alt)$. We will only investigate regime where $epsilon.alt < 1/2$, so $x_O >= epsilon.alt$. This is only constraint.
+  In addition there exists a flow constraint $x_"OG"_k + x_"OK"_k = x_O$. We know both $x_"OG"_k$ and $x_"OK"_k$ are lower bounded by $epsilon.alt^2$, so $x_O >= 2 epsilon.alt^2$. Consequently $x_O >= max(2 epsilon.alt^2, epsilon.alt)$. We will only investigate regime where $epsilon.alt < 1/2$, so $x_O >= epsilon.alt$. This is the only constraint.
 
   From @sec:player1-incentives, Player 1 maximizes utility by minimizing $x_O, x_"OG"_C, x_"OG"_D$ and Player 2 maximizes by minimizing $y_(A)$. Thus the QPE solution is:
 
