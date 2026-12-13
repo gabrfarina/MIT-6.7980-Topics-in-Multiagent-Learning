@@ -7,6 +7,15 @@
 #let bcy = sperner_h * 1 / 3
 #let grid_col = luma(40%);
 #let trichromatic_col = green.lighten(60%)
+#let sperner_example_rows = (
+  "rbbrrrr",
+  "rrrbryr",
+  "yybbrrr",
+  "ybbbrbr",
+  "rrrrrrb",
+  "rybryrr",
+  "yybbyyb",
+)
 // #let trichromatic_col = luma(75%)
 #let de = (rel: (bcx + bcx, bcy - sperner_h + bcy))
 #let deX = (rel: (bcx + bcx, 0))

@@ -52,7 +52,7 @@ To represent a normal-form game, it is common to use a matrix representation.
 ]
 
 
-*Strategies*  A _randomized strategy_ (also known as _mixed strategy_) for a generic player $i in \[ n \]$ is a distribution over the set of actions. We can represent such an object as a vector $vx_i in Delta (A_i)$, that is, such that $vx_i >= 0$ and $sum_(a_i in A_i) x_(i \, a_i) = 1$. To lighten the notational burden, we will write the expected utility when all players play according to strategies $vx_1 \, ... \, vx_n$ reusing the same letter $u_i$ as the payoff, _i.e._,
+*Strategies*  A _randomized strategy_ (also known as _mixed strategy_) for a generic player $i in \[ n \]$ is a distribution over the set of actions. We can represent such an object as a vector $vx_i in Delta (A_i)$, that is, such that $vx_i >= 0$ and $sum_(a in A_i) x_(i \, a) = 1$. To lighten the notational burden, we will write the expected utility when all players play according to strategies $vx_1 \, ... \, vx_n$ reusing the same letter $u_i$ as the payoff, _i.e._,
 
 $
   u_i (vx_1 \, ... \, vx_n) & := bb(E)_(a_1 ~ vx_1\
@@ -1432,8 +1432,8 @@ _Iterated removal of strictly dominated strategies_ repeatedly deletes strictly 
       - C is not dominated by L, because against B it gives Player 2 $5 > 1$. It is not dominated by R either, since $3 > 1$ against T.
       - T and L are each the best reply to some action of the opponent (T against L, and L against T), so they are not dominated.
 
-    + Let's walk through both orders of removal, starting with the order that removes B first. 
-    
+    + Let's walk through both orders of removal, starting with the order that removes B first.
+
       #underline[First order:] remove B first. With B gone, Player 1 is left with T and M, so the remaining game is ${"T", "M"} times {"L", "C", "R"}$. Now L strictly dominates C for Player 2, since $4 > 3$ in both remaining rows. Removing C leaves ${"T", "M"} times {"L", "R"}$. L still strictly dominates R ($4 > 1$, $4 > 0$), and removing R leaves ${"T", "M"} times {"L"}$. Finally, T strictly dominates M ($4 > 3$), leaving ${"T"} times {"L"}$.
 
       #underline[Second order:] remove R first. With R gone, the remaining game is ${"T", "M", "B"} times {"L", "C"}$. Now T strictly dominates M ($4 > 3$, $4 > 3$), and it also dominates B. Removing M leaves ${"T", "B"} times {"L", "C"}$. C is still not dominated, so we remove B next, leaving ${"T"} times {"L", "C"}$. Finally, L strictly dominates C ($4 > 3$), leaving ${"T"} times {"L"}$.
