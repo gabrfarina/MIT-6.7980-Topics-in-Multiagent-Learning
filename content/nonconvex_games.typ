@@ -372,6 +372,31 @@ The definition above gives a way to turn a function $f$ into a strategy modifica
 
 The three cases recover constant deviations, projected translations, and a family of affine deviations. Unlike external regret, the latter two allow the replacement action to depend on the learner's current action. The next section shows that projected gradient descent controls regret against the full class of proximal deviations, not just these examples.
 
+
+// Task 8
+
+
+= Gradient descent minimizes proximal regret <sec-gd-proximal>
+
+We make the following assumptions.
+- *Strategy set.* $cX subset.eq RR^d$ is nonempty, convex, and compact, with diameter at most $D$:
+  $ norm(vx - vy) <= D quad forall vx, vy in cX. $
+- *Losses.* At each time $t$, the loss $ell^((t)): cX -> RR$ is convex and differentiable, with gradients bounded by $G$:
+  $ norm(nabla ell^((t))(vx)) <= G quad forall vx in cX, t = 1, ..., T. $
+
+
+The algorithm is projected gradient descent with step size $eta > 0$:
+$ vx^((t+1)) := Pi_cX (vx^((t)) - eta nabla ell^((t))(vx^((t)))), $
+where $Pi_cX$ denotes the Euclidean projection onto $cX$.
+
+#theorem[#citet(<cai2026proximal>)][
+  Under the assumptions above, for every proper, lower semicontinuous function $f$, the proximal regret of projected gradient descent with step size $eta$ satisfies
+  $ "Reg"_f^((T)) <= D^2 / (2 eta) + eta / 2 G^2 T. $
+  In particular, choosing $eta = D \/ (G sqrt(T))$ gives
+  $ "Reg"_f^((T)) <= D G sqrt(T) quad "for all" f "simultaneously". $
+] <thm-gd-proximal>
+
+
 // Task 9
 #proof[
   #let prox = math.op("prox")
@@ -426,6 +451,15 @@ The three cases recover constant deviations, projected translations, and a famil
 
 #remark[Since this upper bound does not depend on $f$, it holds for all admissible $f$ simultaneously.]
 
+// Also Task 8 adding another remark about the theorem
+
+#remark[
+  If we know the time horizon $T$, we can choose $eta$ to optimize the bound. 
+  $ D^2/(2 eta) + eta/2 G^2 T = (D/sqrt(2 eta) - G sqrt((eta T)/2))^2 + D G sqrt(T) >= D G sqrt(T), quad "with equality iff" eta = D/(G sqrt(T)). $
+  
+  If we do not know $T$, we can use a doubling trick to achieve the same bound up to constant factors.
+]
+
 *Implication for local $Phi$-equilibria.* As seen above, for linear $f_(vv)(vy) = ip(vv, vy)$ with $norm(vv) <= delta$, $op("prox")_(f_(vv))(vx) = Pi_(cX)(vx - vv)$,
 which is a deviation that moves $vx$ by at most $delta$ by (@eq-projection). Hence, gradient descent with $eta = D / (G sqrt(T))$
 has regret at most $D G sqrt(T)$ against all such $delta$-local deviations simultaneously.
@@ -438,5 +472,6 @@ has regret at most $D G sqrt(T)$ against all such $delta$-local deviations simul
   - 2026-11-30: Garrett Campagna wrote the introduction to non-concave games, the setting, the no-equilibrium example, and the summary table.
   - 2026-12-03: Added Jerry Liu's section on $Phi$-equilibrium and $Phi$-regret.
   - 2026-12-03: Alfredo Celedon contributed to “Local Nash equilibrium,” “Local $Phi$-equilibrium,” and “The role of smoothness.” ChatGPT assisted with drafting the structure, checking the calculations and references, and preparing the Typst source.
+  - 2026-12-12: Mehmet Can Bastemir stated the theorem that projected gradient descent minimizes proximal regret.
   - 2026-12-13: Michael Zhang contributed “Why consider local solutions?” (Task 3), with AI assistance for drafting and validation.
 ]
