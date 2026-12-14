@@ -91,6 +91,14 @@ The table gives ideal gate relations. To state a finite search problem appropria
   ]
 ]
 
+#proof[
+  The constant gate gives $c=1/2$ and the assignment gate gives $a=b$. We show $a=c$ by contradiction.
+  - If $a lt c$, the comparison gate forces $1 = b = a lt.not c = 1/2$.
+  - If $a gt c$, the comparison gate forces $0 = b = a gt.not c = 1/2$.
+
+  Thus, $b=a=c=1/2$.
+]
+
 #theorem[Generalized-circuit hardness #citep(<chen2009settling>)][
   Approximate generalized circuits always have a solution. For sufficiently small inverse-polynomial tolerance in the circuit encoding size, finding such a solution is PPAD-complete.
 ]
