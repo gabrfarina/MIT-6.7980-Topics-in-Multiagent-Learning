@@ -463,6 +463,37 @@ The second statement follows from #lecture-link("learning2", <sec-fast-cce>)[OMW
 
 The exact identities above use real arithmetic. In an implementation, logarithms and log-sum-exp prevent overflow in the positive weights; a finite-precision guarantee must also account for rounding error.
 
+= Problems <sec-kernelized-problems>
+
+@thm:kernelization provides us a trick to learn over large $|V|.$ However, kernel computation need not always be efficient, and further, pathalogically, there are cases where optimization over $V$ itself is efficient, but kernel evaluation is difficult.
+
+#exercise[Efficient Linear Optimization $!=$ Efficient Kernel Evaluation][ Let $G$ be a bipartite graph with $n$ left and $n$ right nodes, and let $V subset.eq {0,1}^E$ contain its perfect matchings, written as 0/1 encodings over the edges.
+  + Show that $K_(V)(vone,vone)=|V|$. (Note: The argument should work for any $V subset.eq {0,1}^d$).
+  + Show that computing the first iterate of KMWU on $V$ exactly is as hard as computing $|V|$, the number of perfect matchings (_Hint:_ $x_(1,e)$ is the fraction of perfect matchings using $e = (u,w)$. Compare it to the number of perfect matchings of $G$ with $u$ and $w$ removed, and repeat.)
+  + Show that a maximum-weight perfect matching of $G$ can be found in polynomial time. (_Hint:_ Optimize over the perfect-matching polytope $op("conv") V$).
+] <ex:perfect-matchings>
+
+#solution[
+  + $
+      K_(V)(vone, vone) &= ip(phi_(V)(vone), phi_(V)(vone)) \
+      &= sum_(vv in V) product_(k: v_k = 1) 1 dot 1 \
+      &= sum_(vv in V) 1 = |V|.
+    $
+
+  + KMWU initializes $vb_1 = vone$, so $vx_1$ is just the mean of the uniform distribution over $V$. So $x_(1,e)$ is the fraction of perfect matchings of $G$ that use edge $e$. We show that computing $x_(1,e)$ exactly is as hard as counting perfect matchings.
+
+    Consider an arbitrary $e = (u, w)$ with $x_(1,e) > 0$. Let $G'$ be $G$ with $u$ and $w$ nodes removed, and $V'$ is $G'$'s perfect matchings. There is a bijection between perfect matchings of $G$ that use $e$ and perfect matchings of $G'$. Hence, $x_(1,e) |V| = |V'|$.
+
+    Recursively do this on $G'$. After $n$ steps the graph is empty. So $|V| product_(i=1)^n x^((i))_(1,e_i) = 1$, where $x^((i))_(1,e_i)$ is the first-iterate entry for the edge $e_i$ removed at step $i$, on the graph left after $i-1$ steps. Hence, if we could compute the first iterate in polynomial time, we could count perfect matchings in polynomial time.
+
+    However, counting perfect matchings is \#P-complete #citep(<Valiant79:Permanent>), so this is not possible unless every \#P problem can be solved in polynomial time.
+
+  + First we maximize $ip(vg, vx)$ over the polytope. Note this is a linear programming problem with $|E|$ variables ($O(n^2)$) and $2n$ equality constraints, so it can be solved in polynomial time. The space of solutions is $op("conv") V$ and a linear function over a polytope is maximized at a vertex, so an optimal vertex is a maximum-weight perfect matching. (Note: A solution known as the Hungarian algorithm solves this problem in $O(n^3)$, see: #citep(<Kuhn55:Hungarian>,<EdmondsKarp72:Network>)).
+
+While finding the linear optimum is solvable in polynomial time, we do not have knowledge of an efficient kernel evaluator for the same problem. So easy linear optimization need not imply easy kernel evaluation.
+]
+
+
 #lec_bibliography("meta/refs.bib")
 
 
