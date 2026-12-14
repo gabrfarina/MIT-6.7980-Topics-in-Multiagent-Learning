@@ -405,6 +405,32 @@
   year      = {2024}
 }
 
+@misc{peng2023fast,
+  title     = {Fast Swap Regret Minimization and Applications to Approximate Correlated Equilibria},
+  author    = {Peng, Binghui and Rubinstein, Aviad},
+  year      = {2023},
+  eprint    = {2310.19647},
+  archivePrefix = {arXiv},
+  url       = {https://arxiv.org/abs/2310.19647}
+}
+
+@misc{daskalakis2024lower,
+  title     = {A Lower Bound on Swap Regret in Extensive-Form Games},
+  author    = {Daskalakis, Constantinos and Farina, Gabriele and Golowich, Noah and Sandholm, Tuomas and Zhang, Brian Hu},
+  year      = {2024},
+  eprint    = {2406.13116},
+  archivePrefix = {arXiv},
+  url       = {https://arxiv.org/abs/2406.13116}
+}
+
+@inproceedings{daskalakis2025linear,
+  title     = {Efficient Learning and Computation of Linear Correlated Equilibrium in General Convex Games},
+  author    = {Daskalakis, Constantinos and Farina, Gabriele and Fishelson, Maxwell and Pipis, Charilaos and Schneider, Jon},
+  booktitle = {Proceedings of the 57th Annual ACM Symposium on Theory of Computing ({STOC})},
+  year      = {2025},
+  url       = {https://arxiv.org/abs/2412.20291}
+}
+
 @inproceedings{gordon2008no,
   title     = {No-regret learning in convex games},
   author    = {Gordon, Geoffrey J and Greenwald, Amy and Marks, Casey},
@@ -560,8 +586,11 @@
 @article{Selten75:Reexamination,
   author    = {Selten, Reinhard},
   journal   = {International journal of game theory},
+  number    = {1},
+  pages     = {25--55},
   publisher = {Springer},
   title     = {Reexamination of the perfectness concept for equilibrium points in extensive games},
+  volume    = {4},
   year      = {1975}
 }
 
@@ -578,9 +607,63 @@
 @article{vanDamme84:relation,
   author    = {{van Damme}, Eric},
   journal   = {International Journal of Game Theory},
+  number    = {1},
+  pages     = {1--13},
   publisher = {Springer},
   title     = {A relation between perfect equilibria in extensive form games and proper equilibria in normal form games},
+  volume    = {13},
   year      = {1984}
+}
+
+@book{vanDamme91:Stability,
+  author    = {{van Damme}, Eric},
+  title     = {Stability and Perfection of {N}ash Equilibria},
+  edition   = {2},
+  publisher = {Springer},
+  address   = {Berlin},
+  year      = {1991}
+}
+
+@incollection{Hillas02:Foundations,
+  author    = {Hillas, John and Kohlberg, Elon},
+  title     = {Foundations of Strategic Equilibrium},
+  booktitle = {Handbook of Game Theory with Economic Applications},
+  editor    = {Aumann, Robert J. and Hart, Sergiu},
+  volume    = {3},
+  chapter   = {42},
+  pages     = {1597--1663},
+  publisher = {Elsevier},
+  year      = {2002}
+}
+
+@article{Myerson78:Refinements,
+  author  = {Myerson, Roger B.},
+  journal = {International Journal of Game Theory},
+  number  = {2},
+  pages   = {73--80},
+  title   = {Refinements of the {N}ash Equilibrium Concept},
+  volume  = {7},
+  year    = {1978}
+}
+
+@article{Pimienta14:Equivalence,
+  author  = {Pimienta, Carlos and Shen, Jianfei},
+  journal = {International Journal of Game Theory},
+  number  = {2},
+  pages   = {395--402},
+  title   = {On the Equivalence between (Quasi-)Perfect and Sequential Equilibria},
+  volume  = {43},
+  year    = {2014}
+}
+
+@article{Blume94:Algebraic,
+  author  = {Blume, Lawrence E. and Zame, William R.},
+  journal = {Econometrica},
+  number  = {4},
+  pages   = {783--794},
+  title   = {The Algebraic Geometry of Perfect and Sequential Equilibrium},
+  volume  = {62},
+  year    = {1994}
 }
 
 @article{Mertens95:Two,
@@ -660,6 +743,32 @@
   title        = {Path kernels and multiplicative updates},
   volume       = {4},
   year         = {2003}
+}
+
+@article{Silver18:AlphaZero,
+  author  = {Silver, David and Hubert, Thomas and Schrittwieser, Julian and Antonoglou, Ioannis and Lai, Matthew and Guez, Arthur and Lanctot, Marc and Sifre, Laurent and Kumaran, Dharshan and Graepel, Thore and Lillicrap, Timothy and Simonyan, Karen and Hassabis, Demis},
+  title   = {A general reinforcement learning algorithm that masters chess, shogi, and {G}o through self-play},
+  journal = {Science},
+  volume  = {362},
+  number  = {6419},
+  pages   = {1140--1144},
+  year    = {2018}
+}
+
+@article{Wu19:KataGo,
+  author  = {Wu, David J.},
+  title   = {Accelerating Self-Play Learning in {G}o},
+  journal = {arXiv},
+  url     = {https://arxiv.org/abs/1902.10565},
+  year    = {2019}
+}
+
+@inproceedings{Wang23:Adversarial,
+  author    = {Wang, Tony T. and Gleave, Adam and Tseng, Tom and Pelrine, Kellin and Belrose, Nora and Miller, Joseph and Dennis, Michael D. and Duan, Yawen and Pogrebniak, Viktor and Levine, Sergey and Russell, Stuart},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  pages     = {35655--35739},
+  title     = {Adversarial Policies Beat Superhuman {G}o {AI}s},
+  year      = {2023}
 }
 
 @article{Bertsimas97:Introduction,
@@ -811,6 +920,14 @@
   pages   = {195-259},
   year    = {2009},
   doi     = {10.1137/070699652}
+}
+
+@phdthesis{rubinstein2017hardness,
+  author = {Rubinstein, Aviad},
+  title  = {Hardness of Approximation Between {P} and {NP}},
+  school = {University of California, Berkeley},
+  year   = {2017},
+  url    = {https://www2.eecs.berkeley.edu/Pubs/TechRpts/2017/EECS-2017-146.html}
 }
 
 @article{chen2009settling,
@@ -1578,6 +1695,14 @@
   url       = {https://arxiv.org/abs/2504.06075}
 }
 
+@article{collina2025emergent,
+  title   = {Emergent alignment via competition},
+  author  = {Collina, Natalie and Goel, Surbhi and Roth, Aaron and Ryu, Emily and Shi, Mirah},
+  journal = {arXiv preprint arXiv:2509.15090},
+  year    = {2025},
+  url     = {https://arxiv.org/abs/2509.15090}
+}
+
 @article{Baur83:Partial,
   title = {The complexity of partial derivatives},
   journal = {Theoretical Computer Science},
@@ -1590,6 +1715,23 @@
   abstract = {Let L denote the nonscalar complexity in k(x1,…, xn). We prove L(ƒ,∂ƒ/∂x1,…,∂ƒ/∂xn)⩽3L(ƒ). Using this we determine the complexity of single power sums, single elementary symmetric functions, the resultant and the discriminant as root functions, up to order of magnitude. Also we linearly reduce matrix inversion to computing the determinant.}
 }
 
+@article{ryu2016primer,
+  author    = {Ryu, Ernest K. and Boyd, Stephen},
+  title     = {A Primer on Monotone Operator Methods},
+  journal   = {Applied and Computational Mathematics},
+  volume    = {15},
+  number    = {1},
+  pages     = {3--43},
+  year      = {2016}
+}
+
+@inproceedings{cai2026proximal,
+  title={Proximal Regret and Proximal Correlated Equilibria: A New Tractable Solution Concept for Online Learning and Games},
+  author={Cai, Yang and Daskalakis, Constantinos and Luo, Haipeng and Wei, Chen-Yu and Zheng, Weiqiang},
+  booktitle={Proceedings of the 58th Annual ACM Symposium on Theory of Computing (STOC)},
+  year={2026},
+  url={https://arxiv.org/abs/2511.01852}
+}
 @inproceedings{collina2026emergent,
   title     = {Emergent alignment via competition},
   author    = {Collina, Natalie and Goel, Surbhi and Roth, Aaron and Ryu, Emily and Shi, Mirah},
@@ -1674,6 +1816,44 @@
   eprint       = {2507.09902},
   archivePrefix = {arXiv},
   url          = {https://arxiv.org/abs/2507.09902}
+}
+
+@article{cai2025proximal,
+  title = {Proximal Regret and Proximal Correlated Equilibria: A New Tractable Solution Concept for Online Learning and Games},
+  author = {Cai, Yang and Daskalakis, Constantinos and Luo, Haipeng and Wei, Chen-Yu and Zheng, Weiqiang},
+  journal = {arXiv preprint arXiv:2511.01852},
+  year = {2025},
+  url = {https://arxiv.org/abs/2511.01852}
+}
+
+@misc{daskalakis2022nonconcave,
+  title        = {Non-Concave Games: A Challenge for Game Theory's Next 100 Years},
+  author       = {Daskalakis, Constantinos},
+  year         = {2022},
+  howpublished = {Nobel Symposium ``One Hundred Years of Game Theory: Future Applications and Challenges''},
+  url          = {https://cowles.yale.edu/sites/default/files/2022-10/nonconvex-games-non-concave-utilities-and-machine-learning.pdf}
+}
+
+@article{debreu1952social,
+  title   = {A Social Equilibrium Existence Theorem},
+  author  = {Debreu, Gerard},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {38},
+  number  = {10},
+  pages   = {886--893},
+  year    = {1952},
+  doi     = {10.1073/pnas.38.10.886}
+}
+
+@article{rosen1965existence,
+  title   = {Existence and Uniqueness of Equilibrium Points for Concave {N}-Person Games},
+  author  = {Rosen, J. B.},
+  journal = {Econometrica},
+  volume  = {33},
+  number  = {3},
+  pages   = {520--534},
+  year    = {1965},
+  doi     = {10.2307/1911749}
 }
 
 @article{williams1992simple,
@@ -1771,6 +1951,13 @@
   doi       = {10.1109/FOCS.2015.94}
 }
 
+@inproceedings{cai2024tractable,
+  title     = {On Tractable Φ-Equilibria in Non-Concave Games},
+  author    = {Cai, Yang and Daskalakis, Constantinos and Luo, Haipeng and Wei, Chen-Yu and Zheng, Weiqiang},
+  booktitle = {Advances in Neural Information Processing Systems ({NeurIPS})},
+  year      = {2024},
+  url       = {https://arxiv.org/abs/2403.08171}
+}
 @inproceedings{kakade2002approximately,
   title     = {Approximately optimal approximate reinforcement learning},
   author    = {Kakade, Sham and Langford, John},
@@ -1786,4 +1973,49 @@
   volume = {5},
   pages = {147--151},
   year = {1946}
+}
+@inproceedings{daskalakis2021complexity,
+  title     = {The Complexity of Constrained Min-Max Optimization},
+  author    = {Daskalakis, Constantinos and Skoulakis, Stratis and Zampetakis, Manolis},
+  booktitle = {Proceedings of the 53rd Annual ACM Symposium on Theory of Computing ({STOC})},
+  pages     = {1466--1478},
+  year      = {2021}
+}
+
+@article{JohnsonPY88:LocalSearch,
+  author  = {Johnson, David S. and Papadimitriou, Christos H. and Yannakakis, Mihalis},
+  title   = {How Easy Is Local Search?},
+  journal = {Journal of Computer and System Sciences},
+  volume  = {37},
+  number  = {1},
+  pages   = {79--100},
+  year    = {1988},
+  doi     = {10.1016/0022-0000(88)90046-3}
+}
+
+@inproceedings{FabrikantPT04:PureNash,
+  author    = {Fabrikant, Alex and Papadimitriou, Christos H. and Talwar, Kunal},
+  title     = {The Complexity of Pure {Nash} Equilibria},
+  booktitle = {Proceedings of the 36th Annual ACM Symposium on Theory of Computing (STOC)},
+  pages     = {604--612},
+  year      = {2004},
+  doi       = {10.1145/1007352.1007445}
+}
+
+@inproceedings{FilosRatsikasG18:ConsensusHalving,
+  author    = {Filos-Ratsikas, Aris and Goldberg, Paul W.},
+  title     = {Consensus Halving Is {PPA}-Complete},
+  booktitle = {Proceedings of the 50th Annual ACM SIGACT Symposium on Theory of Computing (STOC)},
+  pages     = {51--64},
+  year      = {2018},
+  doi       = {10.1145/3188745.3188880}
+}
+
+@inproceedings{SotirakiZZ18:PPP,
+  author    = {Sotiraki, Katerina and Zampetakis, Manolis and Zirdelis, Giorgos},
+  title     = {{PPP}-Completeness with Connections to Cryptography},
+  booktitle = {Proceedings of the 59th Annual IEEE Symposium on Foundations of Computer Science (FOCS)},
+  pages     = {148--158},
+  year      = {2018},
+  doi       = {10.1109/FOCS.2018.00023}
 }
