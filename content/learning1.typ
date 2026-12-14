@@ -112,6 +112,57 @@ Before we move on, though, it is worth knowing that---while flawed---the follow-
   In the #lecture-link("learning_intro", <def-canonical-learning>)[canonical learning setup], the use of follow-the-leader by all players goes under the name of _fictitious play_ #citep(<brown1949some>) #citep(<brown1951iterative>). In certain classes of games, including two-player zero-sum games, fictitious play is able to recover a Nash equilibrium, albeit with a potentially exponentially slow convergence rate #citep(<Robinson1951>).
 ]
 
+#exercise[Karlin's conjecture][
+  Consider a two-player zero-sum game with payoff matrix $M$ and action sets $A$ and $B$.
+  Both players play using FTL. _Karlin's conjecture_ asks whether the average strategies $overline(x)_T$ and $overline(y)_T$ converge to a Nash equilibrium at rate $O(1\/sqrt(T))$.
+  More precisely, the duality gap $g_T=max_(xhat in Delta(A)) (xhat^top M overline(y)_T) - min_(yhat in Delta(B)) (overline(x)_T^top M yhat)$ converges to $0$ at rate $O(1\/sqrt(T))$.
+  Karlin's strong conjecture asks whether the rate holds for every tie-breaking rule, while Karlin's weak conjecture asks the same for lexicographic (or random) tie-breaking.
+  #footnote[
+  Karlin's strong conjecture was shown to be false in 2014 #citep(<Daskalakis14:Counter>), and the weak conjecture was disproved in a 2025 preprint #citep(<Wang25:Tiebreaking>).
+]
+
+  #set enum(numbering: "(a)")
+
+  + Prove that if $g_T <= eps$, then $(overline(x)_T, overline(y)_T)$ is an $eps$-Nash equilibrium, meaning that players cannot gain more than $eps$ utility by unilaterally deviating from their average strategies.
+
+  + Prove that Karlin's conjecture is equivalent to the _sum_ of regrets of the two players growing as $O(sqrt(T))$.
+    Does this imply that each player's regret must grow as $O(sqrt(T))$?
+
+] <ex:karlin>
+
+#solution[
+  #set enum(numbering: "(a)")
+
+  + Note that $max_(xhat in Delta(A)) (xhat^top M overline(y)_T)>= overline(x)_T^top M overline(y)_T >= min_(yhat in Delta(B)) (overline(x)_T^top M yhat)$, so the most player $1$ can gain from deviating is $max_(xhat in Delta(A)) (xhat^top M overline(y)_T)- overline(x)_T^top M overline(y)_T<= g_T<=eps$.
+    Similarly, the most player $2$ can gain from deviating is $overline(x)_T^top M overline(y)_T - min_(yhat in Delta(B)) (overline(x)_T^top M yhat) <= g_T <= eps$.
+
+
+
+  + Let $x^((t))$ and $y^((t))$ be the strategies played by the two players at time $t$. Then, the average strategies are defined as
+    $
+      overline(x)_T := 1/T sum_(t=1)^T x^((t)), quad overline(y)_T := 1/T sum_(t=1)^T y^((t)).
+    $
+    The regret of player 1 is
+    $
+      "Reg"_1^((T)) = max_(xhat in Delta(A)) sum_(t=1)^T (xhat^top M y^((t)) - (x^((t)))^top M y^((t)))
+      = T max_(xhat in Delta(A)) (xhat^top M overline(y)_T) - S,
+    $
+    where we define $S:= sum_(t=1)^T (x^((t)))^top M y^((t))$ as the cumulative payoff.
+    Similarly, the regret of player 2 is
+    $
+      "Reg"_2^((T)) =  S - T min_(yhat in Delta(B)) (overline(x)_T^top M yhat).
+    $
+    The sum of the two regrets is equal to
+    $T[max_(xhat in Delta(A)) (xhat^top M overline(y)_T) - min_(yhat in Delta(B)) (overline(x)_T^top M yhat)]=T g_T$, $T$ times the duality gap of the strategies $overline(x)_T$ and $overline(y)_T$.
+    This implies that the duality gap growing as $O(1\/sqrt(T))$ is equivalent to the sum of regrets growing as $O(sqrt(T))$, as desired.
+
+    Because regrets can be negative, it is possible for each player's regret to grow faster than $O(sqrt(T))$ while their sum still grows as $O(sqrt(T))$.
+    For example, if $"Reg"_1^((T)) = T^(3\/4)$ and $"Reg"_2^((T)) = - T^(3\/4) + O(sqrt(T))$, then the sum of regrets grows as $O(sqrt(T))$ but player $1$'s regret grows faster than $O(sqrt(T))$.
+
+]
+
+
+
 == The Regret Matching (RM) algorithm <sec-rm>
 
 The Regret Matching algorithm #citep(<Hart00:Simple>) picks probabilities proportional to the "ReLU" of the cumulated regrets, that is,
@@ -822,6 +873,141 @@ The next plots illustrate the behavior of OGD and MWU in a simple $2 times 2$ ga
     text-width: 36%,
   )
 ]
+== Exercises
+
+#exercise[Continous-time Regret Bound][
+Suppose we're playing a continuous-time game where at each time $t$, our probability of picking action $a$ is
+$ x_(a)(t) = exp(eta integral_0^t g_(a)(s) dif s) / (sum_(b in A) exp(eta integral_0^t g_(b)(s) dif s)), $
+Prove that the player's regret
+$ "Reg"(T) := max_(a in A) integral_0^T g_(a)(t) dif t - integral_0^T ip(bold(x)(t), bold(g)(t)) dif t $
+is at most $frac(log |A|, eta)$. 
+]
+
+#solution[][First, let us define the individual regret functions
+$ r_(a)(t) = integral_0^t (g_(a)(s) - ip(bold(x)(s), bold(g)(s))) dif s $
+for each $a in A$, and consider the soft-max function
+$ F_(eta)(bold(r)) := 1/eta log sum_(a in A) e^(eta r_(a)). $
+Since
+$ e^(eta max_(a in A) r_(a)) <= sum_(a in A) e^(eta r_(a)), $
+taking logarithms and dividing by $eta > 0$ gives
+$ max_(a in A) r_(a) <= F_(eta)(bold(r)). $
+
+Now, observe that from the chain rule, the partial derivatives of $F_(eta)$ with respect to the $r_(a)$'s are just
+$ (partial F_(eta))/(partial r_(a))(bold(r)(t)) = e^(eta r_(a)(t)) / (sum_(b in A) e^(eta r_(b)(t))) = x_(a)(t). $
+
+Moreover, note that 
+$ d/(d t) r_(a)(t) &= d/(d t) integral_0^t (g_(a)(s) - ip(bold(x)(s), bold(g)(s))) dif s = g_(a)(t) - ip(bold(x)(t), bold(g)(t)). $
+so
+$ dot(bold(r))(t) = bold(g)(t) - ip(bold(x)(t), bold(g)(t)) bold(1), $
+where $bold(1)$ is the vector of all ones.
+
+As such, by using the chain rule again, we see that
+$ d/(d t) F_(eta)(bold(r)(t)) &= ip(bold(x)(t), bold(g)(t) - ip(bold(x)(t), bold(g)(t)) bold(1)) \
+&= ip(bold(x)(t), bold(g)(t)) (1 - sum_(a in A) x_(a)(t)) = 0. $
+Thus, the potential remains constant as time progresses!
+
+Since our individual regret functions are zero at time zero, we get
+$ "Reg"(T) = max_(a in A) r_(a)(T) <= F_(eta)(bold(r)(T)) = F_(eta)(bold(0)) = frac(log |A|, eta), $
+so we are done.]
+
+#exercise[Weaker Version of Discrete Regret Bound][
+Prove that in a discrete game, the player's regret is at most $frac(log |A|, eta) + eta sum_(t=1)^T norm(bold(g)^((t)))_infinity^2$
+]
+_Hint:_ Use the same function from the continuous case, and try show its change each step is bounded.
+
+#solution[][Again, define the functions
+$ r_(a)^((t)) = sum_(s=1)^t (g_(a)^((s)) - ip(bold(x)^((s)), bold(g)^((s)))), quad F_(eta)(bold(r)) = 1/eta log sum_(a in A) e^(eta r_(a)). $
+Note that as we saw in the continuous case, we get the following inequality and equation:
+$ max_(a) r_(a) <= F_(eta)(bold(r)), quad F_(eta)(bold(0)) = frac(log |A|, eta). $
+
+Unfortunately, $F$ is not constant in this discrete case. As such, we instead bound $F_eta (bold(r)^((t)))-F_eta (bold(r)^((t-1))).$
+
+Note that 
+$ F_eta (bold(r)^((t))) = F_eta (bold(r)^((t-1))+bold(g)^((t))) - ⟨bold(x)^((t)), bold(g)^((t))⟩, $
+as subtracting a constant amount from $F$'s input it equivalent to subtracting that amount from its output.
+
+Now, to bound $ F_eta (bold(r)^((t-1))+bold(g)^((t))) - F_eta (bold(r)^((t-1))), $ 
+consider the function
+$ f(c) = F_eta (bold(r)^((t-1))+c dot bold(g)^((t))) = 1/eta log sum_(a in A) e^(eta (r^((t-1))_a + c g^((t))_a)). $
+
+By the chain rule, its first derivative is just 
+$ f'(c) = (sum_(a in A) g^((t))_a e^(eta (r^((t-1))_a + c g^((t))_a)))/(sum_(a in A) e^(eta (r^((t-1))_a + c g^((t))_a))). $
+
+Then, we can compute its second derivative to be at most the derivative of the numerator over the denominator, which is just
+$ eta [ (sum_(a in A) g^((t))_a  dot g^((t))_a e^(eta (r^((t-1))_a + c g^((t))_a)))/(sum_(a in A) e^(eta (r^((t-1))_a + c g^((t))_a))) ] <= eta ||bold(g)||^2_infinity $
+
+Now, note that by Taylor's inequality,
+$ f(1) <= f(0) + f'(0) + 1/2 max_(c in [0, 1]) f''(c). $
+
+Thus,
+$ F_eta (bold(r)^((t))) = F_eta (bold(r)^((t-1))+bold(g)^((t))) - ⟨bold(x)^((t)), bold(g)^((t))⟩ <= F_eta (bold(r)^((t-1))) + eta/2 norm(bold(g)^((t)))_infinity^2, $
+as at $c=0$, we have that $f'(0) = ⟨bold(x)^((t)), bold(g)^((t))⟩$.
+
+Summing, this clearly suffices.]
+
+#exercise[Convergence of Fictitious Play][
+  We work towards showing that in two-player zero sum games, fictitious play converges to a nash equilibrium. //#citep(<Robinson1951>)
+
+  Consider a zero-sum two player game under fictitious play. Let our payoff matrix be $A in RR^(m times n)$, where the row player maximizes and the column player minimizes, and refer to rows and columns of $A$ via $A_(i dot)$ and $A_(dot j)$.
+
+  Consider pairs of sequences of $n$ and $m$ dimensional vectors $ ({U_i}_(i >= 0), {V}_(j >= 0)) $ with the min term of $U_0$ and the max term of $V_0$ equal, and $U_(t+1) = U_(t) + A_(i dot)$ and $V_(t+1) = V_(t) + A_(dot j)$, where $i$ and $j$ are the indices of the maximal and minimal coordinates of $V_t$ and $U_t$ respectively (ties broken arbitrarily).
+
+  Lastly, let $v$ be the nash equilibrium value of the game.
+
+1. Prove that
+$ max V_(t) >= min U_(t), $ where we are refering to the maxima and minima of the coordinates of the vectors.
+2. Call a row/column $i$ eligible in interval $[s, s+t]$ if the $i$th coordinate is maximal in $V_r$/the $i$th coordinate is minimal in $U_r$ for some $r in [s, s+t]$. If every row and column is eligible in this interval, show that 
+$ max V_(s+t) - min U_(s+t) <= 4a t, $ where $a = max_(i, j) A_(i j)$.
+
+_Hint:_ Try bound $max U_(s+t) - min U_(s+t)$ and $max V_(s+t) - min V_(s+t)$
+
+3. Prove via induction on $m$ and $n$ that for all $epsilon > 0$, there exists a $t_0$ such that $ max V_t - min U_t < epsilon t $ for every $t > t_0$.
+
+_Hint:_ Strong induct on the submatrices of $A$, and consider what happens when we not all rows and columns are eligible.
+
+4. Show that $ lim_(t -> infinity) (min U_t)/t = lim_(t -> infinity) (max V_t)/t = v, $ showing all Fictitious play converges to a Nash equilibrium.
+]
+
+#solution[
+  1. Induct on $t$, with base case $t=0$ trivial.
+
+  Assume that the maximal coordinate of $V_t$ is its $i$th coordinate, and the minimal coordinate of $U_t$ is its $j$th coordinate. Then, both of these coordinates have $a_(i j)$ added to them in $V_(t+1)$ and $U_(t+1)$.
+
+  Noting the maximal coordinate of $V_(t+1)$ is at least the $i$th coordinate and the minimal coordinate of $U_(t+1)$ is at most its $j$th coordinate, we are done.
+
+  2.  We first show $ max U_(s+t) - min U_(s+t) <= 2a t, $ and 
+  $ max V_(s+t) - min V_(s+t) <= 2a t. $
+
+  Suppose that $j$ is the maximal coordinate of $U_(s+t)$. Let $r in [s, t]$ be a value for which $j$ was the minimal coordinate in $U_r$. 
+  
+  Then the $j$ coordinate of $U_(s+t)$ is at most the $j$ coordinate of $U_r$ plus $a t$, while the minimum coordinate is at least the $j$ coordinate of $U_r$ minus $a t$. 
+  
+  This shows $max U_(s+t) - min U_(s+t) <= 2a t,$ and easily also shows $max V_(s+t) - min V_(s+t) <= 2a t.$
+
+  Now, we claim $min V_(r) <= max U_(r)$, for al $r$, which would suffice.
+
+  Indeed, note that we can write $V_r$ as $V_0 + r A y$ and $U_r$ as $U_0 + r A^top x$, where $y$ and $x$ are the row and column distribution vectors. Then, noting $min A y <= max x^top A$, we can get $min V_(r) <= max U_(r)$, and finish.
+  
+  3. Clearly, this is true if $m = n = 1$. Now, strong induct.
+
+  Pick $t^*$ so that for any submatrix $A'$ of $A$ and pair of vector sequences $(U', V')$ satisfying our conditions, $max V'_t - min U'_t < 1/2 epsilon t$ for all $t >= t^*$.
+
+  Suppose that the $k$th row is not eligible in the interval $[s, s+t^*]$. Then, we can make a vector system $(U', V')$ for the matrix found by deleting the $k$th row from $A$ by taking $ U'_(t) = U_(s+t) + (max V_s - min U_s) bold(1)$ and $ V'_(t) = V(s+t)$ without its $k$th coordinate. 
+  
+  Then, whatever rows and columns we add to $U_(s+t)$ and $V_(s+t)$ to get $U_(s+t+1)$ and $V_(s+t+1)$, we add those corresponding rows and columns from $A$ with its $k$th row removed to $U'_t$ and $V'_t$, as the $k$th row was ineligible. As such, $(U', V')$ is a vector system.
+
+  Thus, $ max V_(s+t^*) - min U_(s+t^*) - (max V_(s) - min U_(s)) = max V'_(t^*) - min U'_(t^*) < 1/2 epsilon t^* . $
+
+  Similarly, if any column is not eligible, we get the same condition.
+
+  Now, for any arbitrarily large $t$, by breaking $[0, t]$ up into intervals of size $t^*$ and doing casework on whether or not every row and column is eligible, we can force $max V_t - min U_t < epsilon t.$
+
+  4. From parts $1$ and $3$ together, we know that these limits must be equal. 
+  
+  Now, note that $U_t - U_0$ is the sum of rows played, and $V_t - V_0$ is the sum of columns played. As such, dividing both by $t$ gives strategy vectors. Clearly then, the minimum value of $U_t - U_0$ is at most $v t$, and the maximum value of $V_t - V_0$ is at least $v t$.
+  
+  This suffices.
+]
 
 = Problems <sec-learning1-problems>
 
@@ -862,3 +1048,4 @@ The next plots illustrate the behavior of OGD and MWU in a simple $2 times 2$ ga
   - 2025-10-05: Fixed typos (thanks George Cao!).
   - 2025-11-30: Fixed typo in summation $t -> tau$ (thanks Sophie Wang!).
 ]
+
