@@ -35,6 +35,27 @@ def arguments(kind):
     return args, report
 
 
+def proposed_merge(checkout, base, head, merge_log):
+    """Return a temporary merge commit, or None for a content conflict."""
+    git = ["git", "-C", str(checkout)]
+    status, log = command(git + ["merge-tree", "--write-tree", base, head])
+    merge_log.write_text(log, encoding="utf-8")
+    if status == 1:
+        return None
+    if status:
+        raise RuntimeError(log)
+    if base == head:
+        return base
+    tree = log.splitlines()[0]
+    env = {**os.environ, "GIT_AUTHOR_NAME": "PR checks", "GIT_COMMITTER_NAME": "PR checks",
+           "GIT_AUTHOR_EMAIL": "checks@localhost", "GIT_COMMITTER_EMAIL": "checks@localhost"}
+    status, commit = command(git + ["commit-tree", tree, "-p", base, "-p", head,
+                                    "-m", "Temporary PR integration check"], env=env)
+    if status:
+        raise RuntimeError(commit)
+    return commit.strip()
+
+
 def prepare(args, report):
     missing=[name for name in ('typst','pdfinfo','node') if not shutil.which(name)]
     if missing:
@@ -51,23 +72,15 @@ def prepare(args, report):
     status, log = command(git + ["worktree", "add", "--detach", str(before), args.base])
     if status:
         raise RuntimeError(log)
-    status, log = command(git + ["merge-tree", "--write-tree", args.base, args.head])
-    (args.output / "merge.log").write_text(log, encoding="utf-8")
-    if status:
+    commit = proposed_merge(args.checkout, args.base, args.head, args.output / "merge.log")
+    if commit is None:
         report["findings"].append(dict(level="error", code="merge-conflict", page="",
                                         message="PR cannot merge cleanly with its current target branch. See merge.log."))
         return before, None
-    tree = log.splitlines()[0]
-    env = {**os.environ, "GIT_AUTHOR_NAME": "PR checks", "GIT_COMMITTER_NAME": "PR checks",
-           "GIT_AUTHOR_EMAIL": "checks@localhost", "GIT_COMMITTER_EMAIL": "checks@localhost"}
-    status, commit = command(git + ["commit-tree", tree, "-p", args.base, "-p", args.head,
-                                     "-m", "Temporary PR integration check"], env=env)
-    if status:
-        raise RuntimeError(commit)
-    status, log = command(git + ["worktree", "add", "--detach", str(after), commit.strip()])
+    status, log = command(git + ["worktree", "add", "--detach", str(after), commit])
     if status:
         raise RuntimeError(log)
-    _, changed = command(git + ["diff", "--name-only", args.base, commit.strip()])
+    _, changed = command(git + ["diff", "--name-only", args.base, commit])
     report["changed_files"] = changed.splitlines()
     report["coverage"]["comparison"] = "Current target branch versus the proposed merge, including integration changes."
     return before, after

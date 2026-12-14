@@ -62,9 +62,8 @@ report records any additional crop limit.
 
 Exact browser/static findings present in both snapshots are labeled existing
 issues. Compilation or browser failures leave an incomplete-check error, never a
-claim that the content passed. This is an integration comparison (current target
-versus proposed merge), while the existing PDF preview compares the merge base
-with the student's head commit.
+claim that the content passed. Both the HTML review and the Typst PDF preview
+compare the current target branch with the proposed merge.
 
 ## Limits and publication
 
