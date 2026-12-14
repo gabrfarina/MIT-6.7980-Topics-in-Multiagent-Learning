@@ -20,13 +20,7 @@
   rect((0, 0), (6 * sperner_w, 6 * sperner_h), stroke: .5mm + black)
   _sperner_grid(
     highlight: false,
-    "rbbrrrr",
-    "rrrbryr",
-    "yybbrrr",
-    "ybbbrbr",
-    "rrrrrrb",
-    "rybryrr",
-    "yybbyyb",
+    ..sperner_example_rows,
   )
 
   cetz.decorations.flat-brace((-3mm, 0), (-3mm, 6 * sperner_h), pointiness: 0deg, outer-curves: 0.5, debug: false)
