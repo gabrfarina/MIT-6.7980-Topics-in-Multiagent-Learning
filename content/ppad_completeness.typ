@@ -219,7 +219,7 @@ The subtraction gate uses the same four players and interaction structure as the
   In all Nash equilibria of the game, $z = max{0, x - y}$.
 ] <thm-gadget-subtraction>
 #proof[
-  Follows same structure as @thm-gadget-addition.
+  Follows the same structure as @thm-gadget-addition.
 
   Suppose that $z < max{0, x - y}$. Then, $z < x - y$, as $z lt.not 0$. Player $w$ plays action $0$, which will force $z = 1$. This is a contradiction, since $z = 1 lt.not x - y$.
 
