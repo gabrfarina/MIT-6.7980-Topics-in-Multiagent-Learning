@@ -1,8 +1,9 @@
 # Cropped Typst previews on pull requests
 
-Opening or updating a PR builds the affected lecture PDFs at the PR's merge base
-and current head. A bot updates one comment with side-by-side PNGs of changed
-regions. Unchanged pages are omitted. Red and green bars identify changed bands;
+Opening or updating a PR builds the affected lecture PDFs on the latest target
+branch and on a temporary merge of the PR into that revision. A bot updates one
+comment with side-by-side PNGs of changed regions. Unchanged pages are omitted.
+Red and green bars identify changed bands;
 the surrounding lines provide context. No student setup or manual screenshots
 are needed.
 
@@ -12,8 +13,9 @@ up to 60 crops, and explicitly reports truncation or compilation failure.
 
 ## Installation
 
-Merge the two workflows and `scripts/visual_preview` onto the default branch
-before opening a test PR. Enable GitHub Actions. The publisher needs permission
+Merge the two workflows, `scripts/visual_preview`, and the shared helpers in
+`scripts/pr_checks` onto the default branch before opening a test PR.
+Enable GitHub Actions. The publisher needs permission
 to write repository contents and PR comments; organization policies can restrict
 these permissions. No personal access token, public hosting, or custom secret is
 needed. Images are stored in independent `visual-previews-pr-N` branches in the same
@@ -28,7 +30,8 @@ verify inline rendering in the target client.
 
 ## What is compared
 
-- The baseline is the merge base, so the preview describes the entire current PR.
+- Each run reads the live target branch (usually `main`). Both builds include fixes
+  already on that branch. A merge conflict stops rendering and produces a `merge.log`.
 - Editing a lecture builds that lecture. Editing shared notation, styles, fonts,
   figures or syllabus metadata conservatively builds all configured notes.
 - Typst is pinned to 0.15.1; both builds use the vendored course fonts.
@@ -54,7 +57,7 @@ verify inline rendering in the target client.
 The PR workflow has a read-only token, no secrets, and uses tooling from the base
 repository's default branch. It invokes Typst directly rather than executing student build scripts.
 The separate `workflow_run` publisher runs from the default branch. It checks the
-workflow identity, GitHub's PR association, current head and merge-base hashes,
+workflow identity, GitHub's PR association, current head and target branch hashes,
 and validates the report, paths, image type, dimensions and size. Artifacts are
 data, never executed. Old runs cannot replace the current head's preview. The
 only branches it writes are `visual-previews-pr-N`, one for each PR.
@@ -72,8 +75,8 @@ previews are no longer needed.
 
 For a PR that already existed before installation, select **Actions → Typst visual
 preview → Run workflow**, keep the default branch selected, and enter its PR
-number. This uses its current head and merge base, and publishes in that PR
-without changing the student's branch or closing/reopening the PR. Manual runs
+number. This compares the latest target with the proposed merge and publishes
+in that PR without updating the student's branch. Manual runs
 from non-default branches are rejected by the publisher.
 
 To replay currently open upstream PRs into a separate private repository, run
@@ -104,5 +107,6 @@ python scripts/visual_preview/build.py --before /path/to/base-checkout \
   --output .build/preview
 ```
 
-Both checkouts must have the commits available locally. `typst` must be on PATH,
-or pass its executable path with `--typst`.
+Use a clean target checkout at BASE and a PR checkout at HEAD with both commits
+available locally. The script renders the proposed merge in a temporary worktree.
+Put `typst` on PATH or pass its executable path with `--typst`.

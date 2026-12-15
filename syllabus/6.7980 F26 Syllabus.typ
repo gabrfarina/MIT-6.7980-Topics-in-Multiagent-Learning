@@ -317,7 +317,7 @@
   lecture(
     "kernelized",
     [High-dimensional games],
-    description: [Learning with large strategy spaces. Kernelized methods and multiplicative weights.],
+    description: [Learning with large strategy spaces. Kernelized multiplicative weights, with Colonel Blotto as a worked example.],
     instructor: [Constantinos Daskalakis],
   ),
   lecture(
@@ -336,7 +336,7 @@
   lecture(
     "ppad",
     [PPAD-hardness of Nash equilibrium],
-    description: [Reductions and the computational hardness of finding Nash equilibria.],
+    description: [Embedding End-of-Line paths in the hypercube. Discrete Brouwer and generalized circuits. Decoding circuit assignments from Nash equilibria.],
     instructor: [Constantinos Daskalakis],
   ),
   module[Project work and presentations],
