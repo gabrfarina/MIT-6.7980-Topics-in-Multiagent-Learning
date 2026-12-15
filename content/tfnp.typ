@@ -6,7 +6,11 @@
   instructor: [Prof. Constantinos Daskalakis (`costis@mit.edu`)],
 )
 
-#lecture-link("nfgs_nash", <cor-nash-existence>)[] guarantees a Nash equilibrium, but its existence proof does not give a polynomial-time algorithm. We have already met a similar distinction in #lecture-link("brouwer", <thm-sperner>)[Sperner's lemma]: a fully labeled simplex exists, yet the path certifying existence can be exponentially long. Today we formalize search problems whose solutions are guaranteed to exist, and isolate the directed parity argument underlying PPAD #citep(<papadimitriou1994parity>).
+For two-player zero-sum games, von Neumann's minimax theorem guarantees the existence of a Nash equilibrium and provides a computational route: finding a minimax equilibrium can be reduced to solving a linear program. Conversely, linear programming and minimax equilibrium computation are closely connected, and no-regret learning algorithms provide a way to solve either problem.
+
+For general games, however, the picture is less encouraging. Although Nash's theorem, formalized in #lecture-link("nfgs_nash", <cor-nash-existence>)[], guarantees that every finite game has a Nash equilibrium, its existence proof relies on Brouwer's fixed-point theorem and is non-constructive. No simpler proof has been discovered, and no polynomial-time algorithm is known for computing a Nash equilibrium in general games.
+
+This distinction between existence and efficient computation is not new: we encountered it in #lecture-link("brouwer", <thm-sperner>)[Sperner's lemma], which guarantees a trichromatic triangle, even though the path certifying its existence can be exponentially long. In this lecture, we investigate why existence does not immediately translate into efficient computation, formalize search problems whose solutions are guaranteed to exist, and isolate the directed parity argument underlying PPAD #citep(<papadimitriou1994parity>).
 
 = From decision to search
 
@@ -15,7 +19,7 @@ A decision problem asks for a yes/no answer. A search problem asks for a witness
 #definition[Polynomially verifiable search][
   A relation $R(x,y)$ specifies the valid solutions $y$ to instance $x$. It is polynomially balanced if there is a polynomial $p$ such that
   $ R(x,y) ==> |y| <= p(|x|). $
-  The class FNP consists of search problems with a polynomially balanced relation decidable in polynomial time. A search algorithm must return a valid witness whenever one exists.
+  The class FNP consists of search problems with a polynomially balanced relation decidable in polynomial time. A search algorithm must return a valid witness whenever one exists, though a valid solution is not guaranteed to exist for every given input.
 ]
 
 The length bound is part of the definition: efficient verification alone would not ensure that a solution can even be written in polynomial time. Instances and witnesses here are finite binary strings. When a mathematical solution is a real vector, its required finite representation must be specified.
@@ -47,7 +51,7 @@ Totality also explains why the usual SAT decision reduction is not an immediate 
 
 #remark[A useful NP versus coNP argument][
   Suppose a polynomial construction maps a formula $F$ to an instance of a total polynomially verifiable search problem, and a polynomial decoder labels every valid witness with the correct satisfiable/unsatisfiable answer for $F$. Then unsatisfiability has an NP certificate: provide a valid target witness that the decoder labels unsatisfiable. Totality supplies such a witness, and correctness prevents a false one. Hence such a reduction would imply $"NP"="coNP"$. This statement concerns reductions that recover the decision answer, not just a search reduction required to work on satisfiable formulas.
-]
+] <rem-np-conp>
 
 = The End-of-Line problem <sec-end-of-line>
 
@@ -72,8 +76,61 @@ This convention handles every circuit pair. On the usual valid instances, $0$ is
   If $0$ is balanced, output it. Otherwise the directed degree-sum identity implies another unbalanced vertex. A witness needs only $n$ bits. To check the outgoing edge at $v$, test $S(v)!=v$ and $P(S(v))=v$; to check the incoming edge, test $P(v)!=v$ and $S(P(v))=v$. These require only a constant number of circuit evaluations.
 ]
 
+#figure(
+  caption: [The predecessor and successor circuits, P and S, respectively, jointly define the directed graph. They agree on the directed edge $v_1 -> v_2$. At the end of the path, $t$ has a confirmed incoming edge from $u$, and $S(t) = t$ indicates that it has no outgoing edge, making it a sink.],
+)[
+  #image(
+    "figures/tfnp/section18_3_fig1.svg",
+    width: 60%,
+    alt: "The predecessor circuit P and successor circuit S each map a node ID to another node ID. A directed path starts at the all-zero vertex, passes through v1 and v2, and ends with u pointing to t. The diagram shows the circuit checks for an edge and for a sink. The directed edge and sink checks show that a constant number of circuit evaluations are needed to verify a witness.",
+  )
+] <fig-tfnp-end-of-line-circuits>
+
 #example[Which endpoint may a solver return?][
   On eight vertices, consider paths $0 -> 1 -> 3$ and $4 -> 6$, a cycle $2 -> 5 -> 2$, and isolated vertex $7$. Set the missing predecessor of a source and missing successor of a sink equal to the vertex itself. The valid outputs are $3,4,6$. The solver need not return the endpoint of the path starting at $0$. Neither a cycle vertex nor isolated vertex $7$ is valid.
+  #figure(
+    caption: [In this graph construction, the designated source is $0$. The valid outputs are sinks $3$ and $6$, as well as the other source, $4$.],
+  )[
+    #image(
+      "figures/tfnp/L18_8_end_of_line.svg",
+      width: 85%,
+      alt: "Directed paths 0 to 1 to 3 and 4 to 6, a two-way cycle between 2 and 5, and isolated vertex 7.",
+    )
+  ] <fig-tfnp-l18-8-end-of-line>
+]
+
+#exercise[Interpreting an End-of-Line Instance][Let $n=3$ and match every 3-bit string to its encoding in binary, so that the vertices are $0, 1, ..., 7$. Consider the directed graph described by edges $ 0 -> 6 -> 3, quad 5 -> 1, quad 2 -> 4 -> 7 -> 2. $
+
+1. Find $P(v)$ and $S(v)$ for every vertex $v$ (set $S(v) = v$ or $P(v) = v$ when no outgoing/incoming edge, respectively, exists).
+2. Give the in-degree and out-degree of every vertex and list all valid End-of-Line outputs.
+3. If we change only $S(3)$ to $1$, how does the graph change?
+]<ex-end-of-line-instance>
+
+#solution[
+  Note each edge $v -> w$ forces $S(v) = w$ and $P(w) = v$, and every other entry corresponds to a $0$ in- or out-degree and thus points to the vertex itself. So reading off the in- and out-degrees of each vertex yields the following table below:
+  #align(center)[
+    #table(
+      columns: 9,
+      align: center,
+      [$v$],
+      [$0$], [$1$], [$2$], [$3$], [$4$], [$5$], [$6$], [$7$],
+      // P(v)
+      [$P(v)$],
+      [$0$], [$5$], [$7$], [$6$], [$2$], [$5$], [$0$], [$4$],
+      // S(v)
+      [$S(v)$],
+      [$6$], [$1$], [$4$], [$3$], [$7$], [$1$], [$3$], [$2$],
+      // in
+      [in],
+      [$0$], [$1$], [$1$], [$1$], [$1$], [$0$], [$1$], [$1$],
+      // out
+      [out],
+      [$1$], [$0$], [$1$], [$0$], [$1$], [$1$], [$1$], [$1$],
+    )
+  ]
+  To find every possible End-of-Line output, note that there are $4$ unbalanced vertices: $0$ and $5$, which are both sources, and $3$ and $1$, which are both sinks. However, we cannot output $0$ since it is unbalanced; thus, the valid outputs are $1$, $3$, and $5$. 
+
+  On part 3, the graph doesn't change at all - this new entry proposes the edge $3 -> 1$, but $P(1) = 5$ is inconsistent, so the circuits disagree and no edge is created.
 ]
 
 Following the path from $0$ will eventually find an endpoint, but can require exponentially many steps. The input contains circuits of polynomial size, not an explicit list of all $2^n$ vertices. The gap between verification and search is therefore compatible with a very simple graph-theoretic existence proof.
@@ -96,17 +153,101 @@ Other classes organize total search by different existence principles. PPA uses 
     width: 5cm,
     alt: "A schematic with polynomial-time total search inside PPAD, inside TFNP, inside FNP; FNP-complete problems are shown separately as a conjectural placement.",
   )
+] <fig-complexity-classes>
+
+#remark[Situating PPAD][
+  FP and FNP are the search analogs of P and NP. For FNP, search is no harder than decision: we can find a satisfying assignment to a SAT instance by fixing the variables one at a time and querying a SAT decision oracle. Since search SAT is FNP-complete, $"P"="NP"$ if and only if $"FP"="FNP"$. Studying search therefore adds something new only for problems whose difficulty is not captured by a decision problem.
+
+  This motivates the subclass TFNP of total problems, whose decision problem $exists y: R(x,y)$ is trivial. As mentioned in @rem-np-conp, TFNP is likely easier than FNP: if a total problem were FNP-complete, then $"NP"="coNP"$. This is the dashed line separating TFNP from the FNP-complete problems in @fig-complexity-classes. Note that FNP also contains non-total problems that are likely not FNP-complete, such as any non-total problem in FP.
+
+  To build a TFNP problem, we can start with an FNP problem that has an efficiently checkable condition on the instance $x$ guaranteeing a solution $y$. For example, in End-of-Line, the FNP problem asks for an unbalanced vertex $y != 0$, and the efficiently checkable condition is that $0$ is unbalanced. The TFNP variant accepts $y=0$ if $0$ is balanced, and any unbalanced $y != 0$. The FNP version can be shown to be FNP-complete, while the TFNP version is, by definition, complete for the subclass $"PPAD" subset.eq "TFNP"$.
+
+  Finding an approximate Nash equilibrium is in PPAD, since the path-following argument proving Sperner's lemma is exactly an End-of-Line search (@sec-ppad-encoding). It is also PPAD-hard, as #lecture-link("ppad_completeness", none)[] shows. If $"PPAD"="FP"$, approximate Nash equilibria and Brouwer fixed points could be computed in polynomial time. This is believed false: approximate Brouwer fixed points require exponentially many queries in the black-box model #citep(<hirsch1989exponential>), and End-of-Line is hard under cryptographic assumptions #citep(<bitansky2015cryptographic>). Still, proving $"PPAD" != "FP"$ would imply $"P" != "NP"$. If $"PPAD"="TFNP"$, finding a Nash equilibrium would be as hard as any total search problem, and every problem in PLS, PPA, and PPP would reduce to End-of-Line; no such reductions are known.
+] <rem-ppad-context>
+
+= Reducing succinct Sperner to End-of-Line <sec-ppad-encoding>
+
+To show that succinct Sperner is in PPAD, we reduce it to #link(<sec-end-of-line>)[End-of-Line] in polynomial time #citep(<papadimitriou1994parity>).
+
+#definition[Succinct Sperner][
+  #parbreak()
+  *Input.* A positive integer $b$ and a Boolean circuit $C$. The grid has $2^b$ squares on each side, each split along a fixed diagonal. For an interior vertex with coordinates $(x,y)$, its color is $C(x,y)$. The boundary uses the fixed #lecture-link("brouwer", <sec-sperner-proof>)[standard Sperner coloring]. The grid itself is given implicitly.
+
+  *Output.* A triangle with one corner of each color. Sperner's lemma guarantees that such a triangle exists.
 ]
 
-= Encoding a PPAD reduction <sec-ppad-encoding>
+#example[How big can Sperner graphs get?][
+  #parbreak()
+  Take $b=10$. The grid has $2^10 = 1024$ squares per side, so the Sperner graph has $2 dot 1024^2 = 2,097,152$ vertices before padding, one for each triangle. Let's say we define a circuit that reads only the last bit of $x$, and colors every interior vertex red for even $x$ and yellow for odd $x$. Every square with four interior corners then contributes an arrow across its diagonal, so there are already at least $1022^2 = 1,044,484$ arrows for just $b=10$.
 
-#lecture-link("brouwer", none)[] established the geometric ingredients: the directed Sperner graph and the conversion from a trichromatic cell to an approximate fixed point. We now use those results to explain what a polynomial-time reduction must actually construct #citep(<papadimitriou1994parity>).
+  However, we need far fewer bits to encode a specific triangle. We number the squares from zero in each direction and identify each square by the $(x,y)$ coordinates of its lower-left corner. Use $0$ for the triangle below the diagonal and $1$ for the triangle above it.
+  For example, the highlighted triangle in @fig-sperner-grid-size is the upper half of the square at $(187,423)$. Its ID is `0010111011 0110100111 1`, just $21$ bits.
 
-#paragraph-marker() *Short cell encodings.*~~ Consider the #lecture-link("brouwer", <sec-sperner>)[two-dimensional Sperner grid] with $2^b$ subdivisions per coordinate. Its interior colors are given by a Boolean circuit $C$ on the binary coordinates; the standard boundary colors are imposed by a fixed rule. Thus validity of the boundary does not require checking exponentially many outputs of $C$. Splitting each grid square along a fixed diagonal produces $2^(2b+1)$ triangles, but a triangle is specified by only its two square indices and one bit selecting the half-square. The #lecture-link("brouwer", <sec-sperner-proof>)[boundary padding] adds only a constant number of bits to this $O(b)$-bit encoding.
+  #figure(
+    image(
+      "figures/tfnp/sperner_grid_size.svg",
+      width: 10cm,
+      alt: "A small schematic of the full grid beside a larger view of a few interior squares. The triangle above the diagonal of the square at (187, 423) is highlighted.",
+    ),
+    caption: [The $1024$-by-$1024$ grid and a magnified view of the square at $(187,423)$ and its neighbors.],
+  ) <fig-sperner-grid-size>
 
-#paragraph-marker() *Local predecessor and successor circuits.*~~ Given a cell encoding, compute its three corners, evaluate their colors, and apply the #lecture-link("brouwer", <sec-sperner-graph>)[orientation rule for the Sperner graph] to identify its incoming and outgoing neighbors. This uses a constant number of calls to $C$ and arithmetic on $O(b)$-bit coordinates. These local procedures therefore give polynomial-size circuits $P,S$; constructing them never requires listing the grid. A missing neighbor is represented by the cell itself. Relabel the known boundary source as the all-zero vertex, and make unused bit strings isolated vertices by setting $P(v)=S(v)=v$.
+  In general, the grid has $2^(2b+1)$ triangles before padding. Each triangle's ID uses $2b+1$ bits. The table shows how the two quantities grow as we increase $b$.
+  #align(center)[
+    #table(
+      columns: 3,
+      align: center,
+      [Grid parameter $b$],
+      [Number of triangles],
+      [Address bits],
+      [$10$], [$2^21 approx 2.1 times 10^6$], [$21$],
+      [$20$], [$2^41 approx 2.2 times 10^12$], [$41$],
+      [$30$], [$2^61 approx 2.3 times 10^18$], [$61$],
+    )
+  ]
+  Increasing $b$ by $10$ multiplies the number of triangles by $2^20$, roughly one million, while adding only $20$ bits to each ID. For $b=30$, listing the triangles at one billion per second would take about $73$ years. The reduction below computes a triangle's neighbors directly from its ID and the circuit $C$.
+]
 
-#paragraph-marker() *A decoder for every endpoint.*~~ By these Sperner-graph properties, every unbalanced vertex other than the designated boundary source is a trichromatic cell. Decoding its coordinates takes polynomial time. Consequently, _any_ valid End-of-Line answer solves the succinct Sperner instance, including an endpoint on a different path from the one that starts at zero. This is the search-reduction requirement from @sec-search-reductions.
+#paragraph-marker() *Checking the colors.*~~ To check whether a triangle has three colors, call $C$ on each interior corner's coordinates and use the fixed coloring for any boundary corners. All three corners of the highlighted triangle in @fig-sperner-circuit are interior, and the three calls return yellow, blue, and red.
+
+#figure(
+  image(
+    "figures/tfnp/sperner_circuit.svg",
+    width: 12cm,
+    alt: "A circuit C takes the coordinates of an interior vertex and returns its color. The highlighted triangle has a circled yellow corner at (1, 4), a blue corner at (2, 4), and a red corner at (1, 5).",
+  ),
+  caption: [Three interior color queries for the highlighted triangle in the #lecture-link("brouwer", <sec-sperner>)[example grid coloring].],
+) <fig-sperner-circuit>
+
+The #lecture-link("brouwer", <sec-sperner-proof>)[boundary padding] adds only a constant number of bits to the ID.
+
+#paragraph-marker() *Local predecessor and successor circuits.*~~ Turn the Sperner-colored grid into a directed graph by making each triangle a vertex. When two triangles share a side with one red and one yellow endpoint, draw an arrow across the side in the direction that keeps the red endpoint on your left. This is the #lecture-link("brouwer", <sec-sperner-graph>)[orientation rule].
+
+#figure(
+  image(
+    "figures/tfnp/sperner_arrows.svg",
+    width: 8cm,
+    alt: "Selected Sperner graph arrows on the earlier grid. Black dots mark triangle centers. Near the top left, two arrows lead into the green trichromatic triangle. A second group of arrows appears near the bottom left.",
+  ),
+  caption: [Selected arrows on the grid from @fig-sperner-circuit. The arrow into the green triangle crosses its left side from west to east, keeping the red corner on the left.],
+) <fig-sperner-arrows>
+
+For a triangle ID $t$, define the predecessor and successor circuits as follows.
+
+- $P(t)$ returns the ID of the triangle whose arrow enters $t$.
+- $S(t)$ returns the ID of the triangle whose arrow leaves $t$.
+
+Given $t$, compute its three corner coordinates, look up their colors, and use the rule to tell which sides have arrows and where they point. This takes a constant number of calls to $C$ and arithmetic on $O(b)$-bit coordinates. The circuits therefore have polynomial size and work directly from the implicit grid.
+
+When there is no incoming arrow, set $P(t)=t$. When there is no outgoing arrow, set $S(t)=t$. Relabel the known boundary source as the all-zero vertex, and make unused bit strings isolated by setting $P(v)=S(v)=v$.
+
+#paragraph-marker() *A decoder for every endpoint.*~~ In the padded Sperner graph, the degree of a triangle counts its incoming and outgoing arrows together.
+
+- *Degree 1.* Trichromatic triangles and the designated boundary source.
+- *Degree 2.* The remaining triangles with both red and yellow corners and no blue corner.
+- *Degree 0.* All other triangles.
+
+Each vertex has at most one incoming and one outgoing arrow, so only degree-one vertices are unbalanced. Every unbalanced vertex other than the designated boundary source is therefore a trichromatic cell, and decoding its coordinates takes polynomial time. Consequently, we can use _any_ valid End-of-Line answer to solve a succinct Sperner instance, including an endpoint on a different path from the one that starts at zero. This is the search-reduction requirement from @sec-search-reductions.
 
 The reduction has polynomial cost in the circuit description and $b$, even though the represented graph has exponentially many vertices. End-of-Line is asked to supply an endpoint; the reduction does not find one by tracing a potentially exponential path. This distinction is what makes the Sperner existence argument a PPAD membership argument.
 
@@ -114,8 +255,40 @@ For a fixed-point application, one must additionally derive a suitable polynomia
 
 = The connection to Nash computation
 
-Membership reduces approximate Nash to End-of-Line via a fixed-point construction. Hardness reduces End-of-Line to a game whose every sufficiently accurate equilibrium decodes to a valid endpoint.
+The chain in @fig-nash-reductions shows why approximate Nash is in PPAD. The fixed-point formulation reduces approximate Nash to approximate Brouwer. A Sperner coloring encodes the fixed-point search, and @sec-ppad-encoding reduces succinct Sperner to End-of-Line.
+
+#figure(
+  image(
+    "figures/tfnp/nash_reductions.svg",
+    width: 8cm,
+    alt: "Nash, Brouwer, and Sperner ascend toward a PPAD box labeled via End-of-Line. Dashed arrows show the composed reductions from Nash and Brouwer to End-of-Line. A separate upward arrow marks the inclusion of PPAD in FNP.",
+  ),
+  caption: [Polynomial-time search reductions lead from approximate Nash to PPAD's defining problem, End-of-Line. The dashed arrows compose the reductions. The top arrow shows that PPAD is contained in FNP.],
+) <fig-nash-reductions>
+
+Hardness reduces End-of-Line to a game whose every sufficiently accurate equilibrium decodes to a valid endpoint.
 
 #lecture-link("ppad_completeness", none)[] uses action probabilities as circuit variables and payoff incentives to enforce gate relations #citep(<dgp09>, <chen2009settling>). The gates, payoff normalization, and approximation tolerance must be specified. PPAD-completeness concerns worst-case instances; a long path-following algorithm alone proves no lower bound on all algorithms.
+
+= Problems <sec-tfnp-problems>
+
+#exercise[Understanding reductions][
+  A student proposes the following search reductions that aim to show that succinct Sperner of @sec-ppad-encoding is in PPAD. Where a proposal builds $P, S$, it encodes cells and computes $P, S$ on valid cell encodings as in @sec-ppad-encoding. For each proposal, decide what is incorrect about it.
+  #enum(
+    numbering: "(a)",
+    [Construct the directed Sperner graph and designate its known boundary source as $0$. Given an End-of-Line solution, follow the path from $0$ and decode the endpoint reached by that path into a trichromatic triangle.],
+    [On bit strings that encode no cell, leave the outputs of $P$ and $S$ unspecified since the solver only ever returns endpoints of the Sperner graph. The decoder reads the coordinates of the returned vertex.],
+    [Give a valid polynomial-time map $f$ from any pair of circuits $(P, S)$ to a coloring circuit $C$, and a valid polynomial-time map $g$ that converts every trichromatic triangle of $C$ into an unbalanced vertex of $(P, S)$.],
+  )
+] <ex:understanding-reductions>
+
+#solution[
+  
+  *(a)* This is wrong because the decoder $g$ must run in polynomial time. The path from $0$ can be exponentially long in $b$, and tracing it redoes the search that the End-of-Line solver was supposed to perform. The decoder should instead decode the returned vertex directly.
+
+  *(b)* This is wrong because the implication $Q(f(x), y) ==> R(x, g(x, y))$ must hold for every solution $y$ of $f(x)$. Arbitrary values on non-encodings can create endpoints that encode no cell. For example, $S(v) = v + 1$ and $P(v) = v - 1$ make $u$ a source whenever $u$ and $u + 1$ are non-encodings and $u - 1$ is a cell. Setting $P(v) = S(v) = v$ on non-encoding fixes this.
+
+  *(c)* This is wrong because the reduction goes in the wrong direction. Mapping End-of-Line instances to Sperner instances shows that Sperner is PPAD-hard. To show membership in PPAD, we require a reduction from Sperner to End-of-Line.
+]
 
 #lec_bibliography("meta/refs.bib")

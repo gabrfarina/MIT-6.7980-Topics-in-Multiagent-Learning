@@ -70,8 +70,6 @@ class PublisherTests(unittest.TestCase):
             return self.pages[page - 1] if page <= len(self.pages) else []
         if path.startswith("pulls/"):
             return self.prs[int(path.removeprefix("pulls/"))]
-        if path == f"compare/{self.base}...{self.head}":
-            return {"merge_base_commit": {"sha": self.base}}
         if path == f"compare/{self.base}...main":
             return {"status": "identical"}
         if path == "git/ref/heads/main":
@@ -80,14 +78,15 @@ class PublisherTests(unittest.TestCase):
             return []
         self.fail(f"Unexpected GitHub request: {method} {path}")
 
-    def publish(self, kind):
+    def publish(self, kind, **metadata):
         self.writes.clear()
         self.lookups.clear()
         self.run["workflow_id"] = {"preview": 201, "prescreen": 202, "html": 203}[kind]
         publisher = preview_publisher if kind == "preview" else course_publisher
         report = {"version": 1, "pr": 47, "base": self.base, "head": self.head}
-        report.update({"notes": []} if kind == "preview" else
+        report.update({"version": 2, "notes": []} if kind == "preview" else
                       {"kind": kind, "findings": self.findings, "checks": [], "regions": []})
+        report.update(metadata)
         output = StringIO()
         with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
             event = Path(tmp) / "event.json"
@@ -139,6 +138,20 @@ class PublisherTests(unittest.TestCase):
     def test_stale_head_is_not_published(self):
         self.pr["head"]["sha"] = "c" * 40
         self.assert_skips()
+
+    def test_preview_uses_live_target_and_skips_stale_or_legacy_reports(self):
+        self.pr["base"]["sha"] = "c" * 40
+        self.publish("preview")
+        self.assertIn(self.base[:7], self.writes[0][2]["body"])
+        for metadata in ({"base": self.pr["base"]["sha"]}, {"version": 1}):
+            self.publish("preview", **metadata)
+            self.assertEqual(self.writes, [])
+
+    def test_merge_conflict_is_visible_in_preview_comment(self):
+        self.run["conclusion"] = "failure"
+        self.publish("preview", merge_conflict=True)
+        self.assertIn("Merge conflict", self.writes[0][2]["body"])
+        self.assertNotIn("No lecture PDF sources", self.writes[0][2]["body"])
 
     def test_closed_pr_is_not_published(self):
         self.pr["state"] = "closed"
