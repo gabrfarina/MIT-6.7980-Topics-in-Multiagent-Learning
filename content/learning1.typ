@@ -1009,6 +1009,67 @@ _Hint:_ Strong induct on the submatrices of $A$, and consider what happens when 
   This suffices.
 ]
 
+= Algorithm overview and comparison table <sec-algorithm-comparison>
+
+FTL showed us the danger of always choosing the current leader: a small change in cumulative utility can trigger an abrupt switch and lead to large regret. The other methods temper this response in different ways. RM and RM#super[+] spread probability using regret-based scores; FTRL regularizes the cumulative objective; and OMD penalizes moving away from the current strategy. The table brings these choices together with their assumptions and guarantees, so we can see both how the learners differ and which comparisons are justified.
+
+All updates below use feedback from completed rounds, and all regret bounds assume linear utilities. In the simplex rows, $m := |A| >= 2$ and $norm(vg^((t)))_oo <= 1$. The general-domain rows use a nonempty, convex, compact set $cX$, $norm(vg^((t)))_* <= G$, a $1$-strongly convex regularizer $psi$, and initialization at a minimizer of $psi$, as in @ftrl-omd-regret-bound. The learning rates for the displayed bounds are specified below the table.
+
+#let comparison-headers = ([Method], [Update], [Choices], [Assumptions], [Regret guarantee])
+#let comparison-rows = (
+  ([FTL], [Choose an action maximizing cumulative utility], [Tie-breaking rule], [Simplex], [Can be $Theta(T)$]),
+  ([RM], [Choose probabilities proportional to positive cumulative regrets], [None], [Simplex], [$<= 2 sqrt(T m)$]),
+  ([RM#super[+]], [Choose probabilities proportional to a running regret vector clipped at zero after each round], [None], [Simplex], [$<= 2 sqrt(T m)$]),
+  ([MWU], [Choose the softmax of cumulative utilities scaled by $eta$], [Learning rate $eta$], [Simplex; uniform initialization], [$<= 2 sqrt(T log m)$]),
+  ([FTRL], [Choose the maximizer of cumulative utility minus $psi/eta$], [Regularizer $psi$; learning rate $eta$], [General domain; finite regularizer range $B$], [$<= 2 G sqrt(B T)$]),
+  ([OMD], [Choose the maximizer of the latest utility minus the Bregman divergence from the previous strategy divided by $eta$], [Regularizer $psi$; learning rate $eta$], [General domain; finite initial divergence bound $B$], [$<= 2 G sqrt(B T)$]),
+  ([Projected gradient ascent], [Choose the Euclidean projection of the previous strategy plus $eta$ times the latest gradient], [Learning rate $eta$], [Simplex; any initial strategy], [$<= sqrt(2 T m)$]),
+)
+
+#context {
+  // Keep the same content in both formats. On narrow screens, display each
+  // method as a labeled row group rather than squeezing five columns together.
+  let comparison-table = [
+    #set par(justify: false)
+    #set par(leading: 0.8em) if target() != "html"
+    #table(
+      columns: if target() == "html" { (auto, auto, auto, auto, auto) } else { (1.1fr, 2.1fr, 1.25fr, 1.3fr, 1.45fr) },
+      inset: if target() == "html" { 5pt } else { (x: 7pt, y: 8pt) },
+      stroke: if target() == "html" { 1pt } else { 0.5pt + luma(45%) },
+      align: left + top,
+      table.header(..comparison-headers.map(strong)),
+      ..comparison-rows.flatten().map(body => table.cell(breakable: false, body)),
+    )
+  ]
+  if target() == "html" {
+    html.elem("style",
+      ".algorithm-comparison table { width: 100% !important; }" +
+      ".algorithm-comparison :is(th, td) { padding: 0.65rem 0.6rem !important; line-height: 1.6; border: 1px solid #888 !important; }" +
+      ".algorithm-comparison td:last-child { white-space: nowrap; }" +
+      "@media (max-width: 900px) { .algorithm-comparison colgroup, .algorithm-comparison thead { display: none; }" +
+      ".algorithm-comparison table, .algorithm-comparison tbody, .algorithm-comparison tr, .algorithm-comparison td { display: block; width: auto !important; min-width: 0 !important; max-width: 100%; }" +
+      ".algorithm-comparison tr { margin-bottom: 1rem; }" +
+      ".algorithm-comparison td { overflow-wrap: anywhere; }" +
+      ".algorithm-comparison td::before { display: block; font-weight: bold; margin-bottom: 0.25rem; }" +
+      ".algorithm-comparison td:nth-child(1)::before { content: 'Method'; }" +
+      ".algorithm-comparison td:nth-child(2)::before { content: 'Update'; }" +
+      ".algorithm-comparison td:nth-child(3)::before { content: 'Choices'; }" +
+      ".algorithm-comparison td:nth-child(4)::before { content: 'Assumptions'; }" +
+      ".algorithm-comparison td:nth-child(5)::before { content: 'Regret guarantee'; }" +
+      "}"
+    )
+    html.elem("div", attrs: (class: "algorithm-comparison"), comparison-table)
+  } else {
+    comparison-table
+  }
+}
+
+The regret column is useful only together with the conditions that make each bound hold. For a known horizon $T$, use $eta = sqrt((log m)/T)$ for MWU, $eta = sqrt(2/(T m))$ for projected gradient ascent, and $eta = sqrt(B)/(G sqrt(T))$ for FTRL and OMD, with $B,G > 0$. Here $B$ is the regularizer's range for FTRL and the maximum Bregman divergence from the initial strategy for OMD, as in @ftrl-omd-regret-bound. These theoretical choices give the displayed bounds without empirical tuning. The bounds describe worst-case regret, not computation time or performance on a particular game.
+
+The key to reading this table is to recognize that its seven rows are not seven unrelated algorithms. FTRL and OMD are frameworks: choosing a regularizer connects their general update rules to familiar learners. Negative entropy on the simplex gives MWU: with a fixed learning rate and uniform initialization, both frameworks produce the same MWU strategies, changing relative action probabilities multiplicatively. In OMD, choosing $psi(vx) = norm(vx)_2^2/2$ instead makes the divergence half the squared Euclidean distance, giving an additive gradient step followed by projection. This connection lets us obtain different concrete updates and analyze them within the same framework.
+
+With RM and RM#super[+], pay particular attention to how the regret-based scores are stored. Neither method requires a learning-rate choice, but they handle negative scores differently. RM keeps the full cumulative regret and normalizes its positive part. RM#super[+] clips each score at zero after every addition, so the stored scores can differ from cumulative regret. If a previously poor action starts doing well, its next positive regret increment can immediately give it positive weight under RM#super[+]. Under RM, it may first have to make up a large deficit (see @ex-rm-vs-rmp). Either method may choose any strategy when all scores used for normalization vanish.
+
 = Problems <sec-learning1-problems>
 
 #exercise[Proving MWU is a case of FTRL][
