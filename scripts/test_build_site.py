@@ -135,6 +135,25 @@ Lecture prose.
         self.assertEqual(len(calls), 3)  # initial build, CSS change, forced build
         self.assertFalse((self.stage / 'source').exists())
 
+    def test_preview_pins_only_generated_source_link_and_refreshes_cache(self):
+        (self.stage / 'pdf/lecture.pdf').write_bytes(b'%PDF')
+        url = 'https://github.com/example/course/blob/main/content/lecture.typ'
+        link = f'<a class="lecture-citation-link lecture-citation-github" href="{url}">'
+        prose = f'<a href="{url}">Reference</a>'
+
+        def export(args, **kwargs):
+            Path(args[-1]).write_text('<style>body {}</style>' + link + 'View source</a>' + prose)
+            return subprocess.CompletedProcess(args, 0)
+
+        with patch.object(build_site.subprocess, 'run', side_effect=export) as run:
+            for sha in ('', 'bad', 'a' * 40, 'a' * 40, 'b' * 40, ''):
+                with patch.dict(build_site.os.environ, PR_NUMBER='190', HEAD_SHA=sha):
+                    build_site.build_chapter(self.chapter)
+                html = (self.stage / 'lecture.html').read_text()
+                self.assertIn(link.replace('/main/', f'/{sha}/') if len(sha) == 40 else link, html)
+                self.assertIn(prose, html)
+            self.assertEqual(run.call_count, 5)
+
     def test_bundle_tracks_dependencies_outputs_and_force(self):
         helper = self.root / 'content/helper.typ'
         helper.write_text('first')
