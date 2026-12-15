@@ -208,6 +208,12 @@ def build_chapter(chapter: dict, *, force: bool = False) -> str:
     if count != 1:
         raise RuntimeError(f'Expected the converter stylesheet in {output}')
     html = html.replace('https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/', 'assets/katex/')
+    # Pin only the generated source link, even with a cached main-branch exporter.
+    pr, sha = signature['source_preview']
+    if re.fullmatch(r'[1-9][0-9]*', pr or '') and re.fullmatch(r'[0-9a-fA-F]{40}', sha or ''):
+        html = re.sub(
+            r'(<a class="lecture-citation-link lecture-citation-github" href="https://github\.com/[^"/]+/[^"/]+/blob/)main/',
+            lambda match: match[1] + sha + '/', html)
     output.write_text(html)
     save(cache, signature, dependencies, (path for path in directory.rglob('*') if path.is_file()))
     shutil.copytree(directory, STAGE, dirs_exist_ok=True)
