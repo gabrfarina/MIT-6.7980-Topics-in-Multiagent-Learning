@@ -1008,6 +1008,44 @@ _Hint:_ Strong induct on the submatrices of $A$, and consider what happens when 
   
   This suffices.
 ]
+= Choosing learning rates without knowing the horizon <sec-dynamic-learning-rates>
+
+The horizon-dependent learning rates above are chosen using the final number of rounds $T$ and then held constant during play. For example, if $norm(vg^((t)))_oo <= 1$ and $|A| >= 2$, the MWU bound (after dropping its nonpositive term) is
+$ "Reg"^((T)) <= (log |A|)/eta + eta T. $
+Choosing $eta = sqrt((log |A|)/T)$ balances these terms. How can we choose a rate when we do not know when play will stop?
+
+== The doubling trick
+
+Run successive epochs of lengths $1, 2, 4, 8, ...$. The planned number of rounds doubles at each restart, which gives the _doubling trick_ its name. At the start of an epoch of planned length $H$, restart MWU with zero cumulative regrets and use the fixed learning rate $eta = sqrt((log |A|)/H)$. Since the epoch contains at most $H$ rounds, the same bound gives regret at most $2 sqrt(H log |A|)$ even if play stops partway through it. The regret against any fixed action over the whole run is at most the sum of the epoch regrets. Since
+$ sum_(j=0)^k sqrt(2^j) <= sqrt(2^k)/(1-1/sqrt(2)), $
+and the last epoch starts at round $2^k <= T$, the total regret is $O(sqrt(T log |A|))$. Restarting lets us apply the fixed-rate bound separately in each epoch, removing advance knowledge of $T$ at the cost of a constant factor.
+
+== Decreasing the rate without restarts
+
+The doubling trick above handles an unknown horizon by restarting the learner with a new fixed rate at each epoch. But a restart also discards the information collected in the previous epoch. We can instead keep that information and continue the same run, gradually reducing the learning rate as feedback accumulates. We write $eta_t$ for the rate used in the update after round $t$. Rather than choosing one rate from the final horizon $T$, we choose each rate from the elapsed time, for example proportional to $1/sqrt(t)$. This approach applies to FTRL and OMD as well as projected gradient ascent; the key is to account for the changing rate in both the update and its regret analysis.
+
+For a concrete example, consider projected gradient ascent on a nonempty, convex, compact set $cX$ with Euclidean diameter $D > 0$. Suppose $norm(vg^((t)))_2 <= G$ for a known $G > 0$. Start with any $vx^((1)) in cX$. After observing $vg^((t))$, set $eta_t = D/(G sqrt(t))$ and update
+$ vx^((t+1)) = #text(size: 14pt, $Pi$)_(cX)(vx^((t)) + eta_t vg^((t))). $
+Thus we use a smaller learning rate as $t$ grows and continue from the current strategy. How far we actually move also depends on the gradient and the projection.
+
+To justify this choice, the projection argument behind @ogd-regret-bound gives, for any fixed comparator $xhat in cX$,
+$ ip(vg^((t)), xhat-vx^((t))) <= (norm(vx^((t))-xhat)_2^2 - norm(vx^((t+1))-xhat)_2^2)/(2 eta_t) + eta_t/2 norm(vg^((t)))_2^2. $
+For any positive, nonincreasing learning rates, summing the distance terms gives an upper bound of $D^2/(2 eta_T)$: the intermediate squared distances have nonnegative coefficients $1/(2 eta_t)-1/(2 eta_(t-1))$ for $t >= 2$, each squared distance is at most $D^2$, and the final distance term is nonpositive. Hence
+$ "Reg"^((T)) <= D^2/(2 eta_T) + 1/2 sum_(t=1)^T eta_t norm(vg^((t)))_2^2. $
+Using $eta_t = D/(G sqrt(t))$ and $sum_(t=1)^T 1/sqrt(t) <= 2 sqrt(T)$ yields $"Reg"^((T)) <= 3/2 D G sqrt(T)$ for every $T >= 1$. We can now stop projected gradient ascent at any round and retain this guarantee. The proof also shows why we needed a new argument. Each round weights its distance terms differently, so simply substituting $eta_T$ into the fixed-rate bound would miss this change.
+
+There is another detail to watch when implementing a decreasing rate: two updates that were equivalent for a fixed rate may now produce different strategies. Recall that entropy-regularized FTRL and OMD on the simplex give the same MWU strategies when the rate is fixed and initialization is uniform (@sec-omd-mwu). To see why this equivalence can fail, use $eta_t$ in the update after round $t$, just as in the projected-gradient example above.
+
+Entropy-regularized FTRL recomputes the next strategy from all the utilities observed so far, scaled by the current learning rate:
+$ vx^((t+1)) = "softmax"(eta_t sum_(tau=1)^t vg^((tau))). $
+Entropy OMD instead updates the current strategy using only the newly observed utility:
+$ x_a^((t+1)) prop x_a^((t)) exp(eta_t g_a^((t))). $
+Starting from the uniform distribution and expanding these recursive updates gives
+$ vx^((t+1)) = "softmax"(sum_(tau=1)^t eta_tau vg^((tau))). $
+The difference is in how the two learners treat old information. FTRL rescales every past utility using the current rate. In the recursive update, each utility keeps the weight it received when it arrived.
+
+Suppose the two actions receive utilities $vg^((1)) = (1, 0)$ and $vg^((2)) = (0, 1)$, with $eta_1 > eta_2 > 0$. The actions are tied in cumulative utility after two rounds, so FTRL plays each with probability $1/2$ in round three. The recursive update instead takes the softmax of $(eta_1, eta_2)$ and favors the first action, which earned its utility when the rate was higher. The regret bound we proved for projected gradient ascent does not automatically carry over to either of these updates.
+
 
 = Problems <sec-learning1-problems>
 
