@@ -5,9 +5,14 @@ import argparse
 import json
 import re
 import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 from diff import compare
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from pr_checks.common import proposed_merge
 
 SOURCE = re.compile(r"content/[A-Za-z0-9_-]+\.typ\Z")
 SUPPORT = {"kernelized/vertices.typ", "learning2/ftr_ent.typ", "learning2/ftr_euc.typ",
@@ -68,7 +73,7 @@ def rebuild_figures(typst, root, changed, out):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--before", type=Path, required=True)
-    parser.add_argument("--after", type=Path, required=True)
+    parser.add_argument("--after", type=Path, required=True, help="Checkout of the PR head to merge")
     parser.add_argument("--base-sha", required=True)
     parser.add_argument("--head-sha", required=True)
     parser.add_argument("--pr", type=int, required=True)
@@ -77,15 +82,38 @@ def main():
     args = parser.parse_args()
     args.before, args.after, args.output = args.before.resolve(), args.after.resolve(), args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=True)
-    actual_head = subprocess.check_output(["git", "-C", str(args.after), "rev-parse", "HEAD"], text=True).strip()
+    actual_base = subprocess.check_output(["git", "-C", str(args.before), "rev-parse", "HEAD"], text=True).strip()
+    if actual_base != args.base_sha:
+        raise SystemExit("Target checkout does not match the requested revision")
+    git = ["git", "-C", str(args.after)]
+    actual_head = subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip()
     if actual_head != args.head_sha:
         raise SystemExit("PR changed during checkout; rerun for the current commit")
-    changed = subprocess.check_output(["git", "-C", str(args.after), "diff", "--name-only",
-                                       args.base_sha, args.head_sha], text=True).splitlines()
-    report = {"version": 1, "pr": args.pr, "base": args.base_sha, "head": args.head_sha, "notes": []}
-    selected = select(args.before, args.after, changed)
+    report = {"version": 2, "pr": args.pr, "base": args.base_sha, "head": args.head_sha, "notes": []}
+    merge = proposed_merge(args.after, args.base_sha, args.head_sha, args.output / "merge.log")
+    report_path = args.output / "report.json"
+    if merge is None:
+        report["merge_conflict"] = True
+        report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        raise SystemExit("PR conflicts with the target branch; see merge.log")
+    changed = subprocess.check_output(git + ["diff", "--name-only", args.base_sha, merge],
+                                      text=True).splitlines()
+    with tempfile.TemporaryDirectory() as tmp:
+        merged = Path(tmp) / "merged"
+        subprocess.run(git + ["worktree", "add", "--detach", str(merged), merge], check=True)
+        try:
+            render(args, merged, changed, report)
+        finally:
+            subprocess.run(git + ["worktree", "remove", "--force", str(merged)], check=True)
+    report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    if any(n["errors"] for n in report["notes"]):
+        raise SystemExit(1)
+
+
+def render(args, merged, changed, report):
+    selected = select(args.before, merged, changed)
     figure_errors = {}
-    for side, root in (("before", args.before), ("after", args.after)):
+    for side, root in (("before", args.before), ("after", merged)):
         try:
             rebuild_figures(args.typst, root, changed, args.output)
         except (RuntimeError, subprocess.TimeoutExpired, ValueError) as e:
@@ -94,7 +122,7 @@ def main():
         note = {"source": source, "regions": [], "errors": []}
         name = Path(source).stem
         pdfs = []
-        for side, root in (("before", args.before), ("after", args.after)):
+        for side, root in (("before", args.before), ("after", merged)):
             dest = args.output / f"{name}-{side}.pdf"
             if not (root / source).exists():
                 pdfs.append(None)
@@ -110,10 +138,7 @@ def main():
         if not note["errors"]:
             note["regions"] = compare(*pdfs, args.output, name)
         report["notes"].append(note)
-    (args.output / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"Compared {len(selected)} notes; {sum(len(n['regions']) for n in report['notes'])} cropped images")
-    if any(n["errors"] for n in report["notes"]):
-        raise SystemExit(1)
 
 
 if __name__ == "__main__":
