@@ -15,17 +15,28 @@ The standard representation of an imperfect-information extensive-form game is t
 #example[
   As a running example, we use _Kuhn poker_, a two-player poker variant played with a deck of only three cards: Jack, Queen, and King #citep(<Kuhn50:Simplified>). Despite its simplicity, the game already captures central aspects of deceptive behavior such as _bluffing_ and _underbidding_.
 
-  #paragraph-marker(shape: "triangle-up") *The rules of Kuhn poker*~~ At the beginning of the game, each player contributes a \$1 ante to the pot. The deck is shuffled, each player is privately dealt one card, and the third card is set aside. Each of the six possible deals is equally likely. We abbreviate the cards as $upsans("J")$, $upsans("Q")$, and $upsans("K")$; for example, $upsans("JK")$ means that Player 1 receives a Jack and Player 2 receives a King.
+  #paragraph-marker(shape: "triangle-up") *The rules of Kuhn poker*~~ Kuhn poker is a simplified two-player variant of poker played with a deck of three cards: a Jack ($upsans("J")$), a Queen ($upsans("Q")$), and a King ($upsans("K")$), ranked from lowest to highest.
 
-  After the cards are dealt, a single betting round takes place:
+  At the beginning of the game, each player contributes \$1 to the pot (called the _ante_). A dealer shuffles the deck and privately deals one card to each player, leaving the third card unused. Each player knows their own card but not their opponent's card. There are six possible assignments of cards to the two players, each occurring with probability $1 / 6$.
 
-  - Player 1 acts first and chooses either to check (continue without betting) or to bet \$1.
-  - If Player 1 checks, Player 2 may either check, which leads directly to a showdown, or bet \$1. After a bet by Player 2, Player 1 may fold or call by contributing another \$1 to the pot.
-  - If Player 1 bets, Player 2 may fold or call by contributing another \$1 to the pot.
+  After the cards are dealt, a _betting round_ begins. Player 1 acts first and can either _check_ (continue without betting any additional money) or _bet_ \$1.
 
-  When a player folds, the other player wins the pot. When neither player folds, the players reveal their cards in a _showdown_, and the player with the higher card wins the pot. The King is the highest card, followed by the Queen and then the Jack.
+  - *If Player 1 checks*, Player 2 can either check or bet \$1.
 
-  The diagram below summarizes the six possible deals and every possible betting sequence. The number at each endpoint gives Player 1's net winnings.
+    - If Player 2 checks, the game ends in a _showdown_: both players reveal their cards, and the player with the higher card wins the pot.
+    - If Player 2 bets, Player 1 can either _fold_ (concede the game) or _call_ (match the opponent's \$1 bet).
+
+      - If Player 1 folds, Player 2 wins the pot.
+      - If Player 1 calls, a showdown occurs.
+
+  - *If Player 1 bets*, Player 2 can either fold or call.
+
+    - If Player 2 folds, Player 1 wins the pot.
+    - If Player 2 calls, a showdown occurs.
+
+  Thus, the winner gains a net amount of \$1 if either player folds or both players check, and \$2 if a bet is made and called. The loser loses the corresponding amount.
+
+  The game tree below represents all possible ways in which a game of Kuhn poker can unfold. The six branches originating from the dealer represent the possible assignments of cards, with the first letter indicating Player 1's card and the second indicating Player 2's card. For example, $upsans("JK")$ denotes the assignment in which Player 1 receives a Jack and Player 2 receives a King. The values at the bottom of the tree indicate Player 1's net winnings.
 
   #align(center)[
     #image("figures/efg_intro/kuhn.svg", width: 100.0%)
