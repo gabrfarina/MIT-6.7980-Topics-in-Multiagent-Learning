@@ -267,6 +267,26 @@ Each choice of $m$ factors contributes exactly the monomial for that subset. Let
 $ E_(j,r)=E_(j-1,r)+q_j E_(j-1,r-1). $
 Initialize $E_(0,0)=1$ and all invalid entries to zero. Only degrees through $m$ are needed, so this dynamic program evaluates $K_(V)(vz,vw)=E_(d,m)$ in $O(d(m+1))$ operations. The recurrence separates subsets that omit object $j$ from those that include it.
 
+#exercise[Exact sampling of an $m$-set][
+  Use the dynamic program above to sample from the implicit learning distribution in @thm:implicit-weights. Prove that the sampler selects exactly $m$ objects and that each $m$-set has probability proportional to the product of its coordinate weights.
+] <ex:exact-m-set-sampling>
+
+#solution[
+  In round $t$, set $q_j=b_(t,j)$ and retain the full table. Start with an empty set, $j=d$, and $r=m$, where $r$ is the number of objects still to select from $[j]$. For each $j=d,...,1$, include $j$ with probability
+  $ frac(q_j E_(j-1,r-1), E_(j,r)). $
+  If $j$ is included, add it to the set and decrease $r$ by one. Either way, move to $j-1$. The recurrence gives the omission probability $E_(j-1,r)/E_(j,r)$.
+
+  *Feasibility.* The initial entry $E_(d,m)$ is positive since $0 <= m <= d$ and all weights are positive. A branch can be taken only if its next table entry is positive. Thus every reached state has $E_(j,r)>0$, so $0 <= r <= j$. At $j=0$ this forces $r=0$. Each decrement of $r$ adds one distinct object, so the output has size $m$.
+
+  *Distribution.* Fix an $m$-set $S$ with indicator vector $vv$ and write $r_j=|S inter [j]|$. The only path that outputs $S$ takes the branch specified by $v_j$ at each step. Multiplying its conditional probabilities gives
+  $
+    product_(j=1)^d (q_j^(v_j) frac(E_(j-1,r_(j-1)), E_(j,r_j)))
+    = frac(product_(j in S) q_j, E_(d,m))
+    = lambda_(t)(vv).
+  $
+  The table entries telescope to $E_(0,0)/E_(d,m)$, and $E_(d,m)=K_(V)(vb_t,vone)$ is the normalizer. Filling and storing the table takes $O(d(m+1))$ time and space, and each draw takes $O(d)$ time.
+]
+
 == Paths in a directed acyclic graph <sec-dag-paths>
 
 For a directed acyclic graph $G=(N,E)$, let $Z_u$ be the sum of products of edge weights over all paths from node $u$ to the destination. In reverse topological order, compute
